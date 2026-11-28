@@ -2,6 +2,7 @@
 // Record vetting: phone-friendly, three fields (what happened, the date, and
 // for a vetting the expiry). The expiry fills itself in as 3 years after the
 // vetted date; the admin can change it for this person.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState, useState } from "react";
 import { FormError } from "@/app/sign-in/ui";
 import { defaultExpiry, isDate, VETTING_KIND_LABEL, VETTING_YEARS, type VettingKind } from "@/lib/vetting/rules";
@@ -12,6 +13,7 @@ const KINDS: VettingKind[] = ["vetted", "applied", "not_required"];
 
 export function VettingForm({ personId, today }: { personId: string; today: string }) {
   const [state, action, pending] = useActionState<VettingFormState, FormData>(recordVetting.bind(null, personId), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   const [kind, setKind] = useState<VettingKind | "">("");
   const [date, setDate] = useState("");
   const [expiry, setExpiry] = useState("");
@@ -23,7 +25,7 @@ export function VettingForm({ personId, today }: { personId: string; today: stri
   }
 
   return (
-    <form action={action} className="mt-4 space-y-5 rounded-2xl border border-icci-line bg-white shadow-card p-5">
+    <form {...keepAction} className="mt-4 space-y-5 rounded-2xl border border-icci-line bg-white shadow-card p-5">
       <fieldset>
         <legend className="font-semibold">What happened?</legend>
         <div className="mt-2 grid gap-2">

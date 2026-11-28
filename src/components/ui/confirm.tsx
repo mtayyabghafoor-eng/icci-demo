@@ -7,7 +7,8 @@
 // middle of a PC screen. Uses the browser's own dialog: Escape or a tap
 // outside closes it, and the keyboard stays inside while it is open.
 import { CircleHelp, TriangleAlert } from "lucide-react";
-import { useId, useRef, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
+import { useFormStatus } from "react-dom";
 import { cx } from "@/lib/ui/text";
 import { buttonClass, type ButtonKind } from "./button";
 
@@ -41,6 +42,11 @@ export function ConfirmSubmit({
 }) {
   const sheet = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  // F0: one tap of the sheet's button sends the form once. It is ready
+  // again only when the sheet is opened again; a form sent the ordinary
+  // way also keeps the page button greyed out while it is being saved.
+  const [sent, setSent] = useState(false);
+  const { pending } = useFormStatus();
   // Red for something taken away (withdraw, remove, unlink); green for a
   // step forward that cannot be taken back (publish, approve).
   const danger = kind === "danger";
@@ -49,9 +55,12 @@ export function ConfirmSubmit({
     <>
       <button
         type="button"
-        disabled={disabled}
+        disabled={disabled || pending}
         aria-haspopup="dialog"
-        onClick={() => sheet.current?.showModal()}
+        onClick={() => {
+          setSent(false);
+          sheet.current?.showModal();
+        }}
         className={buttonClass(kind, "md", className)}
         data-testid={testId}
       >
@@ -89,7 +98,15 @@ export function ConfirmSubmit({
               name={name}
               value={value}
               // The sheet closes as the form is sent, so any error the form shows is not hidden behind it.
-              onClick={() => sheet.current?.close()}
+              onClick={(e) => {
+                if (sent) {
+                  e.preventDefault();
+                  return;
+                }
+                setSent(true);
+                sheet.current?.close();
+              }}
+              disabled={pending}
               className={buttonClass("primary", "md", cx("max-sm:min-h-12", danger && "bg-icci-error! hover:bg-[#8f1e18]!"))}
               data-testid="confirm-yes"
             >

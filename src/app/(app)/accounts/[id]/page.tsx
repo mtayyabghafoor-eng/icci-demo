@@ -2,6 +2,7 @@
 // Admin can do: give a new temporary password, reset two-factor, switch it
 // off or on, and link it to a person. Never to one's own account.
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BackLink, ConfirmSubmit, fieldClass, PageNotice, PageShell, StatusBadge, buttonClass, CannotSee } from "@/components/ui";
 import { accountState, EVENT_WORDS, MAY_MANAGE_ACCOUNTS, type AccountRow } from "@/lib/accounts/rules";
@@ -87,7 +88,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/accounts/[id]"
         <dt>Last sign-in</dt>
         <dd>{a.last_sign_in_at ? formatDateTime(a.last_sign_in_at) : "Never"}</dd>
         <dt>Person</dt>
-        <dd data-testid="linked-person">{a.person_name ? <a href={`/people/${a.person_id}`}>{a.person_name}</a> : "Not linked to anyone in the People directory"}</dd>
+        <dd data-testid="linked-person">{a.person_name ? <Link href={`/people/${a.person_id}`}>{a.person_name}</Link> : "Not linked to anyone in the People directory"}</dd>
       </dl>
 
       {own ? (
@@ -127,9 +128,10 @@ async function Content({ params, searchParams }: Pick<PageProps<"/accounts/[id]"
           )}
           <form action={setAccountActive.bind(null, a.id, !a.active)}>
             {a.active ? (
-              <button type="submit" className={buttonClass("danger", "md")} data-testid="switch-off">
-                Switch off
-              </button>
+              // F0: switching off asks once more (two taps, about a second), so a stray tap never locks an admin out.
+              <ConfirmSubmit label="Switch off" title={`Switch off ${a.display_name}'s account?`} confirmLabel="Yes, switch off" testId="switch-off">
+                They are signed out and cannot sign in again until a Super Admin switches the account back on.
+              </ConfirmSubmit>
             ) : (
               <ConfirmSubmit label="Switch back on" title={`Switch ${a.display_name}'s account back on?`} confirmLabel="Yes, switch on" kind="outline">
                 They can sign in again the way their role allows.

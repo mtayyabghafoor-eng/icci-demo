@@ -1,6 +1,7 @@
 "use client";
 // The accounts screen's forms (Round C5). A temporary password is shown once,
 // on this screen only: it is never put in the address, an email or a log.
+import { useKeepForm } from "@/components/ui/keep-form";
 import Link from "next/link";
 import { useActionState } from "react";
 import { buttonClass, ConfirmSubmit, fieldClass, SaveBar } from "@/components/ui";
@@ -47,9 +48,10 @@ function ShownOnce({ shown }: { shown: NonNullable<AccountFormState["shown"]> })
 
 export function AddAccountForm() {
   const [state, action, pending] = useActionState<AccountFormState, FormData>(addAccount, { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   if (state.shown) return <ShownOnce shown={state.shown} />;
   return (
-    <form action={action} className={box} aria-label="Add an account">
+    <form {...keepAction} className={box} aria-label="Add an account">
       <FormError message={state.error} />
       <div>
         <label htmlFor="display_name" className="font-semibold">
@@ -91,10 +93,11 @@ export function AddAccountForm() {
 
 /** A new temporary password for an existing account (forgotten password, or the 24 hours ran out). */
 export function TemporaryPasswordForm({ accountId, name }: { accountId: string; name: string }) {
-  const [state, action] = useActionState<AccountFormState, FormData>(giveTemporaryPassword.bind(null, accountId), { error: null });
+  const [state, action, actionPending] = useActionState<AccountFormState, FormData>(giveTemporaryPassword.bind(null, accountId), { error: null });
+  const keepAction = useKeepForm(action, state, actionPending);
   if (state.shown) return <ShownOnce shown={state.shown} />;
   return (
-    <form action={action} aria-label="Give a new temporary password">
+    <form {...keepAction} aria-label="Give a new temporary password">
       <FormError message={state.error} />
       <ConfirmSubmit
         label="Give a new temporary password"
@@ -112,9 +115,10 @@ export function TemporaryPasswordForm({ accountId, name }: { accountId: string; 
 
 /** Lost phone: remove the authenticator, so it is set up again at the next sign-in. */
 export function ResetTwoFactorForm({ accountId, name }: { accountId: string; name: string }) {
-  const [state, action] = useActionState<AccountFormState, FormData>(resetTwoFactor.bind(null, accountId), { error: null });
+  const [state, action, actionPending] = useActionState<AccountFormState, FormData>(resetTwoFactor.bind(null, accountId), { error: null });
+  const keepAction = useKeepForm(action, state, actionPending);
   return (
-    <form action={action} aria-label="Reset two-factor">
+    <form {...keepAction} aria-label="Reset two-factor">
       <FormError message={state.error} />
       <ConfirmSubmit label="Reset two-factor" title={`Reset ${name}'s two-factor?`} confirmLabel="Yes, reset two-factor" testId="reset-two-factor-button">
         Their authenticator app stops working for this account. At their next sign-in, with their password, they scan a new QR code. Use this when a

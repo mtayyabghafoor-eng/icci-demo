@@ -2,6 +2,7 @@
 // The place forms (slice P1.12): add or rename a place (name and notes), and
 // switch it off or back on. The kind of place is never asked: a new place is
 // a building, or the next kind down inside the place it is added to.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState } from "react";
 import { buttonClass, fieldClass, SaveBar } from "@/components/ui";
 import { FormError } from "@/app/sign-in/ui";
@@ -23,8 +24,9 @@ export function PlaceForm({
 }) {
   const act = place ? savePlace.bind(null, place.id) : addPlace.bind(null, parentId ?? null);
   const [state, action, pending] = useActionState<PlaceFormState, FormData>(act, { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className={box} aria-label={place ? `Rename this ${kindWord.toLowerCase()}` : `Add a ${kindWord.toLowerCase()}`}>
+    <form {...keepAction} className={box} aria-label={place ? `Rename this ${kindWord.toLowerCase()}` : `Add a ${kindWord.toLowerCase()}`}>
       <div>
         <label htmlFor="name" className="font-semibold">
           Name
@@ -63,8 +65,9 @@ export function PlaceForm({
 /** Switch off (or back on). The database refuses while the place still holds things. */
 export function SwitchPlace({ placeId, active }: { placeId: string; active: boolean }) {
   const [state, action, pending] = useActionState<PlaceFormState, FormData>(setPlaceActive.bind(null, placeId, !active), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className="space-y-3">
+    <form {...keepAction} className="space-y-3">
       <p className="text-sm">
         {active
           ? "Switch off a place that is no longer used. It is never deleted: its history stays, and it can be switched back on. Anything still in it must be moved first."

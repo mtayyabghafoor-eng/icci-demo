@@ -16,7 +16,8 @@ import { whereAmI } from "@/lib/ui/menu";
 import { GlobalSearch } from "./global-search";
 
 export function TopBar({ canSearch, roleCode }: { canSearch: boolean; roleCode: string }) {
-  const here = whereAmI(usePathname(), roleCode);
+  const path = usePathname();
+  const here = whereAmI(path, roleCode);
   return (
     <header className="sticky top-0 z-20 border-b border-icci-line bg-white/92 backdrop-blur print:hidden">
       <div className="flex min-h-14 items-center gap-3 px-4 md:min-h-16 md:px-8">
@@ -39,7 +40,8 @@ export function TopBar({ canSearch, roleCode }: { canSearch: boolean; roleCode: 
             <div className="hidden md:block">
               <GlobalSearch placeholder={searchHint(roleCode)} slashKey />
             </div>
-            {/* Phone: the search page, one tap away. */}
+            {/* Phone: the search page, one tap away (not shown on the search page itself). */}
+            {path !== "/search" && (
             <Link
               href="/search"
               aria-label="Search"
@@ -47,6 +49,7 @@ export function TopBar({ canSearch, roleCode }: { canSearch: boolean; roleCode: 
             >
               <Search aria-hidden size={22} />
             </Link>
+            )}
           </>
         )}
       </div>

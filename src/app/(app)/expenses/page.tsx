@@ -25,6 +25,7 @@ import {
 } from "@/lib/expenses/claims";
 import { MAY_HANDLE_EXPENSES } from "@/lib/expenses/rules";
 import { formatDate, formatEuro } from "@/lib/items/rules";
+import { dublinMidnight } from "@/lib/time/dublin";
 import { createClient } from "@/lib/supabase/server";
 import { PAGE_SIZE, pageOf, readPage } from "@/lib/ui/text";
 import { cx } from "@/lib/ui/text";
@@ -261,7 +262,7 @@ async function All({ names, month: rawMonth, page }: { names: ExpenseNames; mont
   const range = monthRange(month)!;
   const supabase = await createClient();
   // Entered in the month (Irish time): from midnight on the 1st.
-  const all = await loadClaims(supabase, { month: { from: `${range.from}T00:00:00+00:00`, to: `${range.to}T00:00:00+00:00` } });
+  const all = await loadClaims(supabase, { month: { from: dublinMidnight(range.from), to: dublinMidnight(range.to) } });
   const { rows, total } = pageOf(all, page, PAGE_SIZE);
   return (
     <>

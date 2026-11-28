@@ -5,8 +5,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BackLink, buttonClass, CannotSee, PageNotice, SecondaryLink, Skeleton, StatusBadge } from "@/components/ui";
+import { BackLink, buttonClass, CannotSee, ConfirmSubmit, PageNotice, SecondaryLink, Skeleton, StatusBadge } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth/current-admin";
+import { telLink } from "@/lib/companies/rules";
 import { formatDate, formatDateTime } from "@/lib/items/rules";
 import { createClient } from "@/lib/supabase/server";
 import { messageTone } from "@/lib/ui/messages";
@@ -29,7 +30,7 @@ import { cancelEntry } from "../../actions";
 import { adminNames, peopleNames } from "../../data";
 
 const DONE: Record<string, string> = {
-  added: "Saved. The database gave it the number above.",
+  added: "Saved.", // shown as "Saved as FU-2026-0026." (F0: plain words, the real number)
   corrected: "Correction saved. The old version stays in the history below.",
   cancelled: "Entry cancelled. It stays in the register, marked cancelled, and its number is never used again.",
   "cancel-reason": "Please say why this entry is cancelled (500 characters at most).",
@@ -58,6 +59,8 @@ export default function EntryPage(props: PageProps<"/registers/[kind]/[id]">) {
 
 type Names = Map<string, { name: string; on: boolean }>;
 
+const PHONE_LABEL = "Family contact's phone";
+
 /** What a version says, as label and words, in the order the form asks. */
 function factsOf(kind: RegisterKind, r: AnyRow, names: Names): [string, string][] {
   const who = (id: string) => {
@@ -71,7 +74,7 @@ function factsOf(kind: RegisterKind, r: AnyRow, names: Names): [string, string][
       ["Person who died", f.deceased_name],
       date,
       ["Family contact", f.family_contact_name],
-      ["Family contact's phone", f.family_contact_phone ?? "Not recorded"],
+      [PHONE_LABEL, f.family_contact_phone ?? "Not recorded"],
       ["Services", servicesWords(f)],
       ["On duty", f.on_duty_person_ids.map(who).join(", ")],
     ];
@@ -138,7 +141,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
       </p>
       {typeof done === "string" && DONE[done] && (
         <PageNotice floating tone={messageTone(done)} testId="notice">
-          {DONE[done]}
+          {done === "added" ? `Saved as ${current.number}.` : DONE[done]}
         </PageNotice>
       )}
 
@@ -146,7 +149,16 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
         {facts.map(([label, value]) => (
           <div key={label} className="contents">
             <dt>{label}</dt>
-            <dd dir="auto">{value}</dd>
+            <dd dir="auto">
+              {/* F0: the family's phone can be tapped to call, as on People and Companies. */}
+              {label === PHONE_LABEL && /\d/.test(value) ? (
+                <a href={telLink(value)} data-testid="contact-link">
+                  {value}
+                </a>
+              ) : (
+                value
+              )}
+            </dd>
           </div>
         ))}
         <dt>Recorded</dt>
@@ -170,9 +182,10 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
                 <span className="font-semibold">Why is it cancelled?</span>
                 <input dir="auto" name="reason" required maxLength={REASON_MAX} className="mt-1 block min-h-11 w-full rounded-xl border border-icci-field bg-white px-3.5 py-2" />
               </label>
-              <button type="submit" className={`${buttonClass("danger")} mt-3`}>
-                Cancel the entry
-              </button>
+              {/* F0: cancelling uses up the number for good, so it asks once more. */}
+              <ConfirmSubmit label="Cancel the entry" title={`Cancel ${current.number}?`} confirmLabel="Yes, cancel it" className="mt-3" testId="cancel-entry">
+                It stays in the register, marked cancelled, and the number {current.number} is never used again. This cannot be undone.
+              </ConfirmSubmit>
             </form>
           </details>
         </div>
@@ -192,8 +205,8 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
                   {n === 1 ? "First recorded" : `Correction ${n - 1}`}: {formatDateTime(v.created_at)} by {adminName(v.created_by)}
                 </p>
                 {v.correction_reason && (
-                  <p className="text-sm" dir="auto">
-                    What was wrong: {v.correction_reason}
+                  <p className="text-sm">
+                    What was wrong: <span dir="auto">{v.correction_reason}</span>
                   </p>
                 )}
                 {before && <p className="text-sm">Changed: {changed.length ? changed.join(", ") : "nothing shown here (the same details were saved again)"}.</p>}

@@ -3,6 +3,7 @@
 // fields, filled in from the newest version, plus "What was wrong?").
 // Funerals: changing the date ticks whoever the rota had on "Funeral on
 // call" that day, until the admin ticks people themselves.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState, useState, useSyncExternalStore, useTransition } from "react";
 import { buttonClass, fieldClass, SaveBar } from "@/components/ui";
 import { FormError } from "@/app/sign-in/ui";
@@ -146,6 +147,7 @@ export function EntryForm({
   const correcting = current !== undefined;
   const act = saveEntry.bind(null, kind, correcting ? current.id : null);
   const [state, action, pending] = useActionState<EntryFormState, FormData>(act, { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   // Funerals: the on-duty ticks follow the date until changed by hand.
   const [duty, setDuty] = useState<{ ticked: Set<string>; onCall: string[]; touched: boolean }>({
     ticked: new Set(correcting ? (current as FuneralRow).on_duty_person_ids : (onCallToday ?? [])),
@@ -171,7 +173,7 @@ export function EntryForm({
   const n = current as NikahRow | undefined;
 
   return (
-    <form action={action} className={box} aria-label={correcting ? `Correct this ${cfg.one}` : cfg.addLabel} data-ready={ready && !lookingUp ? "yes" : undefined}>
+    <form {...keepAction} className={box} aria-label={correcting ? `Correct this ${cfg.one}` : cfg.addLabel} data-ready={ready && !lookingUp ? "yes" : undefined}>
       <div>
         <label htmlFor="service_date" className="font-semibold">
           {cfg.dateLabel}

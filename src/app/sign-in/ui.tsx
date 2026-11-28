@@ -38,7 +38,7 @@ function useShowProblem(ref: React.RefObject<HTMLParagraphElement | null>, messa
     const said = message.toLowerCase();
     let hit: HTMLElement | null = null;
     for (const label of Array.from(form?.querySelectorAll("label") ?? [])) {
-      const words = (label.firstChild?.textContent ?? label.textContent ?? "").replace(/(optional)/i, "").trim().toLowerCase();
+      const words = (label.firstChild?.textContent ?? label.textContent ?? "").replace(/\(optional\)/i, "").trim().toLowerCase();
       if (words.length < 3 || !said.includes(words)) continue;
       const box = (label.htmlFor ? document.getElementById(label.htmlFor) : label.querySelector("input, select, textarea")) as HTMLElement | null;
       if (box && !(box as HTMLInputElement).disabled && (box as HTMLInputElement).type !== "hidden") {

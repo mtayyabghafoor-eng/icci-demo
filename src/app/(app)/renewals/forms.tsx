@@ -3,6 +3,7 @@
 // (title, category, owner, documents needed, notes; a new one also has its
 // first due date), and "Mark renewed" (renewed on, next due; next due fills
 // itself in a year later until the admin changes it).
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState, useState } from "react";
 import { buttonClass, fieldClass, SaveBar } from "@/components/ui";
 import { FormError } from "@/app/sign-in/ui";
@@ -25,8 +26,9 @@ export type RenewalDetails = {
 export function RenewalForm({ people, renewal }: { people: Choice[]; renewal?: RenewalDetails }) {
   const act = renewal ? saveRenewal.bind(null, renewal.id) : addRenewal;
   const [state, action, pending] = useActionState<RenewalFormState, FormData>(act, { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className={box} aria-label={renewal ? "Change renewal details" : "Add a renewal"}>
+    <form {...keepAction} className={box} aria-label={renewal ? "Change renewal details" : "Add a renewal"}>
       <div>
         <label htmlFor="title" className="font-semibold">
           What needs renewing
@@ -114,11 +116,12 @@ export function RenewalForm({ people, renewal }: { people: Choice[]; renewal?: R
 
 export function RenewedForm({ renewalId, today }: { renewalId: string; today: string }) {
   const [state, action, pending] = useActionState<RenewalFormState, FormData>(markRenewed.bind(null, renewalId), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   const [renewed, setRenewed] = useState("");
   const [due, setDue] = useState("");
   const [touched, setTouched] = useState(false);
   return (
-    <form action={action} className={box} aria-label="Mark renewed">
+    <form {...keepAction} className={box} aria-label="Mark renewed">
       <div>
         <label htmlFor="renewed_on" className="font-semibold">
           Renewed on

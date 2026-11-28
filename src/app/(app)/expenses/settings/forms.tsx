@@ -3,6 +3,7 @@
 // add a fund (restricted or not, fixed once added), rename either while it
 // is unused, and ask for, confirm or turn down a new amount (migration
 // 0052). Errors show beside the form.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState } from "react";
 import { FormError } from "@/app/sign-in/ui";
 import { buttonClass, Input } from "@/components/ui";
@@ -12,8 +13,9 @@ const start: ExpenseFormState = { error: null };
 
 export function AddCategoryForm() {
   const [state, action, pending] = useActionState(addListEntry.bind(null, "category"), start);
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className="space-y-3" aria-label="Add a spend category">
+    <form {...keepAction} className="space-y-3" aria-label="Add a spend category">
       <div className="flex flex-wrap items-end gap-3">
         <label className="min-w-56 flex-1">
           <span className="font-semibold">New category</span>
@@ -30,8 +32,9 @@ export function AddCategoryForm() {
 
 export function AddFundForm() {
   const [state, action, pending] = useActionState(addListEntry.bind(null, "fund"), start);
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className="space-y-3" aria-label="Add a fund">
+    <form {...keepAction} className="space-y-3" aria-label="Add a fund">
       <div className="flex flex-wrap items-end gap-3">
         <label className="min-w-56 flex-1">
           <span className="font-semibold">New fund</span>
@@ -62,8 +65,9 @@ export function AddFundForm() {
 
 export function RenameForm({ kind, id, name }: { kind: "category" | "fund"; id: string; name: string }) {
   const [state, action, pending] = useActionState(renameListEntry.bind(null, kind, id), start);
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className="mt-2 space-y-3" aria-label={`Rename ${name}`}>
+    <form {...keepAction} className="mt-2 space-y-3" aria-label={`Rename ${name}`}>
       <div className="flex flex-wrap items-end gap-3">
         <label className="min-w-56 flex-1">
           <span className="font-semibold">Name</span>
@@ -81,9 +85,10 @@ export function RenameForm({ kind, id, name }: { kind: "category" | "fund"; id: 
 /** Ask for a new amount. It takes effect only when a different Super Admin confirms it. */
 export function AmountForm({ settingKey, label, euros }: { settingKey: string; label: string; euros: string }) {
   const [state, action, pending] = useActionState(askSettingChange.bind(null, settingKey), start);
+  const keepAction = useKeepForm(action, state, pending);
   const id = `amount-${settingKey}`;
   return (
-    <form action={action} className="mt-2 space-y-3" aria-label={`Change ${label}`}>
+    <form {...keepAction} className="mt-2 space-y-3" aria-label={`Change ${label}`}>
       <div className="flex flex-wrap items-end gap-3">
         <label htmlFor={id} className="w-48">
           <span className="font-semibold">New amount in euro</span>
@@ -104,9 +109,12 @@ export function ChangeDecisionForm({ changeId, mine }: { changeId: number; mine:
   const [confirmState, confirm, confirming] = useActionState(decideSettingChange.bind(null, changeId, "confirmed"), start);
   const [downState, turnDown, turningDown] = useActionState(decideSettingChange.bind(null, changeId, "turned_down"), start);
   const [cancelState, cancel, cancelling] = useActionState(decideSettingChange.bind(null, changeId, "cancelled"), start);
+  const keepCancel = useKeepForm(cancel, cancelState, cancelling);
+  const keepConfirm = useKeepForm(confirm, confirmState, confirming);
+  const keepTurnDown = useKeepForm(turnDown, downState, turningDown);
   if (mine) {
     return (
-      <form action={cancel} className="mt-2 space-y-2" aria-label="Cancel my request">
+      <form {...keepCancel} className="mt-2 space-y-2" aria-label="Cancel my request">
         <button type="submit" disabled={cancelling} className={buttonClass("secondary")}>
           {cancelling ? "Cancelling…" : "Cancel my request"}
         </button>
@@ -116,7 +124,7 @@ export function ChangeDecisionForm({ changeId, mine }: { changeId: number; mine:
   }
   return (
     <div className="mt-2 space-y-3">
-      <form action={confirm} aria-label="Confirm the new amount">
+      <form {...keepConfirm} aria-label="Confirm the new amount">
         <button type="submit" disabled={confirming} className={buttonClass("primary")}>
           {confirming ? "Confirming…" : "Confirm the new amount"}
         </button>
@@ -124,7 +132,7 @@ export function ChangeDecisionForm({ changeId, mine }: { changeId: number; mine:
       </form>
       <details>
         <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-icci-green">Turn down</summary>
-        <form action={turnDown} className="mt-2 space-y-3" aria-label="Turn down the new amount">
+        <form {...keepTurnDown} className="mt-2 space-y-3" aria-label="Turn down the new amount">
           <label className="block max-w-md">
             <span className="font-semibold">Reason (optional)</span>
             <Input name="note" maxLength={500} dir="auto" className="mt-1" />

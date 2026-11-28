@@ -1,6 +1,7 @@
 "use client";
 // The stocktake forms. Scanning screens are phone-first: big buttons, one tap
 // for "Seen here", a number keypad for shelves.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { BarcodeCamera } from "@/components/shell/camera-scanner";
 import { Stepper } from "@/components/ui/stepper";
 import { labelFromScan } from "@/lib/items/scan";
@@ -137,8 +138,9 @@ export function ScanForm(props: {
 
 export function SendForm({ stocktakeId, differences }: { stocktakeId: number; differences: number }) {
   const [state, action, pending] = useActionState(submitStocktake.bind(null, stocktakeId), none);
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className="sticky-actions mt-6 space-y-2 border-t-2 border-icci-gold bg-icci-page py-3">
+    <form {...keepAction} className="sticky-actions mt-6 space-y-2 border-t-2 border-icci-gold bg-icci-page py-3">
       <p>
         {differences === 0
           ? "No differences: sending closes the stocktake. Nothing changes."

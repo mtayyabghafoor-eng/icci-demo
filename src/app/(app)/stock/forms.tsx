@@ -125,6 +125,18 @@ export function WeeklyCountForm({ roomId, rows }: { roomId: string; rows: CountR
   return (
     <form
       ref={form}
+      onKeyDown={(e) => {
+        // F0: the phone keypad's "Next" (Enter) moves to the next shelf's box
+        // instead of saving the whole count after the first one. On the last
+        // box it closes the keypad, so Save is in view.
+        const box = e.target as HTMLInputElement;
+        if (e.key !== "Enter" || !box.name?.startsWith("qty:")) return;
+        e.preventDefault();
+        const boxes = Array.from(form.current?.querySelectorAll<HTMLInputElement>('input[name^="qty:"]') ?? []);
+        const next = boxes[boxes.indexOf(box) + 1];
+        if (next) next.focus();
+        else box.blur();
+      }}
       onInput={() => setDone(Array.from(form.current?.querySelectorAll<HTMLInputElement>('input[name^="qty:"]') ?? []).filter((i) => i.value.trim() !== "").length)}
       onSubmit={(e) => {
         sending.current = true;

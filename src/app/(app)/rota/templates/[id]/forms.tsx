@@ -2,6 +2,7 @@
 // The Add a template slot form (slice P3.4): day (or several days at once)
 // for a week template, slot, times (shifts and on call only), how many
 // people, place and a short note. A one-day (Eid) template has no day.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState, useState } from "react";
 import { FormError } from "@/app/sign-in/ui";
 import { buttonClass, fieldClass } from "@/components/ui";
@@ -14,12 +15,13 @@ export type SlotOption = Option & { group: SlotGroup };
 
 export function AddTemplateSlotForm({ templateId, kind, slots, places }: { templateId: string; kind: TemplateKind; slots: SlotOption[]; places: Option[] }) {
   const [state, action, pending] = useActionState<TemplateSlotState, FormData>(addTemplateSlot.bind(null, templateId), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   const [slot, setSlot] = useState(slots.find((s) => s.group === "shift")?.value ?? slots[0]?.value ?? "");
   const group = slots.find((s) => s.value === slot)?.group;
   const timed = group === "shift" || group === "on_call";
 
   return (
-    <form action={action} className="space-y-4" aria-label="Add a template slot">
+    <form {...keepAction} className="space-y-4" aria-label="Add a template slot">
       <div className="grid gap-4 sm:grid-cols-2">
         {kind === "week" && (
           <label>

@@ -55,7 +55,7 @@ test("funeral register: record, correct, cancel", async ({ page }, info) => {
   await s(page, "record-funeral", project);
   await page.getByRole("button", { name: "Save" }).click();
 
-  await expect(page.getByTestId("notice")).toHaveText(/database gave it the number/);
+  await expect(page.getByTestId("notice")).toHaveText(/^Saved as (FU|SH|NK)-\d{4}-\d{4}\.$/);
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   const number = (await page.getByTestId("entry-number").textContent())!.trim();
   expect(number).toMatch(/^FU-\d{4}-\d{4,}$/);
@@ -82,6 +82,7 @@ test("funeral register: record, correct, cancel", async ({ page }, info) => {
   await page.getByText("Cancel this entry").click();
   await page.getByLabel("Why is it cancelled?").fill("Test: entered twice");
   await page.getByRole("button", { name: "Cancel the entry" }).click();
+  await page.getByTestId("confirm-yes").filter({ visible: true }).click(); // F0: it asks once more
   await expect(page.getByTestId("notice")).toHaveText(/Entry cancelled/);
   await expect(page.getByTestId("cancelled-note")).toContainText("Reason: Test: entered twice");
   await expect(page.getByRole("link", { name: "Correct this entry" })).toHaveCount(0);
@@ -109,7 +110,7 @@ test("Shahada and Nikah registers: the 18-or-over tick is required", async ({ pa
   await expect(page).toHaveURL(/\/registers\/shahada\/new$/);
   await page.getByLabel("The person is 18 or over.").check();
   await page.getByRole("button", { name: "Save" }).click();
-  await expect(page.getByTestId("notice")).toHaveText(/database gave it the number/);
+  await expect(page.getByTestId("notice")).toHaveText(/^Saved as (FU|SH|NK)-\d{4}-\d{4}\.$/);
   await expect(page.getByTestId("entry-number")).toHaveText(/^SH-\d{4}-\d{4,}$/);
   await s(page, "shahada-entry", project);
 

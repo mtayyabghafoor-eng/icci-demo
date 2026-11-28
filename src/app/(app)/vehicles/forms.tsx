@@ -3,6 +3,7 @@
 // (registration, make and model, keeper, "NCT not needed yet"), and record a
 // renewal (what, renewed on, valid until; valid until fills itself in a year
 // later until the admin changes it).
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState, useState } from "react";
 import { buttonClass, fieldClass, SaveBar } from "@/components/ui";
 import { FormError } from "@/app/sign-in/ui";
@@ -24,8 +25,9 @@ export function VehicleForm({
 }) {
   const act = vehicle ? saveVehicle.bind(null, vehicle.id) : addVehicle;
   const [state, action, pending] = useActionState<VehicleFormState, FormData>(act, { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className={box} aria-label={vehicle ? "Change vehicle details" : "Register a vehicle"}>
+    <form {...keepAction} className={box} aria-label={vehicle ? "Change vehicle details" : "Register a vehicle"}>
       {assets && (
         <div>
           <label htmlFor="item_id" className="font-semibold">
@@ -98,11 +100,12 @@ export function VehicleForm({
 
 export function RenewalForm({ vehicleId, today, kind }: { vehicleId: string; today: string; kind: RenewalKind | "" }) {
   const [state, action, pending] = useActionState<VehicleFormState, FormData>(recordRenewal.bind(null, vehicleId), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   const [renewed, setRenewed] = useState("");
   const [until, setUntil] = useState("");
   const [touched, setTouched] = useState(false);
   return (
-    <form action={action} className={box} aria-label="Record a renewal">
+    <form {...keepAction} className={box} aria-label="Record a renewal">
       <div>
         <label htmlFor="kind" className="font-semibold">
           What was renewed

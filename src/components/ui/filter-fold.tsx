@@ -24,15 +24,34 @@ const FOCUS_KEY = "icci-filter-focus";
 /** The same test as the folding rule in globals.css: a search box, or a drop-down in the second box. */
 const FOLDS = ':has(input:not([type]), input[type="search"], input[type="text"], label:nth-of-type(2) > select)';
 
-type Pill = { name: string; label: string; value: string };
+type Pill = { name: string; label: string; value: string | null };
+
+/**
+ * F0: what a drop-down shows when nobody has chosen anything: its
+ * data-default, else the empty choice if it has one, else its first choice
+ * (Tickets start on "Not closed yet", the registers on "In use"). Only a
+ * choice different from that is a filter in use.
+ */
+export function defaultOf(s: HTMLSelectElement): string {
+  const own = s.getAttribute("data-default");
+  if (own !== null) return own;
+  const options = Array.from(s.options);
+  if (options.some((o) => o.value === "")) return "";
+  return options[0]?.value ?? "";
+}
 
 function pillsOf(form: HTMLFormElement): Pill[] {
-  return Array.from(form.querySelectorAll("select"))
-    .filter((s) => s.value !== "" && s.name)
+  const selects = Array.from(form.querySelectorAll("select"))
+    .filter((s) => s.name && s.value !== defaultOf(s))
     .map((s) => {
       const label = s.closest("label")?.querySelector("span")?.textContent?.trim() || s.getAttribute("aria-label") || s.name;
       return { name: s.name, label, value: s.selectedOptions[0]?.text ?? s.value };
     });
+  // F0: a ticked box ("Also show people who do not need vetting") is a filter too.
+  const ticks = Array.from(form.querySelectorAll<HTMLInputElement>('input[type="checkbox"]'))
+    .filter((c) => c.name && c.checked)
+    .map((c) => ({ name: c.name, label: c.closest("label")?.textContent?.trim() || c.name, value: null }));
+  return [...selects, ...ticks];
 }
 
 export function FilterFold() {
@@ -82,7 +101,9 @@ export function FilterFold() {
     if (!form) return;
     for (const n of names) {
       const s = form.querySelector(`select[name="${CSS.escape(n)}"]`) as HTMLSelectElement | null;
-      if (s) s.value = "";
+      if (s) s.value = defaultOf(s);
+      const c = form.querySelector(`input[type="checkbox"][name="${CSS.escape(n)}"]`) as HTMLInputElement | null;
+      if (c) c.checked = false;
     }
     form.requestSubmit();
   }
@@ -111,10 +132,10 @@ export function FilterFold() {
                 key={p.name}
                 type="button"
                 onClick={() => remove([p.name])}
-                aria-label={`Remove the filter ${p.label}: ${p.value}`}
+                aria-label={p.value === null ? `Remove the filter ${p.label}` : `Remove the filter ${p.label}: ${p.value}`}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-icci-gold-300 bg-icci-gold-100 pl-3.5 pr-2.5 text-sm font-semibold text-icci-green-dark"
               >
-                {p.label}: {p.value}
+                {p.value === null ? p.label : `${p.label}: ${p.value}`}
                 <X aria-hidden size={16} />
               </button>
             ))}

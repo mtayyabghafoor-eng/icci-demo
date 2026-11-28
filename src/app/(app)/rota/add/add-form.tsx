@@ -1,6 +1,7 @@
 "use client";
 // The Add a slot form: day, slot, place (optional), times (shifts and on
 // call only; prayers take theirs from Prayer times) and a short note.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState, useState } from "react";
 import { FormError } from "@/app/sign-in/ui";
 import { buttonClass, fieldClass, SaveBar } from "@/components/ui";
@@ -24,12 +25,13 @@ export function AddSlotForm({
   places: Option[];
 }) {
   const [state, action, pending] = useActionState<AddSlotState, FormData>(addSlot.bind(null, weekId, monday), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   const [slot, setSlot] = useState(slots.find((s) => s.group === "shift")?.value ?? slots[0]?.value ?? "");
   const group = slots.find((s) => s.value === slot)?.group;
   const timed = group === "shift" || group === "on_call";
 
   return (
-    <form action={action} className="space-y-4" aria-label="Add a slot">
+    <form {...keepAction} className="space-y-4" aria-label="Add a slot">
       <div className="grid gap-4 sm:grid-cols-2">
         <label>
           <span className="font-semibold">Day</span>

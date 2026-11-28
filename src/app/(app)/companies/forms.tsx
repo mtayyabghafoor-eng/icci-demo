@@ -1,6 +1,7 @@
 "use client";
 // The company and make-and-model forms (slice P1.19), and the switch
 // off / back on button they share. Nothing is ever deleted.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState } from "react";
 import { buttonClass, Field, Input, Select, Textarea, SaveBar } from "@/components/ui";
 import { FormError } from "@/app/sign-in/ui";
@@ -24,8 +25,9 @@ function Buttons({ pending, editing, add, cancelHref }: { pending: boolean; edit
 
 export function CompanyForm({ company, cancelHref }: { company?: CompanyRow; cancelHref: string }) {
   const [state, action, pending] = useActionState<CompanyFormState, FormData>(saveCompany.bind(null, company?.id ?? null), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className={box} aria-label={company ? "Change this company" : "Add a company"}>
+    <form {...keepAction} className={box} aria-label={company ? "Change this company" : "Add a company"}>
       <Field id="name" label="Name" help="As on their invoices or van, for example “Demo Gates and Barriers Ltd”.">
         <Input dir="auto" id="name" name="name" required maxLength={120} defaultValue={company?.name} autoComplete="off" />
       </Field>
@@ -74,8 +76,9 @@ export function ModelForm({
   cancelHref: string;
 }) {
   const [state, action, pending] = useActionState<CompanyFormState, FormData>(saveModel.bind(null, model?.id ?? null), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className={box} aria-label={model ? "Change this make and model" : "Add a make and model"}>
+    <form {...keepAction} className={box} aria-label={model ? "Change this make and model" : "Add a make and model"}>
       <Field id="maker_company_id" label="Maker" help="Not in the list? Add the maker as a company first.">
         <Select id="maker_company_id" name="maker_company_id" required defaultValue={model?.maker_company_id ?? ""}>
           <option value="" disabled>
@@ -124,8 +127,9 @@ export function ModelForm({
 /** Switch a company or a make and model off (or back on). */
 export function SwitchActive({ table, id, active, what }: { table: "companies" | "product_models"; id: string; active: boolean; what: string }) {
   const [state, action, pending] = useActionState<CompanyFormState, FormData>(setActive.bind(null, table, id, !active), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className="space-y-3">
+    <form {...keepAction} className="space-y-3">
       <p className="text-sm">
         {active
           ? `Switch off a ${what} no longer used. Items keep it, but it cannot be newly picked. It is never deleted and can be switched back on.`

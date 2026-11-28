@@ -19,6 +19,7 @@ import {
   placeCode,
   placeLink,
 } from "@/lib/places/rules";
+import { SheetPrintPage } from "@/components/ui/print-page";
 import { createClient } from "@/lib/supabase/server";
 import { PrintNowButton } from "../../../labels/forms";
 import { allPlaces, lineOf, placeAndInside, UUID, type Place } from "../../data";
@@ -31,6 +32,7 @@ const QR_MARGIN = 2;
 export default function PlaceLabelsPage(props: PageProps<"/places/[id]/labels">) {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 print:m-0 print:max-w-none print:p-0">
+      <SheetPrintPage />
       <Suspense fallback={<Skeleton />}>
         <Content params={props.params} searchParams={props.searchParams} />
       </Suspense>

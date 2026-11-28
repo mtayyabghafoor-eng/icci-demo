@@ -3,6 +3,7 @@
 // numbered parts: on a phone they read as three short steps), approve,
 // second approval, reject, withdraw, correct, and paying people back.
 // Warnings never block; the database has the final word on every rule.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { startTransition, useActionState, useMemo, useRef, useState, type FormEvent } from "react";
 import { FormError } from "@/app/sign-in/ui";
 import { buttonClass, ConfirmSubmit, Input, Notice, Select, Textarea, SaveBar } from "@/components/ui";
@@ -352,12 +353,13 @@ export function ApproveForm({
   paidTo: string;
   payer: string;
 }) {
-  const [state, send] = useActionState(decideClaim.bind(null, claimId, kind), none);
+  const [state, send, sendPending] = useActionState(decideClaim.bind(null, claimId, kind), none);
+  const keepSend = useKeepForm(send, state, sendPending);
   const [fund, setFund] = useState(suggestedFund ?? (kind === "approved" ? (funds.find((f) => !f.restricted)?.id ?? "") : ""));
   const fundName = funds.find((f) => f.id === fund)?.name;
   const first = kind === "approved";
   return (
-    <form action={send} className="space-y-3" data-testid={first ? "form-approve" : "form-second"}>
+    <form {...keepSend} className="space-y-3" data-testid={first ? "form-approve" : "form-second"}>
       <label className="block">
         <span className={label}>{first ? "Fund this money comes from" : "Fund (change it only if it is wrong)"}</span>
         <Select name="fund" value={fund} onChange={(e) => setFund(e.target.value)} required={first} className="mt-1">
@@ -404,10 +406,11 @@ export function ApproveForm({
 
 /** Reject (with a reason) or withdraw (whoever entered it, with a reason). */
 export function ReasonForm({ claimId, kind }: { claimId: number; kind: "rejected" | "withdrawn" }) {
-  const [state, send] = useActionState(decideClaim.bind(null, claimId, kind), none);
+  const [state, send, sendPending] = useActionState(decideClaim.bind(null, claimId, kind), none);
+  const keepSend = useKeepForm(send, state, sendPending);
   const reject = kind === "rejected";
   return (
-    <form action={send} className="space-y-3" data-testid={reject ? "form-reject" : "form-withdraw"}>
+    <form {...keepSend} className="space-y-3" data-testid={reject ? "form-reject" : "form-withdraw"}>
       <label className="block">
         <span className={label}>{reject ? "Why is it rejected?" : "Why are you withdrawing it?"}</span>
         <Textarea name="note" required maxLength={1000} dir="auto" className="mt-1 min-h-20" />
@@ -443,8 +446,9 @@ export function CorrectionForm({
   current: { amount: string; vat: string; receipt_date: string; category: string; fund: string };
 }) {
   const [state, send, pending] = useActionState(correctClaim.bind(null, claimId), none);
+  const keepSend = useKeepForm(send, state, pending);
   return (
-    <form action={send} className="space-y-4 rounded-2xl border border-icci-line bg-white p-5 shadow-card" data-testid="correction-form">
+    <form {...keepSend} className="space-y-4 rounded-2xl border border-icci-line bg-white p-5 shadow-card" data-testid="correction-form">
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className={label}>Right amount (€)</span>
@@ -512,11 +516,12 @@ export function RepaymentForm({
   /** Set when the signed-in admin is the person (never pay yourself back). */
   disabledWhy: string | null;
 }) {
-  const [state, send] = useActionState(recordRepayment, none);
+  const [state, send, sendPending] = useActionState(recordRepayment, none);
+  const keepSend = useKeepForm(send, state, sendPending);
   const [ticked, setTicked] = useState<number[]>(claims.filter((c) => !c.enteredByMe).map((c) => c.id));
   const total = claims.filter((c) => ticked.includes(c.id)).reduce((n, c) => n + c.owed_cents, 0);
   return (
-    <form action={send} className="space-y-3" data-testid="repayment-form">
+    <form {...keepSend} className="space-y-3" data-testid="repayment-form">
       <ul className="divide-y divide-icci-panel rounded-xl border border-icci-line">
         {claims.map((c) => (
           <li key={c.id}>
@@ -583,11 +588,12 @@ export function RepaymentForm({
 }
 
 export function WithdrawRepaymentForm({ repaymentId, claimId }: { repaymentId: number; claimId: number }) {
-  const [state, send] = useActionState(withdrawRepayment.bind(null, repaymentId, claimId), none);
+  const [state, send, sendPending] = useActionState(withdrawRepayment.bind(null, repaymentId, claimId), none);
+  const keepSend = useKeepForm(send, state, sendPending);
   return (
     <details className="mt-2">
       <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-icci-green">Withdraw this repayment</summary>
-      <form action={send} className="space-y-3 pt-2" data-testid="form-withdraw-repayment">
+      <form {...keepSend} className="space-y-3 pt-2" data-testid="form-withdraw-repayment">
         <label className="block">
           <span className={label}>Why is it wrong?</span>
           <Textarea name="reason" required maxLength={500} dir="auto" className="mt-1 min-h-20" />

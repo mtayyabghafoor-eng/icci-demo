@@ -150,7 +150,12 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
 
       {shown.total === 0 && !filtered ? (
         <EmptyState icon={BookLock} title="Nothing recorded yet">
-          {cfg.addLabel} when one takes place. Each entry gets its number from the database.
+          {cfg.addLabel} when one takes place. Each entry gets its own number, which is never used again.
+        </EmptyState>
+      ) : shown.total === 0 ? (
+        // F0: a search that finds nothing says so, with the way back.
+        <EmptyState icon={BookLock} title="No entries match">
+          Try another name, number or year, or <Link href={`/registers/${kind}`}>clear the filters</Link>.
         </EmptyState>
       ) : (
         <>
@@ -174,7 +179,10 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
                     </td>
                     <td className="px-3 py-2 whitespace-nowrap">{formatDate(r.service_date)}</td>
                     <td className="px-3 py-2" dir="auto">
-                      <span className="font-semibold">{entryName(kind, r)}</span>{" "}
+                      {/* F0: the name opens the entry too, as on every other list. */}
+                      <Link href={`/registers/${kind}/${r.first_id}`} className="font-semibold">
+                        {entryName(kind, r)}
+                      </Link>{" "}
                       {r.cancelled_at && <StatusBadge word="Cancelled" tone="grey" />}
                     </td>
                     <td className="px-3 py-2 text-sm" dir="auto">

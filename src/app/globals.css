@@ -666,9 +666,13 @@ a.list-card:hover {
 }
 
 @media print {
+  /* F0: an ordinary printout (an item, a claim, a receipts pack) keeps a
+     normal margin; the two sticker-sheet pages set no margin themselves
+     (<SheetPrintPage /> in src/components/ui/print-page.tsx), which works in
+     every browser, Safari included. */
   @page {
     size: A4;
-    margin: 0;
+    margin: 12mm;
   }
   body {
     background: #fff;
@@ -677,6 +681,9 @@ a.list-card:hover {
     margin: 0;
     box-shadow: none;
     break-after: page;
+    /* A hair under a full sheet, so rounding never pushes out a blank page. */
+    max-height: 296.5mm;
+    overflow: hidden;
   }
   .label-sheet:last-child {
     break-after: auto;

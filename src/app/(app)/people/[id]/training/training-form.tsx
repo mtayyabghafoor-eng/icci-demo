@@ -2,6 +2,7 @@
 // Record training: phone-friendly, three fields (type, date done, expiry).
 // The expiry fills itself in from the type's usual length; the admin can
 // change it, or empty it for training that does not expire.
+import { useKeepForm } from "@/components/ui/keep-form";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { FormError } from "@/app/sign-in/ui";
@@ -11,6 +12,7 @@ import { fieldClass, SaveBar } from "@/components/ui";
 
 export function TrainingForm({ personId, today, types }: { personId: string; today: string; types: TrainingType[] }) {
   const [state, action, pending] = useActionState<TrainingFormState, FormData>(recordTraining.bind(null, personId), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   const [typeId, setTypeId] = useState("");
   const [date, setDate] = useState("");
   const [expiry, setExpiry] = useState("");
@@ -30,7 +32,7 @@ export function TrainingForm({ personId, today, types }: { personId: string; tod
   }
 
   return (
-    <form action={action} className="mt-4 space-y-5 rounded-2xl border border-icci-line bg-white shadow-card p-5">
+    <form {...keepAction} className="mt-4 space-y-5 rounded-2xl border border-icci-line bg-white shadow-card p-5">
       <div>
         <label htmlFor="training_type_id" className="font-semibold">
           Training

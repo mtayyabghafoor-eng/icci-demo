@@ -1,5 +1,6 @@
 "use client";
 // The buttons on the label screens.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState } from "react";
 import { FormError } from "@/app/sign-in/ui";
 import { LABELS_PER_SHEET, MAX_LABELS_PER_PRINT } from "@/lib/labels/sheet";
@@ -14,8 +15,9 @@ const secondary =
 
 export function PrintLabelsForm({ nextSerial }: { nextSerial: string }) {
   const [state, send, pending] = useActionState(createLabelSheet, none);
+  const keepSend = useKeepForm(send, state, pending);
   return (
-    <form action={send} className="mt-4 space-y-4 rounded-2xl border border-icci-line bg-white shadow-card p-5">
+    <form {...keepSend} className="mt-4 space-y-4 rounded-2xl border border-icci-line bg-white shadow-card p-5">
       <p>
         The next label number is <strong data-testid="next-serial">{nextSerial}</strong>.
       </p>
@@ -48,8 +50,9 @@ export function PrintLabelsForm({ nextSerial }: { nextSerial: string }) {
 
 export function PrintAgainButton({ runId }: { runId: number }) {
   const [state, send, pending] = useActionState(reprintLabelSheet.bind(null, runId), none);
+  const keepSend = useKeepForm(send, state, pending);
   return (
-    <form action={send} className="space-y-2">
+    <form {...keepSend} className="space-y-2">
       <button type="submit" disabled={pending} className={secondary}>
         {pending ? "Opening…" : "Print again"}
       </button>

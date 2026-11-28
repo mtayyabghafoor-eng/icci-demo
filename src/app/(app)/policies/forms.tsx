@@ -3,6 +3,7 @@
 // when adding, who must sign), and upload or change a draft version (name,
 // approval date, next review date, PDF). The next review date fills itself
 // in as one year after approval until the admin changes it.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState, useState } from "react";
 import { buttonClass, fieldClass, SaveBar } from "@/components/ui";
 import { FormError } from "@/app/sign-in/ui";
@@ -41,8 +42,9 @@ export function PolicyForm({
 }) {
   const act = policy ? savePolicy.bind(null, policy.id) : addPolicy;
   const [state, action, pending] = useActionState<PolicyFormState, FormData>(act, { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className={box} aria-label={policy ? "Change the policy" : "Add a policy"}>
+    <form {...keepAction} className={box} aria-label={policy ? "Change the policy" : "Add a policy"}>
       <div>
         <label htmlFor="title" className="font-semibold">
           Title
@@ -89,12 +91,13 @@ export function VersionForm({
 }) {
   const act = draft ? saveDraft.bind(null, policyId, draft.id) : uploadVersion.bind(null, policyId);
   const [state, action, pending] = useActionState<PolicyFormState, FormData>(act, { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   const [approved, setApproved] = useState(draft?.approved_on ?? "");
   const [review, setReview] = useState(draft?.next_review_on ?? "");
   const [reviewTouched, setReviewTouched] = useState(Boolean(draft));
 
   return (
-    <form action={action} className={box} aria-label={draft ? "Change the draft" : "Upload a new version"}>
+    <form {...keepAction} className={box} aria-label={draft ? "Change the draft" : "Upload a new version"}>
       <div>
         <label htmlFor="version_label" className="font-semibold">
           Version name

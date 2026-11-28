@@ -1,6 +1,7 @@
 "use client";
 // The two small forms on the Training types page: add a type, and change a
 // type's name or usual length. Errors are shown beside the form.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState } from "react";
 import { FormError } from "@/app/sign-in/ui";
 import { MAX_YEARS, type TrainingType } from "@/lib/training/rules";
@@ -40,8 +41,9 @@ function Fields({ prefix, name, years }: { prefix: string; name?: string; years?
 
 export function AddTypeForm() {
   const [state, action, pending] = useActionState<TrainingFormState, FormData>(addTrainingType, { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className="mt-3 space-y-3" aria-label="Add a training type">
+    <form {...keepAction} className="mt-3 space-y-3" aria-label="Add a training type">
       <div className="flex flex-wrap items-end gap-3">
         <Fields prefix="new" />
         <button type="submit" disabled={pending} className={primary}>
@@ -55,8 +57,9 @@ export function AddTypeForm() {
 
 export function EditTypeForm({ type }: { type: TrainingType }) {
   const [state, action, pending] = useActionState<TrainingFormState, FormData>(saveTrainingType.bind(null, type.id), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className="mt-2 space-y-3" aria-label={`Change ${type.name}`}>
+    <form {...keepAction} className="mt-2 space-y-3" aria-label={`Change ${type.name}`}>
       <div className="flex flex-wrap items-end gap-3">
         <Fields prefix={type.id} name={type.name} years={type.usual_years} />
         <button type="submit" disabled={pending} className={secondary}>

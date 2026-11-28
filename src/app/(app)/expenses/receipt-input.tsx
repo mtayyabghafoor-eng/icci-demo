@@ -6,7 +6,7 @@
 // smaller above 3,000 pixels on the long side. The server checks every file
 // again by its content.
 import { Camera, FileText, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { buttonClass } from "@/components/ui";
 
 const MAX_SIDE = 3000;
@@ -21,12 +21,16 @@ async function prepare(file: File, n: number): Promise<File> {
     const bitmap = await createImageBitmap(file);
     const long = Math.max(bitmap.width, bitmap.height);
     // Already a JPEG, PNG or WebP of a sensible size: send it untouched.
-    if (long <= MAX_SIDE && ["image/jpeg", "image/png", "image/webp"].includes(file.type)) return file;
+    if (long <= MAX_SIDE && ["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      bitmap.close();
+      return file;
+    }
     const scale = Math.min(1, MAX_SIDE / long);
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
     canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
     return blob ? new File([blob], `receipt-${n}.jpg`, { type: "image/jpeg" }) : file;
   } catch {
@@ -39,7 +43,14 @@ export function ReceiptInput({ onChange, disabled = false }: { onChange: (files:
   const [busy, setBusy] = useState(false);
   const full = picked.length >= RECEIPT_MAX_FILES;
 
-  useEffect(() => () => picked.forEach((p) => p.preview && URL.revokeObjectURL(p.preview)), [picked]);
+  // F0: each preview is let go when its own photo is removed, and the rest
+  // when the form goes away. (Letting go of all of them at every change broke
+  // the first photo's preview as soon as a second was added.)
+  const previews = useRef(new Set<string>());
+  useEffect(() => {
+    const live = previews.current;
+    return () => live.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
 
   async function add(list: FileList | null) {
     if (!list?.length) return;
@@ -48,7 +59,9 @@ export function ReceiptInput({ onChange, disabled = false }: { onChange: (files:
     const next = [...picked];
     for (const f of [...list].slice(0, room)) {
       const ready = await prepare(f, next.length + 1);
-      next.push({ file: ready, preview: ready.type.startsWith("image/") ? URL.createObjectURL(ready) : null });
+      const preview = ready.type.startsWith("image/") ? URL.createObjectURL(ready) : null;
+      if (preview) previews.current.add(preview);
+      next.push({ file: ready, preview });
     }
     setBusy(false);
     setPicked(next);
@@ -56,6 +69,11 @@ export function ReceiptInput({ onChange, disabled = false }: { onChange: (files:
   }
 
   function remove(i: number) {
+    const gone = picked[i]?.preview;
+    if (gone) {
+      URL.revokeObjectURL(gone);
+      previews.current.delete(gone);
+    }
     const next = picked.filter((_, k) => k !== i);
     setPicked(next);
     onChange(next.map((p) => p.file));
@@ -118,7 +136,7 @@ export function ReceiptInput({ onChange, disabled = false }: { onChange: (files:
                 type="button"
                 onClick={() => remove(i)}
                 aria-label={`Remove receipt file ${i + 1}`}
-                className="absolute -top-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full border border-icci-line bg-white shadow-sm"
+                className="absolute -top-3 -right-3 flex h-11 w-11 items-center justify-center rounded-full border border-icci-line bg-white shadow-sm"
               >
                 <X aria-hidden size={16} />
               </button>

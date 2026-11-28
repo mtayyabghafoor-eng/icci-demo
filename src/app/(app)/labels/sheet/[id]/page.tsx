@@ -18,6 +18,7 @@ import {
   serialsInRange,
   SHEET_MM,
 } from "@/lib/labels/sheet";
+import { SheetPrintPage } from "@/components/ui/print-page";
 import { createClient } from "@/lib/supabase/server";
 import { PrintNowButton } from "../../forms";
 import { BackLink, fieldClass, PageNotice, Skeleton } from "@/components/ui";
@@ -30,6 +31,7 @@ const QR_MARGIN = 2; // light squares around the code, so the camera can find it
 export default function LabelSheetPage(props: PageProps<"/labels/sheet/[id]">) {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 print:m-0 print:max-w-none print:p-0">
+      <SheetPrintPage />
       <Suspense fallback={<Skeleton />}>
         <Sheet params={props.params} searchParams={props.searchParams} />
       </Suspense>

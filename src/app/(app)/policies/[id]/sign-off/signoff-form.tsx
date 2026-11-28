@@ -1,6 +1,7 @@
 "use client";
 // Record sign-off: phone-friendly. Tick everyone on one signed sheet, enter
 // the date, and add a scan if there is one. Saved together or not at all.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState, useState } from "react";
 import { buttonClass, fieldClass, SaveBar } from "@/components/ui";
 import { FormError } from "@/app/sign-in/ui";
@@ -28,6 +29,7 @@ export function SignoffForm({
   grid?: string | null;
 }) {
   const [state, action, pending] = useActionState<SignoffFormState, FormData>(recordSignoffs.bind(null, policyId, versionId), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   // D6: a name filter over a long list of tick boxes (people already ticked
   // always stay in view), and the Save button says how many are ticked.
   const [find, setFind] = useState("");
@@ -35,7 +37,7 @@ export function SignoffForm({
   const words = find.trim().toLowerCase();
   const shows = (c: Candidate) => !words || picked.has(c.id) || `${c.name} ${c.note ?? ""}`.toLowerCase().includes(words);
   return (
-    <form action={action} className="mt-4 space-y-5 rounded-2xl border border-icci-line bg-white p-5 shadow-card" aria-label="Record sign-off">
+    <form {...keepAction} className="mt-4 space-y-5 rounded-2xl border border-icci-line bg-white p-5 shadow-card" aria-label="Record sign-off">
       {grid !== null && <input type="hidden" name="grid" value={grid} />}
       <fieldset>
         <legend className="font-semibold">Who signed</legend>

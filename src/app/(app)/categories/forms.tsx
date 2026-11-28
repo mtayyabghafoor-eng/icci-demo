@@ -2,6 +2,7 @@
 // The category forms (slice P1.17): add or rename a category, move a
 // sub-category to another main category, and switch a category off or back
 // on. Nothing is ever deleted.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState } from "react";
 import { buttonClass, fieldClass, SaveBar } from "@/components/ui";
 import { FormError } from "@/app/sign-in/ui";
@@ -35,9 +36,10 @@ export function CategoryForm({
 }) {
   const act = category ? saveCategory.bind(null, category.id) : addCategory.bind(null, parentId ?? null);
   const [state, action, pending] = useActionState<CategoryFormState, FormData>(act, { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   const word = isSub ? "sub-category" : "main category";
   return (
-    <form action={action} className={box} aria-label={category ? `Rename this ${word}` : `Add a ${word}`}>
+    <form {...keepAction} className={box} aria-label={category ? `Rename this ${word}` : `Add a ${word}`}>
       <div>
         <label htmlFor="name" className="font-semibold">
           Name
@@ -144,8 +146,9 @@ export function CategoryForm({
 /** Switch off (or back on). The database refuses a main category whose sub-categories are still on. */
 export function SwitchCategory({ categoryId, active, isSub }: { categoryId: string; active: boolean; isSub: boolean }) {
   const [state, action, pending] = useActionState<CategoryFormState, FormData>(setCategoryActive.bind(null, categoryId, !active), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className="space-y-3">
+    <form {...keepAction} className="space-y-3">
       <p className="text-sm">
         {active
           ? isSub

@@ -134,6 +134,7 @@ test.describe("accounts and the audit log", () => {
     // Switched off: it is written down, and can be switched back on.
     await page.goto(`/accounts/${a.id}`);
     await page.getByTestId("switch-off").click();
+    await page.getByTestId("confirm-yes").filter({ visible: true }).click(); // F0: it asks once more
     await expect(page.getByTestId("notice")).toContainText("switched off");
     const history = page.getByTestId("account-history");
     for (const line of ["Switched off", "New temporary password given", "Two-factor reset", "First sign-in finished", "Account added"]) {

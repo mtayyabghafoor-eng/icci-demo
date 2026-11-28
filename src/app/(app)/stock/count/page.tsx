@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { locationAndInside, locationOptions } from "@/lib/items/rules";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/current-admin";
+import { daysBetween, dublinDay } from "@/lib/time/dublin";
 import { loadLookups } from "../../items/data";
 import type { StockLevel } from "../data";
 import { WeeklyCountForm, type CountRow } from "../forms";
@@ -50,7 +51,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/stock/count
       const mine = levels.filter((l) => inside.has(l.location_id));
       const counted = mine.map((l) => l.last_counted_at).filter((t): t is string => !!t).sort();
       const last = counted.at(-1) ?? null;
-      const days = last ? Math.floor((now - new Date(last).getTime()) / 86_400_000) : null;
+      // F0: by calendar day in Irish time, so a Monday afternoon count says "yesterday" on Tuesday morning.
+      const days = last ? daysBetween(dublinDay(last), dublinDay(new Date(now))) : null;
       return { ...r, items: mine.length, days };
     });
     return (

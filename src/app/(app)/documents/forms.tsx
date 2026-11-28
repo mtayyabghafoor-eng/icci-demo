@@ -1,5 +1,6 @@
 "use client";
 // Add a document, and hide a wrong one with a reason (slice P1.20).
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState } from "react";
 import { buttonClass, Field, Input, Select, SaveBar } from "@/components/ui";
 import { FormError } from "@/app/sign-in/ui";
@@ -8,8 +9,9 @@ import { addDocument, hideDocument, type DocumentFormState, type DocumentOwner }
 
 export function AddDocumentForm({ owner, returnTo, defaultKind }: { owner: DocumentOwner; returnTo: string; defaultKind: string }) {
   const [state, action, pending] = useActionState<DocumentFormState, FormData>(addDocument.bind(null, owner, returnTo), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className="mt-3 space-y-4 rounded-xl border border-icci-line bg-icci-green-50 p-4" aria-label="Add a document">
+    <form {...keepAction} className="mt-3 space-y-4 rounded-xl border border-icci-line bg-icci-green-50 p-4" aria-label="Add a document">
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="doc-kind" label="Kind">
           <Select id="doc-kind" name="kind" defaultValue={defaultKind}>
@@ -39,10 +41,11 @@ export function AddDocumentForm({ owner, returnTo, defaultKind }: { owner: Docum
 
 export function HideDocumentForm({ id, title, returnTo }: { id: number; title: string; returnTo: string }) {
   const [state, action, pending] = useActionState<DocumentFormState, FormData>(hideDocument.bind(null, id, returnTo), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
     <details className="mt-1">
       <summary className="inline-flex min-h-10 cursor-pointer items-center text-sm font-semibold text-icci-green">Hide this document</summary>
-      <form action={action} className="mt-2 space-y-3" aria-label={`Hide ${title}`}>
+      <form {...keepAction} className="mt-2 space-y-3" aria-label={`Hide ${title}`}>
         <Field id={`hide-${id}`} label="Why is it being hidden?" help="It stays in the record, but is no longer listed.">
           <Input dir="auto" id={`hide-${id}`} name="reason" maxLength={500} required />
         </Field>

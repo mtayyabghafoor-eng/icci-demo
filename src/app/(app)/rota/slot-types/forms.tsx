@@ -2,6 +2,7 @@
 // The two small forms on the Slot types page: add a slot type, and change a
 // slot type's name or its "needs Garda vetting" tick. The group and the
 // prayer time are chosen once, when it is added. Errors show beside the form.
+import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState, useState } from "react";
 import { FormError } from "@/app/sign-in/ui";
 import { buttonClass, fieldClass } from "@/components/ui";
@@ -19,10 +20,11 @@ function VettingTick({ id, checked }: { id: string; checked?: boolean }) {
 
 export function AddSlotTypeForm() {
   const [state, action, pending] = useActionState<SlotFormState, FormData>(addSlotType, { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   const [group, setGroup] = useState<SlotGroup>("shift");
   const times = TIMES_FOR_GROUP[group];
   return (
-    <form action={action} className="mt-3 space-y-3" aria-label="Add a slot type">
+    <form {...keepAction} className="mt-3 space-y-3" aria-label="Add a slot type">
       <div className="flex flex-wrap items-end gap-3">
         <label className="min-w-56 flex-1">
           <span className="font-semibold">Name</span>
@@ -66,8 +68,9 @@ export function AddSlotTypeForm() {
 
 export function EditSlotTypeForm({ slot }: { slot: SlotType }) {
   const [state, action, pending] = useActionState<SlotFormState, FormData>(saveSlotType.bind(null, slot.id), { error: null });
+  const keepAction = useKeepForm(action, state, pending);
   return (
-    <form action={action} className="mt-2 space-y-3" aria-label={`Change ${slot.name}`}>
+    <form {...keepAction} className="mt-2 space-y-3" aria-label={`Change ${slot.name}`}>
       <div className="flex flex-wrap items-end gap-3">
         <label className="min-w-56 flex-1">
           <span className="font-semibold">Name</span>

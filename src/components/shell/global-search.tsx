@@ -5,7 +5,7 @@
 // one chosen. Enter on its own opens the full results page, or, for a label
 // number such as 123 or a place code such as PL-0007, that label at once.
 // Press "/" anywhere to jump to the box.
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { SearchAnswer } from "@/lib/search/everything";
@@ -14,12 +14,26 @@ import { cx } from "@/lib/ui/text";
 
 type Option = { id: string; href: string; title: string; detail: string | null; group: string | null };
 
-export function GlobalSearch({ placeholder, big = false, slashKey = false }: { placeholder: string; big?: boolean; slashKey?: boolean }) {
+export function GlobalSearch({
+  placeholder,
+  big = false,
+  slashKey = false,
+  initial = "",
+  autoFocus = false,
+}: {
+  placeholder: string;
+  big?: boolean;
+  slashKey?: boolean;
+  /** F0: the results page keeps what was searched, so a typo is fixed, not retyped. */
+  initial?: string;
+  autoFocus?: boolean;
+}) {
   const router = useRouter();
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initial);
   const [answer, setAnswer] = useState<SearchAnswer | null>(null);
+  const [asked, setAsked] = useState("");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [busy, setBusy] = useState(false);
@@ -35,6 +49,7 @@ export function GlobalSearch({ placeholder, big = false, slashKey = false }: { p
         const r = await fetch(`/search/suggest?q=${encodeURIComponent(q)}`, { signal: stop.signal, cache: "no-store" });
         if (r.ok) {
           setAnswer((await r.json()) as SearchAnswer);
+          setAsked(q);
           setActive(-1);
         }
       } catch {
@@ -62,7 +77,8 @@ export function GlobalSearch({ placeholder, big = false, slashKey = false }: { p
   }, [slashKey]);
 
   const q = text.trim();
-  const shown = q.length >= 2 ? answer : null;
+  // F0: only the answer to what is in the box now, never the last search's list.
+  const shown = q.length >= 2 && asked === q ? answer : null;
   const options = useMemo<Option[]>(() => {
     if (!q) return [];
     const out: Option[] = [];
@@ -76,6 +92,9 @@ export function GlobalSearch({ placeholder, big = false, slashKey = false }: { p
 
   const openHref = (href: string) => {
     setOpen(false);
+    // F0: the top bar's box is emptied once a result is opened, so the old
+    // words do not follow you round every page.
+    if (!big) setText("");
     router.push(href);
   };
   const submit = () => {
@@ -122,6 +141,7 @@ export function GlobalSearch({ placeholder, big = false, slashKey = false }: { p
         <a
           id={o.id}
           role="option"
+          tabIndex={-1}
           aria-selected={i === chosen}
           aria-label={o.group ? `${o.title}, ${o.group}${o.detail ? `, ${o.detail}` : ""}` : o.title}
           href={o.href}
@@ -137,7 +157,7 @@ export function GlobalSearch({ placeholder, big = false, slashKey = false }: { p
             !o.group && "font-semibold text-icci-green",
           )}
         >
-          <span dir="auto" className={cx("truncate", o.group && "text-icci-ink")}>{o.title}</span>
+          <span dir="auto" className={cx("truncate", o.group && "text-icci-text")}>{o.title}</span>
           {o.detail && <span className="truncate text-sm text-icci-ink-60">{o.detail}</span>}
         </a>
       </li>
@@ -164,7 +184,10 @@ export function GlobalSearch({ placeholder, big = false, slashKey = false }: { p
         ref={input}
         id={`${id}-box`}
         name="q"
-        type="search"
+        type="text"
+        inputMode="search"
+        dir="auto"
+        autoFocus={autoFocus}
         role="combobox"
         aria-expanded={listOpen}
         aria-controls={`${id}-list`}
@@ -184,8 +207,9 @@ export function GlobalSearch({ placeholder, big = false, slashKey = false }: { p
         onBlur={() => window.setTimeout(() => setOpen(false), 120)}
         onKeyDown={onKeyDown}
         className={cx(
-          "w-full rounded-xl border border-icci-field bg-white pr-10 pl-10 placeholder:text-icci-ink-60/80 focus:border-icci-green",
-          big ? "h-13 text-base shadow-sm" : "h-10 text-sm",
+          // 16 px text: iPads and iPhones do not zoom the page when the box is tapped.
+          "w-full rounded-xl border border-icci-field bg-white pr-11 pl-10 text-base placeholder:text-icci-ink-60/80 focus:border-icci-green",
+          big ? "h-13 shadow-sm" : "h-11",
         )}
       />
       {slashKey && !text && (
@@ -193,7 +217,23 @@ export function GlobalSearch({ placeholder, big = false, slashKey = false }: { p
           /
         </kbd>
       )}
-      {busy && <span className="sr-only" role="status">Searching…</span>}
+      {text && (
+        <button
+          type="button"
+          aria-label="Clear the search box"
+          onClick={() => {
+            setText("");
+            setAnswer(null);
+            input.current?.focus();
+          }}
+          className="absolute top-1/2 right-1 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-icci-ink-60 hover:bg-icci-green-50 hover:text-icci-green-dark"
+        >
+          <X aria-hidden size={18} />
+        </button>
+      )}
+      <span className="sr-only" role="status">
+        {busy ? "Searching…" : shown ? `${shown.groups.reduce((n, g) => n + g.hits.length, 0)} results` : ""}
+      </span>
       <ul
         id={`${id}-list`}
         role="listbox"
