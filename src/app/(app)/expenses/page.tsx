@@ -9,13 +9,15 @@
 import { Receipt } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CannotSee, EmptyState, LinkButton, Notice, PageHeader, PageShell, Pagination, StatusPill } from "@/components/ui";
+import { CannotSee, EmptyState, fieldClass, LinkButton, Notice, PageHeader, PageShell, Pagination, StatusPill } from "@/components/ui";
+import { FilterFold } from "@/components/ui/filter-fold";
 import { requireAdmin } from "@/lib/auth/current-admin";
 import {
   claimNumber,
   mayDecide,
   monthName,
   monthRange,
+  parseClaimNumber,
   PAYMENT_SHORT,
   recentMonths,
   STATE_LABEL,
@@ -70,6 +72,11 @@ async function Content({ searchParams }: { searchParams: PageProps<"/expenses">[
           Repayment recorded.
         </Notice>
       )}
+      {params.done === "none-left" && (
+        <Notice tone="success" floating testId="notice">
+          Approved. Nothing else is waiting for you.
+        </Notice>
+      )}
       <nav aria-label="Expenses" className="-mx-4 overflow-x-auto px-4 md:mx-0 md:px-0">
         <ul className="flex w-max gap-1 rounded-2xl border border-icci-line bg-white p-1 shadow-card">
           {TABS.map((t) => (
@@ -88,14 +95,14 @@ async function Content({ searchParams }: { searchParams: PageProps<"/expenses">[
           ))}
         </ul>
       </nav>
-      {tab === "waiting" && <Waiting meId={me.id} names={names} />}
+      {tab === "waiting" && <Waiting meId={me.id} names={names} onlyMine={params.mine === "1"} />}
       {tab === "repay" && <Repay names={names} meId={me.id} />}
-      {tab === "all" && <All names={names} month={typeof params.month === "string" ? params.month : ""} page={readPage(params.page)} />}
+      {tab === "all" && <All names={names} params={params} page={readPage(params.page)} />}
     </div>
   );
 }
 
-async function Waiting({ meId, names }: { meId: string; names: ExpenseNames }) {
+async function Waiting({ meId, names, onlyMine }: { meId: string; names: ExpenseNames; onlyMine: boolean }) {
   const supabase = await createClient();
   const [rows, link] = await Promise.all([loadWaiting(supabase), supabase.rpc("my_expense_link")]);
   const correctedBy = await loadCorrectedBy(supabase, rows);
@@ -105,16 +112,27 @@ async function Waiting({ meId, names }: { meId: string; names: ExpenseNames }) {
   const forMe = rows.filter(mine).length;
   return (
     <>
-      <ExpenseLinkNote />
+      <ExpenseLinkNote quiet />
       <p className="text-[15px] text-icci-ink-60" data-testid="waiting-count">
         {rows.length === 0 ? "Nothing is waiting." : `${rows.length} waiting · ${forMe} for you to decide`}
       </p>
+      {rows.length > 0 && forMe > 0 && forMe < rows.length && (
+        // F4: the claims waiting on you, without hunting past the rest.
+        <nav aria-label="Which claims" className="flex flex-wrap gap-2" data-testid="waiting-choice">
+          <Link href="/expenses?tab=waiting&mine=1" aria-current={onlyMine ? "page" : undefined} className={choice(onlyMine)}>
+            For you to decide ({forMe})
+          </Link>
+          <Link href="/expenses?tab=waiting" aria-current={onlyMine ? undefined : "page"} className={choice(!onlyMine)}>
+            All waiting ({rows.length})
+          </Link>
+        </nav>
+      )}
       {rows.length === 0 ? (
         <EmptyState icon={Receipt} title="Nothing is waiting">
           New claims wait here until another admin approves them.
         </EmptyState>
       ) : (
-        <EntryList rows={rows} names={names} forMe={mine} hideState="waiting" />
+        <EntryList rows={onlyMine ? rows.filter(mine) : rows} names={names} forMe={mine} hideState="waiting" />
       )}
     </>
   );
@@ -167,7 +185,11 @@ async function Repay({ names, meId }: { names: ExpenseNames; meId: string }) {
     const key = c.paid_by_person_id!;
     byPerson.set(key, [...(byPerson.get(key) ?? []), c]);
   }
-  const groups = [...byPerson.entries()].sort((a, b) => names.personName(a[0]).localeCompare(names.personName(b[0])));
+  // F4: the people you can pay back now come first; the ones another admin must pay follow.
+  const blocked = (personId: string, claims: ClaimRow[]) => names.me?.id === personId || claims.every((c) => c.created_by === meId);
+  const groups = [...byPerson.entries()].sort(
+    (a, b) => Number(blocked(a[0], a[1])) - Number(blocked(b[0], b[1])) || names.personName(a[0]).localeCompare(names.personName(b[0])),
+  );
   const total = owed.reduce((n, c) => n + c.owed_cents, 0);
   return (
     <>
@@ -256,34 +278,97 @@ function ToGetBack({ claims, names }: { claims: ClaimRow[]; names: ExpenseNames 
   );
 }
 
-async function All({ names, month: rawMonth, page }: { names: ExpenseNames; month: string; page: number }) {
+async function All({ names, params, page }: { names: ExpenseNames; params: Record<string, string | string[] | undefined>; page: number }) {
+  const one = (k: string) => (typeof params[k] === "string" ? (params[k] as string) : "");
   const months = recentMonths();
-  const month = monthRange(rawMonth) ? rawMonth : months[0];
-  const range = monthRange(month)!;
+  // F4: "any" means every month (for finding an old invoice by its words).
+  const anyMonth = one("month") === "any";
+  const month = anyMonth ? "any" : monthRange(one("month")) ? one("month") : months[0];
+  const range = anyMonth ? null : monthRange(month)!;
+  const words = one("q").trim().toLowerCase().slice(0, 80);
+  const state = one("state") in STATE_LABEL ? one("state") : "";
+  const category = names.categories.some((c) => c.id === one("category")) ? one("category") : "";
+  const fund = names.funds.some((f) => f.id === one("fund")) ? one("fund") : "";
   const supabase = await createClient();
   // Entered in the month (Irish time): from midnight on the 1st.
-  const all = await loadClaims(supabase, { month: { from: dublinMidnight(range.from), to: dublinMidnight(range.to) } });
+  const loaded = await loadClaims(supabase, { ...(range && { month: { from: dublinMidnight(range.from), to: dublinMidnight(range.to) } }), ...(state && { states: [state] }) });
+  const number = parseClaimNumber(words);
+  const all = loaded.filter(
+    (c) =>
+      (!words || c.id === number || `${c.description} ${c.paid_to_text ?? ""} ${(c.paid_to_company_id && names.companyName.get(c.paid_to_company_id)) || ""}`.toLowerCase().includes(words)) &&
+      (!category || c.current_category_id === category) &&
+      (!fund || (c.current_fund_id ?? c.fund_id) === fund),
+  );
   const { rows, total } = pageOf(all, page, PAGE_SIZE);
+  const when = anyMonth ? "in any month" : `entered in ${monthName(month)}`;
+  const filters = { tab: "all", month, ...(words && { q: one("q") }), ...(state && { state }), ...(category && { category }), ...(fund && { fund }) };
   return (
     <>
-      <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Choose a month">
+      {/* F4: find a claim by its words, number, status, category or fund; on a PC it updates by itself. */}
+      <form method="get" data-folded="true" className="list-filters grid gap-3 sm:grid-cols-3" role="search" aria-label="Find claims">
         <input type="hidden" name="tab" value="all" />
-        <label className="min-w-52">
+        <label data-wide>
+          <span className="font-semibold">Words or claim number</span>
+          <input name="q" defaultValue={one("q")} dir="auto" placeholder="For example toner, ESB or EXP-0148" className={fieldClass} />
+        </label>
+        <label>
           <span className="font-semibold">Entered in</span>
-          <select name="month" defaultValue={month} className="mt-1 block min-h-11 w-full rounded-xl border border-icci-field bg-white px-3.5 py-2">
+          <select name="month" defaultValue={month} data-default={months[0]} className={fieldClass}>
             {months.map((m) => (
               <option key={m} value={m}>
                 {monthName(m)}
               </option>
             ))}
+            <option value="any">Any month</option>
           </select>
         </label>
-        <button type="submit" className="inline-flex min-h-11 items-center rounded-[10px] bg-icci-green-dark px-4 font-semibold text-white!">
-          Show
-        </button>
+        <label>
+          <span className="font-semibold">Status</span>
+          <select name="state" defaultValue={state} className={fieldClass}>
+            <option value="">Any status</option>
+            {Object.entries(STATE_LABEL).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v.word}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="font-semibold">Spend category</span>
+          <select name="category" defaultValue={category} className={fieldClass}>
+            <option value="">Any category</option>
+            {names.categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="font-semibold">Fund</span>
+          <select name="fund" defaultValue={fund} className={fieldClass}>
+            <option value="">Any fund</option>
+            {names.funds.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="flex flex-wrap gap-2 sm:col-span-3">
+          <button type="submit" className="inline-flex min-h-11 items-center rounded-[10px] bg-icci-green-dark px-4 font-semibold text-white!">
+            Show
+          </button>
+          {(words || state || category || fund || anyMonth) && (
+            <Link href="/expenses?tab=all" className="inline-flex min-h-11 items-center rounded-[10px] px-3 font-semibold no-underline hover:bg-icci-green-50">
+              Clear filters
+            </Link>
+          )}
+        </div>
+        <FilterFold />
       </form>
       <p className="text-[15px] text-icci-ink-60" data-testid="claim-count">
-        {total === 0 ? `No claims entered in ${monthName(month)}.` : `${total} ${total === 1 ? "claim" : "claims"} entered in ${monthName(month)}`}
+        {total === 0 ? `No claims ${when} match.` : `${total} ${total === 1 ? "claim" : "claims"} ${when}`}
       </p>
       {total > 0 && (
         <>
@@ -332,9 +417,16 @@ async function All({ names, month: rawMonth, page }: { names: ExpenseNames; mont
           <div className="md:hidden">
             <EntryList rows={rows.map((c) => ({ ...c, corrects_id: null, correction_reason: null, amount_cents: c.current_amount_cents }))} names={names} />
           </div>
-          {total > PAGE_SIZE && <Pagination page={page} size={PAGE_SIZE} total={total} hrefFor={(p) => `/expenses?tab=all&month=${month}&page=${p}`} />}
+          {total > PAGE_SIZE && <Pagination page={page} size={PAGE_SIZE} total={total} hrefFor={(p) => `/expenses?${new URLSearchParams({ ...filters, page: String(p) })}`} />}
         </>
       )}
     </>
   );
+}
+
+/** F4: a pill that reads as chosen or not. */
+function choice(on: boolean): string {
+  return on
+    ? "inline-flex min-h-11 items-center rounded-full border border-icci-green-dark bg-icci-green-dark px-4 font-semibold text-white! no-underline"
+    : "inline-flex min-h-11 items-center rounded-full border border-icci-line bg-white px-4 font-semibold text-icci-green! no-underline hover:bg-icci-green-50";
 }

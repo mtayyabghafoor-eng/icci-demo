@@ -2,6 +2,8 @@
 // see what its file holds (claims approved, corrections, repayments, and the
 // totals by fund and by category), download the CSV for the bookkeeper, or
 // open the printable receipts pack. Super Admin, Centre Admin and Finance.
+import { FilterFold } from "@/components/ui/filter-fold";
+import { MonthSteps } from "@/components/ui/month-steps";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CannotSee, Card, CardTitle, LinkButton, Notice, PageHeader, PageShell } from "@/components/ui";
@@ -36,7 +38,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/expenses/ex
 
   return (
     <div className="space-y-6">
-      <form method="get" className="flex flex-wrap items-end gap-3" aria-label="Choose a month">
+      <form method="get" className="list-filters flex flex-wrap items-end gap-3" aria-label="Choose a month">
         <label className="min-w-52">
           <span className="font-semibold">Month</span>
           <select name="month" defaultValue={month} className="mt-1 block min-h-11 w-full rounded-xl border border-icci-field bg-white px-3.5 py-2">
@@ -50,6 +52,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/expenses/ex
         <button type="submit" className="inline-flex min-h-11 items-center rounded-[10px] bg-icci-green-dark px-4 font-semibold text-white!">
           Show
         </button>
+        <FilterFold />
+        <MonthSteps months={months} month={month} href={(m) => `/expenses/export?month=${m}`} />
       </form>
 
       {open ? (

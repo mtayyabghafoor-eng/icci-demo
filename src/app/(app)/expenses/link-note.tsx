@@ -6,12 +6,14 @@
 import { Notice } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 
-export async function ExpenseLinkNote() {
+/** F4: quiet = say nothing when all is well (the Expenses list); Expense settings still confirms it. */
+export async function ExpenseLinkNote({ quiet = false }: { quiet?: boolean } = {}) {
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("my_expense_link");
   const row = (data as { linked: boolean; person_name: string | null }[] | null)?.[0];
   if (error || !row) return null;
   if (row.linked) {
+    if (quiet) return null;
     return (
       <Notice tone="info" testId="expense-link">
         Your account is linked to <span dir="auto">{row.person_name}</span> in People, so you can approve expense claims (never your own, and never

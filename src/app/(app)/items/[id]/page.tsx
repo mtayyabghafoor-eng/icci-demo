@@ -140,6 +140,14 @@ async function Content(props: { params: PageProps<"/items/[id]">["params"]; sear
         ] as [string, string][])),
     ["Notes", item.notes || "None"],
   ];
+  // F4: these details open their own page (the place, the company to ring, ...).
+  const opens: Record<string, string | undefined> = {
+    Category: `/categories/${item.category_id}`,
+    Location: `/places/${item.location_id}`,
+    "Make and model": item.model_id ? `/models/${item.model_id}` : undefined,
+    "Supplied by": item.supplier_company_id ? `/companies/${item.supplier_company_id}` : undefined,
+    "Serviced by": item.service_company_id ? `/companies/${item.service_company_id}` : undefined,
+  };
   // D1: "Not recorded" details are listed once, in a single line.
   const empty = consumable
     ? movements.length === 0
@@ -189,7 +197,15 @@ async function Content(props: { params: PageProps<"/items/[id]">["params"]; sear
             <FactGrid
               facts={known.map(([label, value]) => ({
                 label,
-                value: <span className={label === "Label" || label === "Maker's serial number" ? "font-mono" : "whitespace-pre-line"} dir={label === "Notes" ? "auto" : undefined}>{value}</span>,
+                value: opens[label] ? (
+                  <Link href={opens[label]!} dir="auto" data-testid={`fact-link-${label.toLowerCase().replace(/ /g, "-")}`}>
+                    {value}
+                  </Link>
+                ) : (
+                  <span className={label === "Label" || label === "Maker's serial number" ? "font-mono" : "whitespace-pre-line"} dir={label === "Notes" ? "auto" : undefined}>
+                    {value}
+                  </span>
+                ),
               }))}
             />
             {unknown.length > 0 && item.condition !== "disposed" && (

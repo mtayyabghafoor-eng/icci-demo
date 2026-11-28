@@ -4,6 +4,7 @@
 // second approval, reject, withdraw, correct, and paying people back.
 // Warnings never block; the database has the final word on every rule.
 import { useKeepForm } from "@/components/ui/keep-form";
+import Link from "next/link";
 import { startTransition, useActionState, useMemo, useRef, useState, type FormEvent } from "react";
 import { FormError } from "@/app/sign-in/ui";
 import { buttonClass, ConfirmSubmit, Input, Notice, Select, Textarea, SaveBar } from "@/components/ui";
@@ -395,6 +396,7 @@ export function ApproveForm({
         label={first ? `Approve ${amount}` : `Give the second approval: ${amount}`}
         title={first ? "Approve this claim?" : "Give the second approval?"}
         confirmLabel={first ? "Yes, approve" : "Yes, approve"}
+        alsoLabel="Yes, approve and open the next one"
         testId={first ? "approve" : "second-approve"}
       >
         {amountText}
@@ -545,6 +547,10 @@ export function RepaymentForm({
               </span>
               <span className="font-semibold tabular-nums">{formatEuro(c.owed_cents)}</span>
             </label>
+            {/* F4: the claim itself, to check its receipt before paying (a tick box never opens it). */}
+            <Link href={`/expenses/${c.id}`} className="ml-11 inline-flex min-h-11 items-center pb-1 text-sm font-semibold" data-testid="repay-open-claim">
+              Open {claimNumber(c.id)}
+            </Link>
           </li>
         ))}
       </ul>

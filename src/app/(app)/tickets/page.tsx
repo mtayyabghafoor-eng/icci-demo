@@ -6,7 +6,7 @@ import { ClipboardCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { CannotSee, EmptyState, fieldClass, LinkButton, Pagination, PrimaryLink, Skeleton, StatusBadge } from "@/components/ui";
+import { CannotSee, EmptyState, fieldClass, LinkButton, PageHeader, Pagination, PrimaryLink, Skeleton, StatusBadge } from "@/components/ui";
 import { FilterFold } from "@/components/ui/filter-fold";
 import { requireAdmin } from "@/lib/auth/current-admin";
 import { formatDate } from "@/lib/items/rules";
@@ -31,8 +31,11 @@ export const metadata: Metadata = { title: "Tickets | ICCI Control Dashboard" };
 export default function TicketsPage(props: PageProps<"/tickets">) {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-      <h1 className="page-title text-[28px] md:text-[34px]">Maintenance Tickets</h1>
-      <p className="mt-2">Problems reported around the Centre. Tickets not yet closed come first, urgent ones at the top.</p>
+      <PageHeader
+        title="Maintenance Tickets"
+        subtitle="Problems reported around the Centre. Tickets not yet closed come first, urgent ones at the top."
+        actions={<PrimaryLink href="/tickets/new">Report a problem</PrimaryLink>}
+      />
       <Suspense fallback={<Skeleton />}>
         <List searchParams={props.searchParams} />
       </Suspense>
@@ -146,7 +149,6 @@ async function List({ searchParams }: { searchParams: PageProps<"/tickets">["sea
           >
             Download CSV
           </a>
-          <PrimaryLink href="/tickets/new">Report a problem</PrimaryLink>
         </div>
       </div>
 

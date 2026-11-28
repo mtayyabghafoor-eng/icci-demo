@@ -22,6 +22,8 @@ import { formatDate, formatEuro } from "@/lib/items/rules";
 import { filesFrom } from "@/lib/files";
 import { formGetAll, formGetter } from "@/lib/forms";
 import { createClient } from "@/lib/supabase/server";
+import { requireAdmin } from "@/lib/auth/current-admin";
+import { nextWaitingFor } from "./data";
 import { NOT_FOUND, anyBad, isId, orNull } from "@/lib/action-input";
 
 export type ClaimFormState = { error: string | null; warning?: string | null };
@@ -107,6 +109,12 @@ export async function decideClaim(claimId: number, kind: string, _state: ClaimFo
   const supabase = await createClient();
   const { error } = await supabase.from("expense_decisions").insert({ claim_id: claimId, kind, ...parsed.values });
   if (error) return { error: friendlyClaimError(error.message) };
+  // F4: "approve and open the next one".
+  if (form.get("then") === "next") {
+    const me = await requireAdmin();
+    const next = await nextWaitingFor(supabase, me.id, claimId);
+    redirect(next ? `/expenses/${next}?done=approved-next` : `/expenses?tab=waiting&done=none-left`);
+  }
   redirect(`/expenses/${claimId}?done=${kind}`);
 }
 

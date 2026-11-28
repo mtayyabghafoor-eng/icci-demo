@@ -23,6 +23,7 @@ export function ConfirmSubmit({
   kind = "danger",
   className,
   testId,
+  alsoLabel,
 }: {
   /** The button on the page, e.g. "Publish". */
   label: ReactNode;
@@ -39,6 +40,8 @@ export function ConfirmSubmit({
   kind?: ButtonKind;
   className?: string;
   testId?: string;
+  /** F4: a second "yes" in the sheet, e.g. "Yes, approve and open the next one" (sends then=next). */
+  alsoLabel?: string;
 }) {
   const sheet = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -112,6 +115,26 @@ export function ConfirmSubmit({
             >
               {confirmLabel}
             </button>
+            {alsoLabel && (
+              <button
+                type="submit"
+                name="then"
+                value="next"
+                onClick={(e) => {
+                  if (sent) {
+                    e.preventDefault();
+                    return;
+                  }
+                  setSent(true);
+                  sheet.current?.close();
+                }}
+                disabled={pending}
+                className={buttonClass("primary", "md", "max-sm:min-h-12")}
+                data-testid="confirm-yes-next"
+              >
+                {alsoLabel}
+              </button>
+            )}
           </div>
         </div>
       </dialog>

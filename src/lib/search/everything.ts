@@ -8,14 +8,15 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cleanSearch } from "@/lib/items/rules";
 import { placeCode } from "@/lib/places/rules";
-import { jumpFor } from "./jump";
+import { codeJumpFor, jumpFor } from "./jump";
+import { STATUS_LABEL } from "@/lib/tickets/rules";
 import { menuFor } from "@/lib/ui/menu";
 
 export type SearchHit = { href: string; title: string; detail: string | null };
 export type SearchGroup = { key: GroupKey; title: string; hits: SearchHit[]; more: boolean; allHref: string | null };
 export type SearchAnswer = { q: string; jump: { href: string; text: string } | null; groups: SearchGroup[] };
 
-type GroupKey = "items" | "people" | "policies" | "books" | "companies" | "places" | "vehicles";
+type GroupKey = "items" | "people" | "policies" | "books" | "companies" | "places" | "vehicles" | "tickets" | "claims";
 
 /** Each kind, the menu page that must be in the role's menu, and its "see all" page. */
 const KINDS: Array<{ key: GroupKey; title: string; needs: string; all: ((q: string) => string) | null }> = [
@@ -26,6 +27,10 @@ const KINDS: Array<{ key: GroupKey; title: string; needs: string; all: ((q: stri
   { key: "companies", title: "Companies", needs: "/companies", all: null },
   { key: "places", title: "Places", needs: "/places", all: null },
   { key: "vehicles", title: "Vehicles", needs: "/vehicles", all: null },
+  // F4 (28 Nov 2026): maintenance tickets and expense claims. Finance has
+  // Expenses in its menu, so Finance now has a search box, for claims only.
+  { key: "tickets", title: "Maintenance tickets", needs: "/tickets", all: null },
+  { key: "claims", title: "Expense claims", needs: "/expenses", all: null },
 ];
 
 /** The kinds of record this role may search. */
@@ -46,8 +51,11 @@ const join = (...parts: Array<string | null>) => parts.filter(Boolean).join(" ·
 /** Search everything this role may see; `each` results per kind (one more is read to know if there are more). */
 export async function searchEverything(supabase: SupabaseClient, raw: string, roleCode: string, each = 5): Promise<SearchAnswer> {
   const q = cleanSearch(raw);
-  const jump = jumpFor(raw);
+  const kindsHere = new Set(searchKindsFor(roleCode));
+  const jump = jumpFor(raw) ?? codeJumpFor(raw, { tickets: kindsHere.has("tickets"), claims: kindsHere.has("claims") });
   if (q.length < 2) return { q, jump, groups: [] };
+  // A number alone, or with its T- or EXP- in front, also finds that ticket or claim.
+  const number = raw.trim().match(/^(?:T-?|EXP-?)?0*(\d{1,7})$/i)?.[1] ?? null;
   const like = `*${q}*`;
   const n = each + 1;
   const kinds = new Set(searchKindsFor(roleCode));
@@ -81,6 +89,21 @@ export async function searchEverything(supabase: SupabaseClient, raw: string, ro
     companies: () =>
       supabase.from("companies").select("id, name, phone, active").ilike("name", like.replaceAll("*", "%")).order("active", { ascending: false }).order("name").limit(n),
     places: () => supabase.from("locations").select("id, name, code, kind").ilike("name", like.replaceAll("*", "%")).eq("active", true).order("name").limit(n),
+    tickets: () =>
+      supabase
+        .from("maintenance_tickets")
+        .select("id, description, status")
+        .or([`description.ilike.${like}`, ...(number ? [`id.eq.${Number(number)}`] : [])].join(","))
+        .order("id", { ascending: false })
+        .limit(n),
+    claims: () =>
+      supabase
+        .from("expense_claims")
+        .select("id, description, paid_to_text, amount_cents")
+        .eq("kind", "claim")
+        .or([`description.ilike.${like}`, `paid_to_text.ilike.${like}`, ...(number ? [`id.eq.${Number(number)}`] : [])].join(","))
+        .order("id", { ascending: false })
+        .limit(n),
     vehicles: () =>
       supabase
         .from("vehicles")
@@ -99,6 +122,12 @@ export async function searchEverything(supabase: SupabaseClient, raw: string, ro
     companies: (r) => ({ href: `/companies/${r.id}`, title: String(r.name), detail: join(str(r.phone), r.active ? null : "Switched off") }),
     places: (r) => ({ href: `/places/${r.id}`, title: String(r.name), detail: typeof r.code === "number" ? placeCode(r.code) : null }),
     vehicles: (r) => ({ href: `/vehicles/${r.id}`, title: String(r.registration), detail: str(r.make_model) }),
+    tickets: (r) => ({ href: `/tickets/${r.id}`, title: `T-${String(r.id).padStart(4, "0")} ${String(r.description ?? "").slice(0, 70)}`, detail: STATUS_LABEL[String(r.status) as keyof typeof STATUS_LABEL]?.word ?? null }),
+    claims: (r) => ({
+      href: `/expenses/${r.id}`,
+      title: `EXP-${String(r.id).padStart(4, "0")} ${String(r.description ?? "").slice(0, 70)}`,
+      detail: join(str(r.paid_to_text), typeof r.amount_cents === "number" ? `€${(r.amount_cents / 100).toFixed(2)}` : null),
+    }),
   };
 
   const chosen = KINDS.filter((k) => kinds.has(k.key));

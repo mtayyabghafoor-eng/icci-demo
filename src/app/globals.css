@@ -928,3 +928,9 @@ a.list-card:hover {
 .ticket-more[open] > summary {
   margin-bottom: 0.75rem;
 }
+
+/* F4: the sidebar's links fade out at the foot, so a short laptop or tablet
+   screen shows there is more below (Accounts, Audit log, Service registers). */
+.sidebar-links {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+}

@@ -69,17 +69,18 @@ test("a signed-out visitor gets nothing from the search", async ({ request }) =>
   expect([302, 303, 307]).toContain(p.status());
 });
 
-test("Finance has no search box and finds nothing", async ({ page }) => {
+test("Finance searches expense claims only, never people or items (F4)", async ({ page }) => {
   await page.goto("/");
   await expectSignInPage(page);
   await completeSignIn(page, finance.email, testAuthenticatorSecret(finance.email));
   await expect(page.getByTestId("greeting")).toBeVisible();
-  await expect(page.getByRole("search", { name: "Search the dashboard" })).toHaveCount(0);
   const r = await page.request.get(`/search/suggest?q=${encodeURIComponent(person)}`);
   expect(r.status()).toBe(200);
-  expect((await r.json()).groups).toEqual([]);
-  await page.goto(`/search?q=${encodeURIComponent(person)}`);
-  await expect(page.getByTestId("search-not-allowed")).toBeVisible();
+  for (const g of (await r.json()).groups as Array<{ key: string }>) expect(g.key).toBe("claims");
+  const claim = await page.request.get("/search/suggest?q=EXP-0001");
+  expect((await claim.json()).jump?.href).toBe("/expenses/1");
+  const ticket = await page.request.get("/search/suggest?q=T-0001");
+  expect((await ticket.json()).jump).toBeNull();
 });
 
 test("the Library Operator only ever finds books", async ({ page }) => {

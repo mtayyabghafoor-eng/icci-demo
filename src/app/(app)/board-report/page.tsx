@@ -5,6 +5,8 @@
 // the month is open it says "Draft". Once it is over, "Make the final copy"
 // freezes the numbers; making it again keeps both copies. Print or "Save
 // as PDF" from the browser. Super Admin, Centre Admin and Finance.
+import { FilterFold } from "@/components/ui/filter-fold";
+import { MonthSteps } from "@/components/ui/month-steps";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -107,7 +109,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/board-repor
             Final copy made. Its numbers will not change.
           </Notice>
         )}
-        <form method="get" className="mb-5 flex flex-wrap items-end gap-3" aria-label="Choose a month">
+        <form method="get" className="list-filters mb-5 flex flex-wrap items-end gap-3" aria-label="Choose a month">
           <label className="min-w-52">
             <span className="font-semibold">Month</span>
             <select name="month" defaultValue={month} className="mt-1 block min-h-11 w-full rounded-xl border border-icci-field bg-white px-3.5 py-2">
@@ -121,6 +123,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/board-repor
           <button type="submit" className="inline-flex min-h-11 items-center rounded-[10px] bg-icci-green-dark px-4 font-semibold text-white!">
             Show
           </button>
+          <FilterFold />
+          <MonthSteps months={months} month={month} href={(m) => `/board-report?month=${m}`} />
         </form>
         <div className="mb-5 space-y-3">
           {finalCopy ? (

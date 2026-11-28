@@ -82,13 +82,14 @@ export function GlobalSearch({
   const options = useMemo<Option[]>(() => {
     if (!q) return [];
     const out: Option[] = [];
-    const jump = jumpFor(q);
+    const jump = jumpFor(q) ?? shown?.jump ?? null;
     if (jump) out.push({ id: `${id}-jump`, href: jump.href, title: jump.text, detail: null, group: null });
     for (const g of shown?.groups ?? []) g.hits.forEach((h, i) => out.push({ id: `${id}-${g.key}-${i}`, ...h, group: g.title }));
     if (q.length >= 2) out.push({ id: `${id}-all`, href: `/search?q=${encodeURIComponent(q)}`, title: `See all results for “${q}”`, detail: null, group: null });
     return out;
   }, [shown, q, id]);
   const listOpen = open && options.length > 0 && (q.length >= 2 || !!jumpFor(q));
+  // (The server's answer carries the role's own jump: a ticket or claim number.)
 
   const openHref = (href: string) => {
     setOpen(false);
@@ -100,8 +101,9 @@ export function GlobalSearch({
   const submit = () => {
     if (!q) return;
     if (active >= 0 && options[active]) return openHref(options[active].href);
-    // A label number or place code opens straight away, as before.
-    const jump = jumpFor(q);
+    // A label number or place code opens straight away, as before; so does a
+    // ticket or claim number the server recognised for this role (F4).
+    const jump = jumpFor(q) ?? shown?.jump ?? null;
     if (jump) return openHref(jump.href);
     openHref(`/search?q=${encodeURIComponent(q)}`);
   };

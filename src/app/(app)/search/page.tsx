@@ -41,7 +41,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
   const answer = raw ? await searchEverything(await createClient(), raw, me.roleCode, EACH) : null;
   return (
     <>
-      <PageHeader title={raw ? `Search: “${raw}”` : "Search"} subtitle="Items, people, policies, books, companies, places and vehicles, or a label number." />
+      <PageHeader title={raw ? `Search: “${raw}”` : "Search"} subtitle="Everything your account may open, by name or words, or a label, ticket or claim number." />
       <div className="mb-6">
         <GlobalSearch key={raw} placeholder={searchHint(me.roleCode)} big initial={raw} autoFocus={!raw} />
       </div>

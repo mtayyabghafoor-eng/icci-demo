@@ -36,6 +36,7 @@ export async function generateMetadata(props: PageProps<"/expenses/[id]">): Prom
 const DONE: Record<string, string> = {
   entered: "Claim saved. It now waits for another admin to approve it.",
   approved: "Approved.",
+  "approved-next": "Approved. This is the next claim waiting for you.",
   second_approved: "Second approval given. The claim is approved.",
   rejected: "Rejected. Whoever entered it can see why.",
   withdrawn: "Withdrawn. You can enter it again with the right details.",

@@ -3,7 +3,7 @@
 // Finance cannot read People, Companies or Tickets, so names come through
 // the three narrow look-ups of migration 0050.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { ClaimRow, EntryRow } from "@/lib/expenses/claims";
+import { mayDecide, type ClaimRow, type EntryRow } from "@/lib/expenses/claims";
 import type { ExpenseCategory, ExpenseFund } from "@/lib/expenses/rules";
 import { allRows } from "@/lib/supabase/all-rows";
 
@@ -81,4 +81,21 @@ export async function loadCorrectedBy(supabase: SupabaseClient, rows: EntryRow[]
   if (!ids.length) return new Map();
   const { data } = await supabase.from("expense_claims").select("id, created_by").in("id", ids);
   return new Map((data ?? []).map((c) => [c.id as number, c.created_by as string | null]));
+}
+
+/**
+ * F4: the oldest claim (other than this one) still waiting for the signed-in
+ * admin to decide, by the same rule as the Waiting tab's "For you". Null when
+ * there is none.
+ */
+export async function nextWaitingFor(supabase: SupabaseClient, meId: string, notId: number): Promise<number | null> {
+  const [rows, link, names] = await Promise.all([loadWaiting(supabase), supabase.rpc("my_expense_link"), loadExpenseNames(supabase)]);
+  const correctedBy = await loadCorrectedBy(supabase, rows);
+  const linked = Boolean((link.data as { linked: boolean }[] | null)?.[0]?.linked);
+  const next = rows.find(
+    (e) =>
+      e.id !== notId &&
+      mayDecide(meId, linked, e, Boolean(e.paid_by_person_id && names.me?.id === e.paid_by_person_id), e.corrects_id ? (correctedBy.get(e.corrects_id) ?? null) : null).ok,
+  );
+  return next?.id ?? null;
 }

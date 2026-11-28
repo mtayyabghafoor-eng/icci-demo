@@ -25,7 +25,7 @@ export function Sidebar({ roleCode, account }: { roleCode: string; account: Reac
         </span>
       </Link>
       <RailToggle />
-      <nav aria-label="Main" className="flex-1 overflow-y-auto px-3 pb-4 lg:px-4">
+      <nav aria-label="Main" className="sidebar-links flex-1 overflow-y-auto px-3 pb-8 lg:px-4">
         <MenuLinks roleCode={roleCode} compact />
       </nav>
       <div className="border-t border-white/10 px-3 py-4 lg:px-4">{account}</div>

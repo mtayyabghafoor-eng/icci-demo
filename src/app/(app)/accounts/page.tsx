@@ -3,7 +3,7 @@
 // the database gives everyone else an empty list anyway.
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CannotSee, PageShell, PrimaryLink, StatusBadge } from "@/components/ui";
+import { CannotSee, PageShell, PrimaryLink, StatusBadge, PageHeader } from "@/components/ui";
 import { accountState, MAY_MANAGE_ACCOUNTS, type AccountRow } from "@/lib/accounts/rules";
 import { requireAdmin } from "@/lib/auth/current-admin";
 import { formatDateTime } from "@/lib/items/rules";
@@ -27,19 +27,34 @@ async function List() {
   const { data } = must(await supabase.rpc("account_list"));
   const accounts = ((data ?? []) as AccountRow[]).sort((a, b) => Number(b.active) - Number(a.active) || a.display_name.localeCompare(b.display_name));
 
+  const on = accounts.filter((a) => a.active);
+  const off = accounts.filter((a) => !a.active);
+
   return (
     <>
-      <h1 className="page-title text-[28px] md:text-[34px]">Sign-in Accounts</h1>
-      <p className="mt-2">
-        Everyone who can sign in. Accounts are switched off, never deleted. A new admin gets a temporary password that works for 24 hours and
-        opens nothing until they have set up their authenticator and chosen their own password.
+      <PageHeader
+        title="Sign-in Accounts"
+        subtitle="Everyone who can sign in. Accounts are switched off, never deleted. A new admin gets a temporary password that works for 24 hours and opens nothing until they have set up their authenticator and chosen their own password."
+        actions={<PrimaryLink href="/accounts/new">Add an account</PrimaryLink>}
+      />
+      <p className="text-base text-icci-ink-60" data-testid="account-count">
+        {on.length} {on.length === 1 ? "account" : "accounts"} switched on{off.length > 0 ? `, ${off.length} switched off` : ""}
       </p>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-icci-ink-60" data-testid="account-count">
-          {accounts.length} {accounts.length === 1 ? "account" : "accounts"}
-        </p>
-        <PrimaryLink href="/accounts/new">Add an account</PrimaryLink>
-      </div>
+      <Accounts list={on} />
+      {off.length > 0 && (
+        // F4: switched-off accounts stay out of the way until asked for.
+        <details className="mt-6" data-testid="switched-off-accounts">
+          <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-icci-green">Switched-off accounts ({off.length})</summary>
+          <Accounts list={off} />
+        </details>
+      )}
+    </>
+  );
+}
+
+function Accounts({ list }: { list: AccountRow[] }) {
+  return (
+    <>
       <div className="list-table-wrap">
         <table className="list-table mt-3 hidden md:table">
           <thead>
@@ -52,7 +67,7 @@ async function List() {
             </tr>
           </thead>
           <tbody>
-            {accounts.map((a) => {
+            {list.map((a) => {
               const s = accountState(a);
               return (
                 <tr key={a.id} className="border-b border-icci-panel align-top" data-testid="account-row">
@@ -66,7 +81,9 @@ async function List() {
                   <td className="px-3 py-2">
                     <StatusBadge word={s.word} tone={s.tone} />
                   </td>
-                  <td className="px-3 py-2 text-sm">{a.person_name ?? "Not linked"}</td>
+                  <td className="px-3 py-2 text-sm" dir="auto">
+                    {a.person_id && a.person_name ? <Link href={`/people/${a.person_id}`}>{a.person_name}</Link> : "Not linked"}
+                  </td>
                   <td className="px-3 py-2 text-sm whitespace-nowrap">{a.last_sign_in_at ? formatDateTime(a.last_sign_in_at) : "Never"}</td>
                 </tr>
               );
@@ -75,13 +92,15 @@ async function List() {
         </table>
       </div>
       <ul className="mt-3 space-y-3 md:hidden">
-        {accounts.map((a) => {
+        {list.map((a) => {
           const s = accountState(a);
           return (
             <li key={a.id}>
               <Link href={`/accounts/${a.id}`} className="list-card" data-testid="account-row">
                 <span className="flex items-start justify-between gap-2">
-                  <span dir="auto" className="font-semibold text-icci-green">{a.display_name}</span>
+                  <span dir="auto" className="font-semibold text-icci-green">
+                    {a.display_name}
+                  </span>
                   <StatusBadge word={s.word} tone={s.tone} />
                 </span>
                 <span className="mt-1 block text-sm">
