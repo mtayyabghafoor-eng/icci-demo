@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Logo } from "@/components/ui";
+import { ForgetPages } from "./forget-pages";
 
 // The sign-in screens (docs/UI-PLAN.md 5.1): on a PC one card in the middle,
 // the Centre photograph with a dark green wash on the left and the form on
@@ -8,6 +9,7 @@ import { Logo } from "@/components/ui";
 export default function SignInLayout({ children }: LayoutProps<"/sign-in">) {
   return (
     <main className="flex flex-1 items-stretch justify-center bg-white md:items-center md:bg-transparent md:px-6 md:py-10">
+      <ForgetPages />
       <div className="flex w-full max-w-5xl flex-col overflow-hidden bg-white md:min-h-[600px] md:flex-row md:rounded-3xl md:border md:border-icci-gold-300 md:shadow-raised">
         <section
           aria-label="Islamic Cultural Centre of Ireland"
@@ -17,7 +19,7 @@ export default function SignInLayout({ children }: LayoutProps<"/sign-in">) {
             src="/brand/centre-front-1800.webp"
             alt=""
             fill
-            priority
+            preload
             sizes="(min-width: 768px) 460px, 100vw"
             className="-z-20 object-cover object-[60%_40%]"
           />

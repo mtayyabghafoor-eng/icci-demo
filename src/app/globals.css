@@ -195,10 +195,11 @@ h1.page-title::after {
   Show button is not shown. A row left with nothing else in it goes too.
 */
 @media (width >= 48rem) {
-  .list-filters button[type="submit"] {
+  .list-filters button[type="submit"]:not([data-keep]) {
     display: none;
   }
-  .list-filters > div:has(> button[type="submit"]):not(:has(> a)) {
+  /* (F1: a "Clear filters" that is itself a button stays: data-keep.) */
+  .list-filters > div:has(> button[type="submit"]):not(:has(> a, > [data-keep])) {
     display: none;
   }
 }

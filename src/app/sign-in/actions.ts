@@ -2,8 +2,9 @@
 // What happens when each sign-in form is sent. Runs on the web server only.
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { activityCookieOptions, LAST_ACTIVE_COOKIE, LIBRARY_PENDING_COOKIE, NEW_PASSWORD_PATH, safeNextPath } from "@/lib/auth/rules";
+import { activityCookieOptions, LAST_ACTIVE_COOKIE, LIBRARY_PENDING_COOKIE, NEW_PASSWORD_PATH, safeNextPath, SIGN_OUT_FORGETS } from "@/lib/auth/rules";
 import { meetsPasswordRule, MIN_PASSWORD_LENGTH } from "@/lib/auth/password-rule";
+import { libraryCodeAllowed } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error: string | null };
@@ -148,7 +149,11 @@ export async function confirmSetUp(_state: FormState, form: FormData): Promise<F
 export async function signOut(reason: "signed-out" | "idle" = "signed-out"): Promise<never> {
   const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });
-  (await cookies()).delete(LAST_ACTIVE_COOKIE);
+  const jar = await cookies();
+  jar.delete(LAST_ACTIVE_COOKIE);
+  // F1: a shared phone forgets "scanning into a stocktake" and "registering
+  // a room" with the sign-in, so the next person starts afresh.
+  for (const name of SIGN_OUT_FORGETS) jar.delete(name);
   redirect(`/sign-in?reason=${reason === "idle" ? "idle" : "signed-out"}`);
 }
 
@@ -174,8 +179,8 @@ async function sendCode(email: string): Promise<string | null> {
   // Round C3 (migration 0056): only a switched-on Library Operator's
   // address gets a code; an admin's address never does. The screen goes on
   // exactly as if a code was sent, so it never reveals who has an account.
-  const { data: allowed, error: checkError } = await supabase.rpc("library_code_allowed", { p_email: email });
-  if (checkError || allowed !== true) return null;
+  // F1: asked by the server only (migration 0061).
+  if (!(await libraryCodeAllowed(email))) return null;
   // shouldCreateUser: false, so an unknown address never becomes an account.
   const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
   // Only "too many requests from this device" is shown: it applies to every

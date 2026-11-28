@@ -2,6 +2,7 @@
 // 50 to a page. Find by name or number, narrow by year, and show cancelled
 // entries if wanted. Super Admin only; the database refuses everyone else.
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -16,7 +17,9 @@ import {
   CIVIL,
   entryName,
   isRegisterKind,
+  isRegisterNumberSearch,
   MAY_SEE_REGISTERS,
+  registerSearchCookie,
   peopleOf,
   REGISTER,
   servicesWords,
@@ -29,6 +32,7 @@ import {
 } from "@/lib/registers/rules";
 import { todayInDublin } from "@/lib/vetting/rules";
 import { peopleNames } from "../data";
+import { clearRegisterSearch, findInRegister } from "../actions";
 
 const PAGE_SIZE = 50;
 const SHOW = { current: "In use", cancelled: "Cancelled", all: "Everything" } as const;
@@ -65,7 +69,11 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
   if (!MAY_SEE_REGISTERS.includes(me.roleCode)) return <CannotSee area="registers" title={cfg.title} />;
 
   const sp = await searchParams;
-  const q = cleanSearch(typeof sp.q === "string" ? sp.q : "");
+  // F1: the search words come from this website's own cookie, never the web
+  // address, so no name is left in the history or the web host's logs. A
+  // register number may still be given in the address (it names nobody).
+  const typed = typeof sp.q === "string" && isRegisterNumberSearch(sp.q) ? sp.q : ((await cookies()).get(registerSearchCookie(kind))?.value ?? "");
+  const q = cleanSearch(typed);
   const today = todayInDublin();
   const years = yearsFrom(today);
   const year = typeof sp.year === "string" && years.includes(Number(sp.year)) ? Number(sp.year) : null;
@@ -86,7 +94,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
   const filtered = Boolean(q || year || show !== "current");
   const link = (p: number) => {
     const u = new URLSearchParams();
-    if (q) u.set("q", q);
+    if (q && isRegisterNumberSearch(q)) u.set("q", q);
     if (year) u.set("year", String(year));
     if (show !== "current") u.set("show", show);
     if (p > 1) u.set("page", String(p));
@@ -105,10 +113,10 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
           </LinkButton>
         }
       />
-      <form data-folded="true" method="get" className="list-filters grid gap-3 sm:grid-cols-[2fr_1fr_1fr]" role="search" aria-label={`Find in the ${cfg.title.toLowerCase()}`}>
+      <form action={findInRegister.bind(null, kind)} data-folded="true" className="list-filters grid gap-3 sm:grid-cols-[2fr_1fr_1fr]" role="search" aria-label={`Find in the ${cfg.title.toLowerCase()}`}>
         <label>
           <span className="font-semibold">Name or number</span>
-          <input dir="auto" name="q" defaultValue={q} className={fieldClass} />
+          <input key={q} dir="auto" name="q" defaultValue={q} className={fieldClass} />
         </label>
         <label>
           <span className="font-semibold">Year</span>
@@ -136,9 +144,9 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
             Search
           </button>
           {filtered && (
-            <Link href={`/registers/${kind}`} className="inline-flex min-h-11 items-center rounded-[10px] px-3 font-semibold text-icci-green! no-underline hover:bg-icci-green-50">
+            <button type="submit" data-keep formAction={clearRegisterSearch.bind(null, kind)} formNoValidate className="inline-flex min-h-11 items-center rounded-[10px] px-3 font-semibold text-icci-green no-underline hover:bg-icci-green-50">
               Clear filters
-            </Link>
+            </button>
           )}
         </div>
         <FilterFold />
@@ -155,7 +163,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
       ) : shown.total === 0 ? (
         // F0: a search that finds nothing says so, with the way back.
         <EmptyState icon={BookLock} title="No entries match">
-          Try another name, number or year, or <Link href={`/registers/${kind}`}>clear the filters</Link>.
+          Try another name, number or year, or use &ldquo;Clear filters&rdquo; above.
         </EmptyState>
       ) : (
         <>

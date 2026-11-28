@@ -12,11 +12,21 @@ import { newFixedAsset } from "./items-helpers";
 const PDF = new TextEncoder().encode("%PDF-1.4\n% Test document (made up)\n%%EOF\n");
 
 describe("who may be emailed a Library sign-in code", () => {
+  // F1 (migration 0061): only the website's server asks, with its master key.
   const allowed = async (email: string) => {
-    const { data, error } = await signedOutClient().rpc("library_code_allowed", { p_email: email });
+    const { data, error } = await masterKeyClient().rpc("library_code_allowed", { p_email: email });
     expect(error).toBeNull();
     return data;
   };
+
+  it("cannot be asked by a signed-out visitor or a signed-in admin (no list of who has an account)", async () => {
+    const operator = seedAdmin("library_operator").email;
+    const outside = await signedOutClient().rpc("library_code_allowed", { p_email: operator });
+    expect(outside.error?.message ?? "").toMatch(/permission denied/i);
+    expect(outside.data).toBeNull();
+    const admin = await (await asRole("centre_admin")).rpc("library_code_allowed", { p_email: operator });
+    expect(admin.error?.message ?? "").toMatch(/permission denied/i);
+  });
 
   it("the switched-on Library Operator, however the address is typed", async () => {
     const operator = seedAdmin("library_operator").email;

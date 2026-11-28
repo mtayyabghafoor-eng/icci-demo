@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 // Slice A6: something went wrong before the signed-in area could be drawn
 // (for example while checking the sign-in). "Try again" fetches it again.
 import { RotateCw } from "lucide-react";
@@ -7,6 +8,8 @@ import { buttonClass } from "@/components/ui/button";
 
 export default function AppError({ error, retry }: { error: unknown; retry: () => void }) {
   const digest = error instanceof Error ? (error as Error & { digest?: string }).digest : undefined;
+  // F1: written to the browser's console (and, with Vercel, its logs) so the reference can be traced.
+  useEffect(() => console.error("Page error", digest ?? "", error), [error, digest]);
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-4 py-16 text-center" data-testid="page-error">
       <Logo size={88} />

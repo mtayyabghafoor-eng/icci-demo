@@ -84,6 +84,10 @@ export async function resetTwoFactor(accountId: string): Promise<AccountFormStat
     const gone = await master.auth.admin.mfa.deleteFactor({ id: f.id, userId: accountId });
     if (gone.error) return { error: friendlyAccountError(gone.error.message) };
   }
+  // F1: a lost phone may still be signed in. Every open sign-in of this
+  // account ends now, on every device (migration 0061).
+  const ended = await supabase.rpc("end_sessions_of", { p_account: accountId });
+  if (ended.error) return { error: friendlyAccountError(ended.error.message) };
   redirect(`/accounts/${accountId}?done=two-factor-reset`);
 }
 
@@ -95,6 +99,8 @@ export async function setAccountActive(accountId: string, active: boolean): Prom
   const { data, error } = await supabase.from("app_users").update({ active }).eq("id", accountId).select("id");
   if (error) redirect(`/accounts/${accountId}?done=${/own account/i.test(error.message) ? "own-account" : "not-allowed"}`);
   if (!data?.length) redirect(`/accounts/${accountId}?done=not-allowed`);
+  // F1: switched off means signed out everywhere, straight away.
+  if (!active) await supabase.rpc("end_sessions_of", { p_account: accountId });
   redirect(`/accounts/${accountId}?done=${active ? "switched-on" : "switched-off"}`);
 }
 

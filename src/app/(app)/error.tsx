@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 // Slice A6: something went wrong while a page was being shown (often the
 // database did not answer in time). The menu stays; "Try again" fetches the
 // page again. No technical message is shown: the reference number lets the
@@ -9,6 +10,8 @@ import { buttonClass } from "@/components/ui/button";
 
 export default function PageError({ error, retry }: { error: unknown; retry: () => void }) {
   const digest = error instanceof Error ? (error as Error & { digest?: string }).digest : undefined;
+  // F1: written to the browser's console (and, with Vercel, its logs) so the reference can be traced.
+  useEffect(() => console.error("Page error", digest ?? "", error), [error, digest]);
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-4 py-10" data-testid="page-error">
       <EmptyState

@@ -3518,6 +3518,9 @@ isOneToOne: false
 "create_account":
 { Args: { "p_account": string | null,"p_display_name": string | null,"p_role": string | null }; Returns: undefined
                            },
+"end_sessions_of":
+{ Args: { "p_account": string | null }; Returns: number
+                           },
 "enter_expense_claim":
 { Args: { "p_amount_cents": number | null,"p_category_id": string | null,"p_copied_from_id"?: number | null,"p_correction_reason"?: string | null,"p_corrects_id"?: number | null,"p_description": string | null,"p_files"?: (string)[] | null,"p_paid_by_person_id"?: string | null,"p_paid_to_company_id"?: string | null,"p_paid_to_text"?: string | null,"p_payment": string | null,"p_receipt_date": string | null,"p_receipt_lost_reason"?: string | null,"p_suggested_fund_id"?: string | null,"p_ticket_id"?: number | null,"p_vat_cents"?: number | null }; Returns: number
                            },

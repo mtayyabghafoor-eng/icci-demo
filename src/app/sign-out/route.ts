@@ -9,7 +9,7 @@
 // really due: idle for 15 minutes by the activity time, or an account the
 // database no longer shows. Otherwise it goes back to Home and nothing ends.
 import { NextResponse, type NextRequest } from "next/server";
-import { isIdleExpired, LAST_ACTIVE_COOKIE } from "@/lib/auth/rules";
+import { isIdleExpired, LAST_ACTIVE_COOKIE, SIGN_OUT_FORGETS } from "@/lib/auth/rules";
 import { createClient } from "@/lib/supabase/server";
 
 /** The idle timer runs on the admin's device; allow its clock to be a minute ahead. */
@@ -38,5 +38,9 @@ export async function GET(request: NextRequest) {
   await supabase.auth.signOut({ scope: "local" });
   const response = NextResponse.redirect(new URL(`/sign-in?reason=${reason}`, request.url));
   response.cookies.delete(LAST_ACTIVE_COOKIE);
+  for (const name of SIGN_OUT_FORGETS) response.cookies.delete(name);
+  // F1: on a shared computer the browser also forgets the pages it kept
+  // (so Back cannot show them again) and anything the pages remembered.
+  response.headers.set("Clear-Site-Data", '"cache", "storage"');
   return response;
 }

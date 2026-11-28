@@ -127,6 +127,28 @@ const redirect = (to: string, signOut = false): RouteDecision => ({ kind: "redir
  */
 export const REMINDER_TIMER_PATH = "/api/reminders/daily";
 
+/**
+ * F1: the uptime watcher's address. It answers only "ok" or "not ok" (is the
+ * website up, and does the database answer?), never anything else, so it
+ * needs no sign-in.
+ */
+export const HEALTH_PATH = "/api/health";
+
+/**
+ * F1: cookies a sign-out removes besides the sign-in itself: the stocktake
+ * scanning mode and the room-register mode (both last 12 hours), so a shared
+ * phone never carries one person's mode into the next person's scans.
+ * (Names as in src/lib/stocktake/rules.ts and src/lib/places/room-register.ts.)
+ */
+export const SIGN_OUT_FORGETS = [
+  "icci_stocktake",
+  "icci_room_register",
+  // and any service register search words (src/lib/registers/rules.ts)
+  "icci_register_search_funerals",
+  "icci_register_search_shahada",
+  "icci_register_search_nikah",
+] as const;
+
 export function decideRoute({ pathname, search, aal, lastActive, now }: RouteInput): RouteDecision {
   const here = pathname + search;
 
@@ -135,6 +157,7 @@ export function decideRoute({ pathname, search, aal, lastActive, now }: RouteInp
 
   // The reminder timer: exactly this address, nothing under it.
   if (pathname === REMINDER_TIMER_PATH) return { kind: "allow" };
+  if (pathname === HEALTH_PATH) return { kind: "allow" };
 
   if (aal !== null && isIdleExpired(lastActive, now)) {
     return redirect("/sign-in?reason=idle", true);

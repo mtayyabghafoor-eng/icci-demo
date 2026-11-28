@@ -259,3 +259,16 @@ export function yearsFrom(today: string): number[] {
   const now = Number(today.slice(0, 4));
   return Array.from({ length: now - 1950 + 1 }, (_, i) => now - i);
 }
+
+/** F1: the cookie that keeps a register's search words (never the web address). */
+export function registerSearchCookie(kind: RegisterKind): string {
+  return `icci_register_search_${kind}`;
+}
+
+/**
+ * F1: a register number typed into the address (FU-2026-0001, or the digits
+ * alone) is not a person's name, so it may still be given as ?q= there.
+ */
+export function isRegisterNumberSearch(q: string): boolean {
+  return /^((FU|SH|NK)-)?\d{1,4}(-\d{1,4})?$/i.test(q.trim());
+}

@@ -20,12 +20,22 @@ export async function GET(request: Request) {
   try {
     const { run, outcomes } = await runAndDeliver(client, key);
     const count = (o: string) => outcomes.filter((x) => x.outcome === o).length;
-    return Response.json({
-      run_on: run.run_on,
-      reminders: run.items.length,
-      emails: { sent: count("sent"), recorded_only: count("recorded only"), failed: count("failed") },
-    });
-  } catch {
+    const failed = count("failed");
+    // F1: when an email could not be sent, the timer is told so (502), so
+    // Vercel marks the run as failed and someone notices. The failed emails
+    // are kept and tried again at the next run, as before.
+    if (failed > 0) console.error(`Reminders: ${failed} email(s) could not be sent; they are tried again at the next run.`);
+    return Response.json(
+      {
+        run_on: run.run_on,
+        reminders: run.items.length,
+        emails: { sent: count("sent"), recorded_only: count("recorded only"), failed },
+      },
+      { status: failed > 0 ? 502 : 200 },
+    );
+  } catch (e) {
+    // F1: written to the server's log (no names or addresses are in it).
+    console.error("Reminders could not be run:", e instanceof Error ? e.message : e);
     return Response.json({ error: "The reminders could not be run." }, { status: 500 });
   }
 }
