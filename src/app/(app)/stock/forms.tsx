@@ -144,8 +144,13 @@ export function WeeklyCountForm({ roomId, rows }: { roomId: string; rows: CountR
       }}
       className="mt-4"
     >
+      {byShelf(rows).map(([place, shelfRows]) => (
+        <section key={place} className="mt-5 first:mt-0" aria-label={place} data-testid="count-shelf">
+          <h2 className="mb-2 text-base font-bold text-icci-green-dark" dir="auto">
+            {place}
+          </h2>
       <ol className="space-y-2">
-        {rows.map((r) => {
+        {shelfRows.map((r) => {
           const problem = state.fieldErrors?.[r.itemId];
           return (
             <li key={r.itemId} id={`row-${r.label}`} className="rounded-2xl border border-icci-line bg-white shadow-card p-4">
@@ -174,6 +179,8 @@ export function WeeklyCountForm({ roomId, rows }: { roomId: string; rows: CountR
           );
         })}
       </ol>
+        </section>
+      ))}
       <div className="sticky-actions mt-4 space-y-2 border-t-2 border-icci-gold bg-icci-page py-3">
         <FormError message={state.error} />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -224,4 +231,11 @@ function useLeaveWarning(form: React.RefObject<HTMLFormElement | null>, sending:
       document.removeEventListener("click", onClick, true);
     };
   }, [form, sending]);
+}
+
+/** F5: the rows under each shelf's name, shelves in the order they come. */
+function byShelf(rows: CountRow[]): [string, CountRow[]][] {
+  const groups = new Map<string, CountRow[]>();
+  for (const r of rows) groups.set(r.place, [...(groups.get(r.place) ?? []), r]);
+  return [...groups];
 }

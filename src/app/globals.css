@@ -934,3 +934,20 @@ a.list-card:hover {
 .sidebar-links {
   mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
 }
+
+/* F5: on a phone the Save bar of a form drawn as a white card reaches the
+   card's edges exactly (the card has 1.25 rem of padding), with no thin strip. */
+@media (width < 48rem) {
+  .p-5 > .save-bar {
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+  }
+}
+
+/* F5: the desk tabs repeat the sidebar only for the Library Operator, whose
+   sidebar (on a PC) already lists every desk page, "Lost and withdrawn" too. */
+@media (width >= 64rem) {
+  body:has([data-testid="sidebar"] a[href="/library/lost"]) .desk-tabs {
+    display: none;
+  }
+}

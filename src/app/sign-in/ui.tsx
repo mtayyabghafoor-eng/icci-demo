@@ -119,7 +119,8 @@ export function CodeInput({ label }: { label: string }) {
         />
         <span aria-hidden className="grid grid-cols-6 gap-2 sm:gap-2.5">
           {Array.from({ length: 6 }, (_, i) => {
-            const isNext = focused && i === Math.min(digits.length, 5) && digits.length < 6;
+            // F5: the outline stays on the last box once all 6 digits are in (it used to vanish).
+            const isNext = focused && i === Math.min(digits.length, 5);
             return (
               <span
                 key={i}

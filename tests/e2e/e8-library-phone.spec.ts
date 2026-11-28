@@ -54,6 +54,12 @@ test("the library desk tabs wrap, so the open tab is in view without scrolling",
   await signInWithEmailCode(page, operator.email);
   await page.goto("/library/lost");
   const nav = page.getByRole("navigation", { name: "Library desk" });
+  // F5: on a PC the Library Operator's sidebar lists every desk page, so the tabs are not repeated.
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    await expect(nav).toBeHidden();
+    await expect(page.getByTestId("sidebar").getByRole("link", { name: "Lost and withdrawn" })).toHaveAttribute("aria-current", "page");
+    return;
+  }
   const open = nav.locator('[aria-current="page"]');
   await expect(open).toHaveText("Lost and withdrawn");
   await expect(open).toBeInViewport({ ratio: 1 });

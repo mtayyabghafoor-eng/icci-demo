@@ -72,7 +72,10 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
   const [area, setArea] = useState({ w: 0, h: 0 });
   const [at, setAt] = useState(0);
   const [turn, setTurn] = useState<{ to: number; forward: boolean; go: boolean } | null>(null);
-  const [full, setFull] = useState(false);
+  const [realFull, setFull] = useState(false);
+  // F5: iPhones have no full screen for part of a page; the book then fills the window instead.
+  const [windowFull, setWindowFull] = useState(false);
+  const full = realFull || windowFull;
   const [zoom, setZoom] = useState(1);
   const [settled, setSettled] = useState(1);
   const zoomRef = useRef(1);
@@ -401,6 +404,27 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
     return () => document.removeEventListener("fullscreenchange", changed);
   }, []);
 
+  // F5: Escape leaves the window-filling view, as it leaves a real full screen.
+  useEffect(() => {
+    if (!windowFull) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && zoomRef.current <= 1) setWindowFull(false);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [windowFull]);
+
+  const toggleFull = () => {
+    if (windowFull) return setWindowFull(false);
+    if (document.fullscreenElement) return void document.exitFullscreen();
+    const el = frame.current;
+    if (el && typeof el.requestFullscreen === "function") {
+      el.requestFullscreen().catch(() => setWindowFull(true));
+    } else {
+      setWindowFull(true);
+    }
+  };
+
   // ---- What is on screen --------------------------------------------------
   // [left, right] on screen for a spread: Arabic shows its pages mirrored.
   const onScreen = (s: number): [number | null, number | null] => {
@@ -474,7 +498,7 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
       <button type="button" onClick={() => zoomTo(zoom + 0.5, towardsPage())} disabled={zoom >= MAX_ZOOM} className={buttonClass("outline", "md", "w-11 px-0")} aria-label="Zoom in">
         <ZoomIn aria-hidden size={20} className="shrink-0" />
       </button>
-      <button type="button" onClick={() => zoomTo(1)} disabled={!zoomed} className={buttonClass("ghost", "md", full ? "text-white!" : undefined)}>
+      <button type="button" onClick={() => zoomTo(1)} disabled={!zoomed} className={buttonClass("ghost", "md", full ? "text-white! hover:bg-white/15! hover:text-white! disabled:text-white/50!" : undefined)}>
         Fit page
       </button>
       {fill && widthZoom > 1.02 && (
@@ -485,7 +509,7 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
             scrollTo.current = { x: 0, y: 0 };
           }}
           disabled={Math.abs(zoom - widthZoom) < 0.01}
-          className={buttonClass("ghost", "md", full ? "text-white!" : undefined)}
+          className={buttonClass("ghost", "md", full ? "text-white! hover:bg-white/15! hover:text-white! disabled:text-white/50!" : undefined)}
           data-testid="fit-width"
         >
           <MoveHorizontal aria-hidden size={18} />
@@ -494,7 +518,7 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
       )}
     </div>
   );
-  const ghost = buttonClass("ghost", "md", full ? "text-white!" : undefined);
+  const ghost = buttonClass("ghost", "md", full ? "text-white! hover:bg-white/15! hover:text-white! disabled:text-white/50!" : undefined);
   const height = fill ? area.h : fit > 0 ? (fit * ratio) / cols : undefined;
 
   return (
@@ -504,7 +528,11 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
       data-testid="flip-book"
       data-dir={dir}
       data-pages={pages}
-      className={cx("flex scroll-mt-20 flex-col gap-3", full && "h-full overflow-auto bg-icci-green-900 p-2 sm:p-4")}
+      className={cx(
+        "flex scroll-mt-20 flex-col gap-3",
+        full && "h-full overflow-auto bg-icci-green-900 p-2 sm:p-4",
+        windowFull && "fixed inset-0 z-[70] h-dvh pt-[max(0.5rem,env(safe-area-inset-top))]",
+      )}
     >
       {/* The buttons, in one bar above the book (it wraps on a narrow screen). */}
       <div ref={bar} className={cx("flex flex-wrap items-center justify-between gap-x-4 gap-y-2", full && "text-white")} data-testid="flip-bar">
@@ -523,11 +551,12 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
               {onePage ? "Two pages" : "One page"}
             </button>
           )}
-          <button type="button" className={ghost} onClick={() => (document.fullscreenElement ? document.exitFullscreen() : frame.current?.requestFullscreen())}>
+          <button type="button" className={ghost} onClick={toggleFull}>
             {full ? <Minimize2 aria-hidden size={18} /> : <Maximize2 aria-hidden size={18} />}
             {full ? "Leave full screen" : "Full screen"}
           </button>
-          <a href={src} download={downloadName} className={ghost}>
+          {/* F5: opened in a new tab, not saved into the computer's Downloads folder (shared computers). */}
+          <a href={src} target="_blank" rel="noopener" title={downloadName} className={ghost}>
             <Download aria-hidden size={18} />
             Open the PDF
           </a>

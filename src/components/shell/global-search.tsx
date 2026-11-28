@@ -233,9 +233,11 @@ export function GlobalSearch({
           <X aria-hidden size={18} />
         </button>
       )}
-      <span className="sr-only" role="status">
-        {busy ? "Searching…" : shown ? `${shown.groups.reduce((n, g) => n + g.hits.length, 0)} results` : ""}
-      </span>
+      {(busy || (shown && open)) && (
+        <span className="sr-only" role="status">
+          {busy ? "Searching…" : `${shown!.groups.reduce((n, g) => n + g.hits.length, 0)} results`}
+        </span>
+      )}
       <ul
         id={`${id}-list`}
         role="listbox"

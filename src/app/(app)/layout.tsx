@@ -3,6 +3,7 @@ import { AccountBlock } from "@/components/shell/account";
 import { BottomBar } from "@/components/shell/bottom-bar";
 import { Sidebar } from "@/components/shell/sidebar";
 import { TopBar } from "@/components/shell/top-bar";
+import { ScanModeBanner } from "@/components/shell/scan-mode-banner";
 import { ListMemory } from "@/components/ui/back-link";
 import { requireAdmin } from "@/lib/auth/current-admin";
 import { maySearch } from "@/lib/search/everything";
@@ -40,8 +41,11 @@ async function SignedInShell({ children }: { children: React.ReactNode }) {
       </a>
       <Sidebar roleCode={admin.roleCode} account={account(true, true)} />
       <TopBar canSearch={canSearch} roleCode={admin.roleCode} />
+      <Suspense fallback={null}>
+        <ScanModeBanner />
+      </Suspense>
       {/* Room at the bottom on a phone so the bottom bar never covers a button. */}
-      <div id="content" tabIndex={-1} className="flex flex-1 flex-col pb-24 outline-none md:pb-0 print:pb-0">
+      <div id="content" tabIndex={-1} className="flex flex-1 flex-col pb-[calc(6.5rem+env(safe-area-inset-bottom))] outline-none md:pb-0 print:pb-0">
         {children}
       </div>
       <BottomBar roleCode={admin.roleCode} account={account(false, false)} />

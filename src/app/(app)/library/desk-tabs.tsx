@@ -30,7 +30,7 @@ export function deskTab(pathname: string): string | null {
 export function DeskTabs() {
   const current = deskTab(usePathname());
   return (
-    <nav aria-label="Library desk" className="mb-5 print:hidden">
+    <nav aria-label="Library desk" className="desk-tabs mb-5 print:hidden">
       <ul className="flex flex-wrap gap-1 rounded-2xl border border-icci-line bg-white p-1 shadow-card">
         {DESK_TABS.map((t) => {
           const active = t.href === current;

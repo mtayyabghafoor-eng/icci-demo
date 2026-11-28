@@ -247,6 +247,8 @@ export async function confirmSheet(page: Page) {
  */
 export async function signOutHere(page: Page) {
   const sidebarButton = page.getByTestId("sidebar").getByRole("button", { name: "Sign out" });
+  // F5: wait for the page frame first (it may still be loading after the last step).
+  await expect(sidebarButton.or(page.getByTestId("bottom-bar").getByRole("button", { name: "Menu" })).first()).toBeVisible();
   if (await sidebarButton.isVisible()) {
     await sidebarButton.click();
     return;

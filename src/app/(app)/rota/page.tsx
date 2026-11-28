@@ -207,6 +207,12 @@ async function Content({ searchParams }: { searchParams: PageProps<"/rota">["sea
   };
   for (const w of warnings) ctx.warnings.set(w.assignment_id, [...(ctx.warnings.get(w.assignment_id) ?? []), w]);
   const days = weekDays(monday);
+  // F5 (owner's choice): on a phone one day at a time. This week opens on
+  // today; another week shows all its days until a day is tapped.
+  const pick = typeof params.day === "string" ? params.day : "";
+  const oneDay = pick === "all" ? null : days.includes(pick) ? pick : days.includes(today) ? today : null;
+  const phoneDays = oneDay ? [oneDay] : days;
+  const dayHref = (d: string) => `/rota?week=${monday}&day=${d}`;
   const filled = entries.filter((e) => e.person_id).length;
   // Rows: the slot types used this week, in the screen's order.
   const used = types.filter((t) => entries.some((e) => e.slot_type_id === t.id));
@@ -299,22 +305,30 @@ async function Content({ searchParams }: { searchParams: PageProps<"/rota">["sea
       {/* D5: phone day tabs, so today is one tap away instead of a long scroll. */}
       <nav aria-label="Days of this week" className="sticky top-14 z-10 -mx-4 mb-3 flex gap-1.5 overflow-x-auto bg-icci-page/95 px-4 py-2 backdrop-blur md:hidden" data-testid="day-tabs">
         {days.map((d) => (
-          <a
+          <Link
             key={d}
-            href={`#day-${d}`}
+            href={dayHref(d)}
+            scroll={false}
+            aria-current={d === oneDay ? "date" : undefined}
             className={cx(
-              "flex min-h-11 min-w-12 flex-col items-center justify-center rounded-xl border px-2.5 text-[13px] font-semibold leading-tight no-underline",
-              d === today ? "border-icci-green-dark bg-icci-green-dark text-white!" : "border-icci-line bg-white text-icci-green-dark!",
+              "flex min-h-11 min-w-12 flex-col items-center justify-center rounded-xl border px-2.5 text-sm font-semibold leading-tight no-underline",
+              d === oneDay ? "border-icci-green-dark bg-icci-green-dark text-white!" : "border-icci-line bg-white text-icci-green-dark!",
+              d === today && d !== oneDay && "border-icci-green-dark",
             )}
           >
             {shortDayLabel(d)}
-          </a>
+          </Link>
         ))}
+        {oneDay && (
+          <Link href={dayHref("all")} scroll={false} className="flex min-h-11 shrink-0 items-center rounded-xl px-2.5 text-sm font-semibold text-icci-green!" data-testid="all-days">
+            Show all 7 days
+          </Link>
+        )}
       </nav>
 
       {/* Phone: the days one below the other. */}
       <div className="space-y-4 md:hidden" data-testid="week-list">
-        {days.map((d) => {
+        {phoneDays.map((d) => {
           const ofDay = entries.filter((e) => e.assignment_date === d);
           return (
             <Card key={d} padded={false} className="scroll-mt-32 p-4">

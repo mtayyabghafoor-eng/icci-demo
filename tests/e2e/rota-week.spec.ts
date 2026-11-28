@@ -62,6 +62,8 @@ test("this week's made-up rota shows filled and empty slots, and its warnings in
   await expectCurrentMenuLink(page, "Weekly rota");
   await expect(page.getByTestId("week-title")).toHaveText(weekTitle(weekStartOf(todayInDublin())));
   await expect(page.getByTestId("week-summary")).toContainText(/\d+ of \d+ slots filled · 3 warnings/);
+  // F5: a phone shows one day at a time; the whole week is one tap away.
+  if (project === "phone") await page.getByTestId("all-days").click();
   await expect(slots(page).filter({ hasText: "+ Fill" }).first()).toBeVisible();
   await expect(page.getByTestId("slot-warning").filter({ visible: true }).filter({ hasText: "Garda vetting expired before this day" })).toHaveCount(1);
   await expect(page.getByTestId("slot-warning").filter({ visible: true }).filter({ hasText: /^Also on Reception at 10:00–16:00 that day$/ })).toHaveCount(1);
