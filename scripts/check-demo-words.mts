@@ -9,6 +9,10 @@ const tables = {
   maintenance_tickets: "description, reported_by", maintenance_ticket_events: "note", asset_events: "note, reported_by",
   policies: "title", renewals: "title, notes, documents_needed", vehicles: "registration, make_model", library_books: "title, author, publisher",
   library_borrowers: "full_name, contact", rota_templates: "name", training_types: "name", stock_movements: "reason", asset_documents: "title",
+  // Phase 6: the service registers.
+  funeral_entries: "deceased_name, family_contact_name, correction_reason, cancelled_reason",
+  shahada_entries: "person_name, witness_1, witness_2, correction_reason, cancelled_reason",
+  nikah_entries: "spouse_1_name, spouse_2_name, witness_1, witness_2, wali_name, correction_reason, cancelled_reason",
 };
 const bad = /\b(test|demo|example|sample|placeholder|made[ -]?up|madeup|pageturner|bookend)\b|\.test\b|تجريبي/i;
 for (const [t, cols] of Object.entries(tables)) {
