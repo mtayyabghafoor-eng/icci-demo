@@ -101,8 +101,8 @@ test("Library for an admin: two menu links, a calm overview, and the desk tabs",
   await menu.getByRole("link", { name: "Library desk", exact: true }).click();
 
   const tabs = page.getByRole("navigation", { name: "Library desk" });
-  await expect(tabs.getByRole("link")).toHaveText(["Catalog", "Add a book", "Lend", "Return", "Borrowers", "On loan", "Overdue", "Most borrowed", "Lost and withdrawn"]);
-  await expect(tabs.getByRole("link", { name: "Catalog" })).toHaveAttribute("aria-current", "page");
+  await expect(tabs.getByRole("link")).toHaveText(["Catalogue", "Add a book", "Lend", "Return", "Borrowers", "On loan", "Overdue", "Most borrowed", "Lost and withdrawn"]);
+  await expect(tabs.getByRole("link", { name: "Catalogue" })).toHaveAttribute("aria-current", "page");
   await tabs.getByRole("link", { name: "On loan" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "On loan" })).toBeVisible();
   await expect(tabs.getByRole("link", { name: "On loan" })).toHaveAttribute("aria-current", "page");
@@ -115,7 +115,7 @@ test("Library for an admin: two menu links, a calm overview, and the desk tabs",
 test("the Library Operator keeps all nine links, and sees the desk tabs too", async ({ page }) => {
   await signInWithEmailCode(page, operator.email);
   const menu = await mainMenu(page);
-  await expect(menu.getByRole("link")).toHaveText(["Home", "Library", "Add a book", "Lend", "Return", "Borrowers", "On loan", "Overdue", "Most borrowed", "Lost and withdrawn"]);
+  await expect(menu.getByRole("link")).toHaveText(["Home", "Catalogue", "Add a book", "Lend", "Return", "Borrowers", "On loan", "Overdue", "Most borrowed", "Lost and withdrawn"]);
   // A short menu never folds.
   await expect(menu.locator("button[aria-expanded]")).toHaveCount(0);
   const close = page.getByRole("button", { name: "Close the menu" });

@@ -93,7 +93,7 @@ async function Content() {
         <LoanTable rows={dueSoon.slice(0, SHOWN)} borrowers={borrowers} showContact={true} />
       </Exceptions>
 
-      <Exceptions title="Lately lost or withdrawn" empty="No copy is lost or withdrawn." total={flagged.length} seeAll="/library/lost" testId="overview-lost">
+      <Exceptions title="Recently lost or withdrawn" empty="No copy is lost or withdrawn." total={flagged.length} seeAll="/library/lost" testId="overview-lost">
         <FlaggedList rows={flagged.slice(0, SHOWN)} />
       </Exceptions>
     </>

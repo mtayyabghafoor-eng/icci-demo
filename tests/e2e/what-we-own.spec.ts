@@ -23,8 +23,8 @@ async function signInAs(page: Page, who: { email: string }, path: string) {
 test("how many air conditioners we have, how many work, and which ones", async ({ page }, info) => {
   const project = info.project.name;
   await signInAs(page, centre, "/assets/overview");
-  await expect(page.getByRole("heading", { level: 1, name: "What We Own" })).toBeVisible();
-  await expectCurrentMenuLink(page, "What we own");
+  await expect(page.getByRole("heading", { level: 1, name: "Assets Overview" })).toBeVisible();
+  await expectCurrentMenuLink(page, "Assets overview");
   await expect(page.getByTestId("campus-count")).toContainText(/\d+ assets · \d+ working/);
   const heating = page.getByTestId("category-tile").filter({ hasText: "Heating, cooling and water" });
   await expect(heating).toContainText(/\d+ not working/);

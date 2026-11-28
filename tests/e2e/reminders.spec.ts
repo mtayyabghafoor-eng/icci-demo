@@ -35,7 +35,7 @@ test("run today's reminders: a renewal due in 3 days gets its 7-day reminder, on
 
   await page.goto("/renewals");
   await page.getByRole("link", { name: "Email reminders" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Email reminders" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Email Reminders" })).toBeVisible();
   await expect(page.getByTestId("email-service")).toHaveText(/Not set up yet/);
   await expect(page.getByRole("button", { name: "Send a test email" })).toBeDisabled();
   await s(page, "reminders-setup", project);

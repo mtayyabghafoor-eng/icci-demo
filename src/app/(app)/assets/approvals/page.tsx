@@ -21,7 +21,7 @@ export default function DisposalApprovalsPage(props: PageProps<"/assets/approval
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
       <BackLink href="/assets">Missing and damaged</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Disposals Waiting</h1>
+      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Disposals to Approve</h1>
       <p className="mt-2">
         An asset is disposed of only after a <strong>different admin</strong> approves. Until then it stays as it is.
       </p>

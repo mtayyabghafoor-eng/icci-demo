@@ -40,7 +40,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/assets/over
   if (!MAY_SEE_CATEGORIES.includes(me.roleCode)) {
     return (
       <>
-        <PageHeader title="What We Own" />
+        <PageHeader title="Assets Overview" />
         <p data-testid="overview-not-allowed">Your account cannot see the inventory. Only a Super Admin or Centre Admin can.</p>
       </>
     );
@@ -73,7 +73,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/assets/over
               {main.main.name}
             </span>
           ) : (
-            "What We Own"
+            "Assets Overview"
           )
         }
         subtitle={`${placeName ? `In ${placeName}` : "The whole campus"}. Working means Good or Fair. Disposed items are left out.`}

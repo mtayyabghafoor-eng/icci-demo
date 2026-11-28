@@ -42,14 +42,14 @@ test("Centre Admin: every menu group, the current page marked, the page named in
   }
 
   const menu = await mainMenu(page);
-  for (const group of ["Overview", "Items and stock", "Assets", "People"]) {
+  for (const group of ["Overview", "Items and stock", "Assets", "Staff and volunteers"]) {
     await expect(menu.getByText(group, { exact: true }).first()).toBeVisible();
   }
   await expect(menu.getByRole("link", { name: "Stock", exact: true })).toHaveAttribute("aria-current", "page");
   await expect(menu.getByRole("link", { name: "Items", exact: true })).not.toHaveAttribute("aria-current", "page");
   // UI-9: the group of this page is open; the other long groups fold away.
   await expect(menu.getByRole("button", { name: "Items and stock", exact: true })).toHaveAttribute("aria-expanded", "true");
-  const people = menu.getByRole("button", { name: "People", exact: true });
+  const people = menu.getByRole("button", { name: "Staff and volunteers", exact: true });
   await expect(people).toHaveAttribute("aria-expanded", "false");
   await expect(menu.getByRole("link", { name: "Garda vetting", exact: true })).toBeHidden();
   await s(page, phone ? "menu-sheet" : "stock-with-sidebar", info.project.name);
@@ -67,7 +67,7 @@ test("Centre Admin: every menu group, the current page marked, the page named in
 test("Finance sees only Home, the Board report, the asset register and the Expenses group in the menu", async ({ page }, info) => {
   await signIn(page, finance);
   const menu = await mainMenu(page);
-  const names = ["Home", "Board report", "Asset register", "Expenses", "New claim", "Monthly export", "Expense settings"];
+  const names = ["Home", "Board report", "Asset register", "Claims", "New claim", "Monthly export", "Expense settings"];
   await expect(menu.getByRole("link")).toHaveCount(names.length);
   for (const name of names) await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
   if (info.project.name === "phone") {
@@ -111,7 +111,7 @@ test("tablet width shows the icon rail with hidden words", async ({ page }, info
   await expect(rail).toBeVisible();
   expect((await rail.boundingBox())?.width).toBe(72);
   // The word is still there for screen readers, and as a tooltip.
-  await expect(rail.getByRole("link", { name: "People", exact: true })).toHaveAttribute("title", "People");
+  await expect(rail.getByRole("link", { name: "Directory", exact: true })).toHaveAttribute("title", "Directory");
   await ready(page);
   await shot(page, "home-tablet-rail", "tablet", "ui-2");
 });

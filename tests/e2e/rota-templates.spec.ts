@@ -47,7 +47,7 @@ const shown = (page: Page, id: string) => page.getByTestId(id).filter({ visible:
 test("the four templates; Normal week has funeral on call every day", async ({ page }, info) => {
   const project = info.project.name;
   await signInAs(page, centre, "/rota/templates");
-  await expectCurrentMenuLink(page, "Templates");
+  await expectCurrentMenuLink(page, "Rota templates");
   const cards = shown(page, "template-card");
   for (const name of ["Normal week", "Ramadan", "Eid al-Fitr", "Eid al-Adha"]) await expect(cards.filter({ has: page.getByRole("heading", { name, exact: true }) })).toHaveCount(1);
   await expect(cards.filter({ has: page.getByRole("heading", { name: "Eid al-Fitr", exact: true }) })).toContainText("One day (Eid)");

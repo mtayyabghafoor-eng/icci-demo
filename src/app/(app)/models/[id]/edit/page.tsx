@@ -27,7 +27,7 @@ async function Content(props: PageProps<"/models/[id]/edit">) {
           { href: "/models", label: "Makes and models" },
           { href: `/models/${id}`, label: model.model_name },
         ]}
-        title="Change This Make and Model"
+        title="Edit Make and Model"
       />
       <ModelForm
         model={model}

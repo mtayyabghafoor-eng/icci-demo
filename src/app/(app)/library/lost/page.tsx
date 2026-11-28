@@ -25,7 +25,7 @@ export default function Page() {
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
       <DeskTabs />
       <BackLink href="/library">Library</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">Lost and withdrawn</h1>
+      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">Lost and Withdrawn</h1>
       <p className="mt-2">Copies marked lost (they can be found again) and copies withdrawn for good.</p>
       <Suspense fallback={<Skeleton />}>
         <Content />

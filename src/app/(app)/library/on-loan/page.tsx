@@ -22,7 +22,7 @@ export default function Page(props: PageProps<"/library/on-loan">) {
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
       <DeskTabs />
       <BackLink href="/library">Library</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">On loan</h1>
+      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">On Loan</h1>
       <Suspense fallback={<Skeleton />}>
         <Content searchParams={props.searchParams} />
       </Suspense>

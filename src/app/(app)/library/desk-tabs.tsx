@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import { cx } from "@/lib/ui/text";
 
 export const DESK_TABS = [
-  { href: "/library", label: "Catalog" },
+  { href: "/library", label: "Catalogue" },
   { href: "/library/new", label: "Add a book" },
   { href: "/library/lend", label: "Lend" },
   { href: "/library/return", label: "Return" },

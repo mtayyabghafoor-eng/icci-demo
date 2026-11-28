@@ -25,7 +25,7 @@ async function Content(props: PageProps<"/companies/[id]/edit">) {
           { href: "/companies", label: "Companies" },
           { href: `/companies/${id}`, label: company.name },
         ]}
-        title="Change This Company"
+        title="Edit Company"
       />
       <CompanyForm company={company} cancelHref={`/companies/${id}`} />
     </>

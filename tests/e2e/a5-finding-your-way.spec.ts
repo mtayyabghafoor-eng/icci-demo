@@ -84,8 +84,8 @@ test("the Open label box opens a room by its code; the menu has the two new line
 
   const menu = await mainMenu(page);
   await openMenuGroups(menu);
-  await expect(menu.getByRole("link", { name: "Stock corrections waiting", exact: true })).toHaveAttribute("href", "/stock/approvals");
-  await expect(menu.getByRole("link", { name: "Reminders", exact: true })).toHaveAttribute("href", "/reminders");
+  await expect(menu.getByRole("link", { name: "Stock corrections to approve", exact: true })).toHaveAttribute("href", "/stock/approvals");
+  await expect(menu.getByRole("link", { name: "Email reminders", exact: true })).toHaveAttribute("href", "/reminders");
 
   // A tablet: thin lines between the icon groups.
   await page.setViewportSize({ width: 820, height: 1100 });

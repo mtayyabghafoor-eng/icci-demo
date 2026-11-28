@@ -148,8 +148,8 @@ test("the policy grid: filters and the print view", async ({ page }, info) => {
     .insert({ person_id: policy.people[0], policy_version_id: (await master().from("policies_overview").select("current_version_id").eq("id", policy.id).single()).data!.current_version_id, signed_on: todayInDublin() });
 
   await signInAs(page, centre, "/policies/grid");
-  await expect(page.getByRole("heading", { level: 1, name: "Policy grid" })).toBeVisible();
-  await expectCurrentMenuLink(page, "Policy grid");
+  await expect(page.getByRole("heading", { level: 1, name: "Sign-off Grid" })).toBeVisible();
+  await expectCurrentMenuLink(page, "Sign-off grid");
   await expect(page.getByTestId("policy-grid")).toContainText("Test policy: Health and safety");
   await s(page, "policy-grid", project);
 

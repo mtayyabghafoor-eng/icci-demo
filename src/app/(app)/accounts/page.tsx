@@ -22,14 +22,14 @@ export default function AccountsPage() {
 
 async function List() {
   const me = await requireAdmin();
-  if (!MAY_MANAGE_ACCOUNTS.includes(me.roleCode)) return <CannotSee area="accounts" title="Accounts" />;
+  if (!MAY_MANAGE_ACCOUNTS.includes(me.roleCode)) return <CannotSee area="accounts" title="Sign-in Accounts" />;
   const supabase = await createClient();
   const { data } = must(await supabase.rpc("account_list"));
   const accounts = ((data ?? []) as AccountRow[]).sort((a, b) => Number(b.active) - Number(a.active) || a.display_name.localeCompare(b.display_name));
 
   return (
     <>
-      <h1 className="page-title text-[28px] md:text-[34px]">Accounts</h1>
+      <h1 className="page-title text-[28px] md:text-[34px]">Sign-in Accounts</h1>
       <p className="mt-2">
         Everyone who can sign in. Accounts are switched off, never deleted. A new admin gets a temporary password that works for 24 hours and
         opens nothing until they have set up their authenticator and chosen their own password.

@@ -74,7 +74,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/expenses/ne
     if (old.state !== "withdrawn" && old.state !== "rejected") {
       return (
         <>
-          <PageHeader title="Enter Again" />
+          <PageHeader title="Enter a Claim Again" />
           <Notice tone="warning" title={`${claimNumber(old.id)} is not withdrawn or rejected`}>
             Only a withdrawn or rejected claim can be entered again. <Link href={`/expenses/${old.id}`}>Open {claimNumber(old.id)}</Link>
           </Notice>
@@ -85,7 +85,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/expenses/ne
     if (again) {
       return (
         <>
-          <PageHeader title="Enter Again" />
+          <PageHeader title="Enter a Claim Again" />
           <Notice tone="info" title={`${claimNumber(old.id)} has already been entered again`}>
             <Link href={`/expenses/${again.id}`}>Open {claimNumber(again.id)}</Link>
           </Notice>
@@ -123,7 +123,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/expenses/ne
     <>
       <BackLink href="/expenses">Expenses</BackLink>
       <PageHeader
-        title={copiedFrom ? "Enter Again" : "New Claim"}
+        title={copiedFrom ? "Enter a Claim Again" : "New Claim"}
         subtitle={
           copiedFrom
             ? `A new claim copied from ${claimNumber(copiedFrom)}. Put right what was wrong, then save.`

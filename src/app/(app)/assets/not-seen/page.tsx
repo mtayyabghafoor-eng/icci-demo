@@ -20,7 +20,8 @@ const LIMIT = 500;
 export default function NotSeenPage(props: PageProps<"/assets/not-seen">) {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-      <h1 className="page-title text-[28px] md:text-[34px]">Not Seen in 12 Months</h1>
+      <h1 className="page-title text-[28px] md:text-[34px]">Assets to Check</h1>
+      <p className="mt-1 font-semibold text-icci-ink-60">Not seen for over a year: check each one is still here.</p>
       <p className="mt-2">
         Fixed assets nobody has had in their hands for a year. An asset counts as seen when it is registered, moved,
         reported damaged, marked repaired or found, or scanned in a stocktake. Opening its page or editing its details

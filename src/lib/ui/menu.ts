@@ -88,7 +88,7 @@ export const MENU: MenuGroup[] = [
       { href: "/", label: "Home", icon: "home", roles: EVERYONE },
       { href: "/renewals", label: "Renewals", icon: "renewals", roles: ADMINS },
       // A5 (owner, 25 Nov 2026): the email reminders get their own menu line.
-      { href: "/reminders", label: "Reminders", icon: "reminders", roles: ADMINS },
+      { href: "/reminders", label: "Email reminders", icon: "reminders", roles: ADMINS },
       // P5.6: the monthly Board report sits with the other overviews.
       { href: "/board-report", label: "Board report", icon: "boardReport", roles: EXPENSES },
     ],
@@ -104,7 +104,7 @@ export const MENU: MenuGroup[] = [
       { href: "/companies", label: "Companies", icon: "companies", roles: ADMINS, also: ["/models"] },
       { href: "/stock", label: "Stock", icon: "stock", roles: ADMINS },
       // A5: the stock queue, like "Disposals waiting" for assets.
-      { href: "/stock/approvals", label: "Stock corrections waiting", icon: "corrections", roles: ADMINS },
+      { href: "/stock/approvals", label: "Stock corrections to approve", icon: "corrections", roles: ADMINS },
       { href: "/stocktake", label: "Stocktake", icon: "stocktake", roles: ADMINS },
       { href: "/labels", label: "Print labels", icon: "labels", roles: ADMINS },
     ],
@@ -112,31 +112,31 @@ export const MENU: MenuGroup[] = [
   {
     title: "Assets",
     links: [
-      { href: "/assets/overview", label: "What we own", icon: "whatWeOwn", roles: ADMINS },
+      { href: "/assets/overview", label: "Assets overview", icon: "whatWeOwn", roles: ADMINS },
       { href: "/assets", label: "Missing and damaged", icon: "missing", roles: ADMINS },
-      { href: "/assets/approvals", label: "Disposals waiting", icon: "disposals", roles: ADMINS },
-      { href: "/assets/not-seen", label: "Not seen in 12 months", icon: "notSeen", roles: ADMINS },
+      { href: "/assets/approvals", label: "Disposals to approve", icon: "disposals", roles: ADMINS },
+      { href: "/assets/not-seen", label: "Assets to check", icon: "notSeen", roles: ADMINS },
       // P5.1 (owner, 25 Nov 2026): Finance reads the register, for insurance and year-end.
       { href: "/assets/register", label: "Asset register", icon: "assetRegister", roles: [...ADMINS, "finance"] },
       { href: "/vehicles", label: "Vehicles", icon: "vehicles", roles: ADMINS },
     ],
   },
   {
-    title: "People",
+    title: "Staff and volunteers",
     links: [
-      { href: "/people", label: "People", icon: "people", roles: ADMINS },
+      { href: "/people", label: "Directory", icon: "people", roles: ADMINS },
       { href: "/people/vetting", label: "Garda vetting", icon: "vetting", roles: ADMINS },
       { href: "/people/training", label: "Training", icon: "training", roles: ADMINS },
       { href: "/policies", label: "Policies", icon: "policies", roles: ADMINS },
-      { href: "/policies/grid", label: "Policy grid", icon: "policyGrid", roles: ADMINS },
+      { href: "/policies/grid", label: "Sign-off grid", icon: "policyGrid", roles: ADMINS },
     ],
   },
   {
     title: "Rota",
     links: [
-      { href: "/rota", label: "Rota week", icon: "rotaWeek", roles: ADMINS },
+      { href: "/rota", label: "Weekly rota", icon: "rotaWeek", roles: ADMINS },
       { href: "/rota/prayer-times", label: "Prayer times", icon: "prayerTimes", roles: ADMINS },
-      { href: "/rota/templates", label: "Templates", icon: "rotaTemplates", roles: ADMINS },
+      { href: "/rota/templates", label: "Rota templates", icon: "rotaTemplates", roles: ADMINS },
       { href: "/rota/slot-types", label: "Slot types", icon: "slotTypes", roles: ADMINS },
     ],
   },
@@ -151,7 +151,7 @@ export const MENU: MenuGroup[] = [
     // Phase 5 (docs/PHASE-5.md section 4).
     title: "Expenses",
     links: [
-      { href: "/expenses", label: "Expenses", icon: "expenses", roles: EXPENSES },
+      { href: "/expenses", label: "Claims", icon: "expenses", roles: EXPENSES },
       { href: "/expenses/new", label: "New claim", icon: "newClaim", roles: EXPENSES },
       { href: "/expenses/export", label: "Monthly export", icon: "monthlyExport", roles: EXPENSES },
       { href: "/expenses/settings", label: "Expense settings", icon: "expenseSettings", roles: ["super_admin", "finance"] },
@@ -161,7 +161,7 @@ export const MENU: MenuGroup[] = [
     title: "Library",
     links: [
       // The operator's links come first, so the top bar names each desk page.
-      { href: "/library", label: "Library", icon: "library", roles: OPERATOR },
+      { href: "/library", label: "Catalogue", icon: "library", roles: OPERATOR },
       { href: "/library/new", label: "Add a book", icon: "addBook", roles: OPERATOR },
       { href: "/library/lend", label: "Lend", icon: "lend", roles: OPERATOR },
       { href: "/library/return", label: "Return", icon: "returnBook", roles: OPERATOR },
@@ -187,7 +187,7 @@ export const MENU: MenuGroup[] = [
     // Round C5: Super Admins only.
     title: "Administration",
     links: [
-      { href: "/accounts", label: "Accounts", icon: "accounts", roles: SUPER },
+      { href: "/accounts", label: "Sign-in accounts", icon: "accounts", roles: SUPER },
       { href: "/audit-log", label: "Audit log", icon: "auditLog", roles: SUPER },
     ],
   },

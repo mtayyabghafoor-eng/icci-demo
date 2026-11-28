@@ -20,11 +20,11 @@ async function signInAs(page: Page, who: { email: string }, path: string) {
 
 test("not seen in 12 months: the list and what counts as seen", async ({ page }, info) => {
   await signInAs(page, centre, "/assets/not-seen");
-  await expect(page.getByRole("heading", { level: 1, name: "Not seen in 12 months" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Assets to Check" })).toBeVisible();
   await expect(page.getByText(/registered, moved, reported damaged, marked repaired or found, or scanned in a stocktake/)).toBeVisible();
   // All made-up assets were created recently, so none is a year old.
   await expect(page.getByTestId("not-seen-count")).toHaveText(/Every asset has been seen in the last 12 months|not been seen/);
-  await expectCurrentMenuLink(page, "Not seen in 12 months");
+  await expectCurrentMenuLink(page, "Assets to check");
   await s(page, "not-seen", info.project.name);
 });
 

@@ -65,7 +65,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/rota">["sea
   if (!MAY_SEE_ROTA.includes(me.roleCode)) {
     return (
       <>
-        <PageHeader title="Rota Week" />
+        <PageHeader title="Weekly Rota" />
         <CannotSee area="rota" />
       </>
     );
@@ -94,7 +94,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/rota">["sea
 
   const header = (
     <PageHeader
-      title="Rota Week"
+      title="Weekly Rota"
       subtitle={<span data-testid="week-title">{weekTitle(monday)}</span>}
       status={
         loaded ? (

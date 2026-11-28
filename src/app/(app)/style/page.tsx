@@ -195,7 +195,7 @@ export default function StyleSample() {
         </div>
       </Section>
 
-      <Section title="Home Page Parts">
+      <Section title="Home page parts">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <CounterCard href="/style" icon={TriangleAlert} title="Missing or damaged" count={24} detail="Assets to look into" tone="red" />
           <CounterCard href="/style" icon={ChartColumn} title="Low stock" count={7} detail="Shelves running low" tone="amber" />

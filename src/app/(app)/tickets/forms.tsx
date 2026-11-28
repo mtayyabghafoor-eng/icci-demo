@@ -304,7 +304,7 @@ export function TicketActions({
           <NoteBox label="Note (optional)" hint="e.g. Water is reaching the carpet" />
         </StepForm>
       </Fold>
-      <Fold title="Passed to a company" testId="fold-refer">
+      <Fold title="Sent to a company" testId="fold-refer">
         <StepForm ticketId={ticketId} step="refer" button="Record it" testId="form-refer">
           <p className="text-sm">When the problem is handed to an outside company. The assignee stays the person following it up.</p>
           <label className="block">

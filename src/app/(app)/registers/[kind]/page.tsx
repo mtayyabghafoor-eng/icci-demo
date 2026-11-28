@@ -30,6 +30,7 @@ import {
   type RegisterRow,
   type ShahadaRow,
 } from "@/lib/registers/rules";
+import { titleCase } from "@/lib/ui/text";
 import { todayInDublin } from "@/lib/vetting/rules";
 import { peopleNames } from "../data";
 import { clearRegisterSearch, findInRegister } from "../actions";
@@ -105,7 +106,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
   return (
     <>
       <PageHeader
-        title={cfg.title}
+        title={titleCase(cfg.title)}
         subtitle={cfg.intro}
         actions={
           <LinkButton href={`/registers/${kind}/new`} icon={Plus}>

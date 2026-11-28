@@ -59,7 +59,7 @@ const slots = (page: Page) => page.getByTestId("rota-slot").filter({ visible: tr
 test("this week's made-up rota shows filled and empty slots, and its warnings in words", async ({ page }, info) => {
   const project = info.project.name;
   await signInAs(page, centre, "/rota");
-  await expectCurrentMenuLink(page, "Rota week");
+  await expectCurrentMenuLink(page, "Weekly rota");
   await expect(page.getByTestId("week-title")).toHaveText(weekTitle(weekStartOf(todayInDublin())));
   await expect(page.getByTestId("week-summary")).toContainText(/\d+ of \d+ slots filled · 3 warnings/);
   await expect(slots(page).filter({ hasText: "+ Fill" }).first()).toBeVisible();

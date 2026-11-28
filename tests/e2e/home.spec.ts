@@ -103,7 +103,7 @@ test("home page counters match their lists and open them", async ({ page }, info
   const disposals = page.getByTestId("headline-approvals").getByRole("link", { name: /Disposals/ });
   if (await disposals.count()) {
     await disposals.click();
-    await expect(page.getByRole("heading", { level: 1, name: "Disposals waiting" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Disposals to Approve" })).toBeVisible();
   }
 });
 

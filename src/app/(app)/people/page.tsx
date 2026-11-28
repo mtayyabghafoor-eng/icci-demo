@@ -23,7 +23,7 @@ export default function PeoplePage(props: PageProps<"/people">) {
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
       {/* D1: the main button top right, as on every list. */}
       <PageHeader
-        title="People"
+        title="Staff and Volunteers"
         subtitle="Staff, imams, volunteers and contractors. They are records here, not users: they cannot sign in."
         actions={
           <LinkButton href="/people/new" icon={UserPlus}>

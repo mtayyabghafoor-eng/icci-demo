@@ -68,7 +68,7 @@ test("the Library Operator signs in with an emailed code and sees only the libra
 
   // Only Home and the library in the menu (P4.2); other screens say "cannot see".
   const menu = await mainMenu(page);
-  await expect(menu.getByRole("link")).toHaveText(["Home", "Library", "Add a book", "Lend", "Return", "Borrowers", "On loan", "Overdue", "Most borrowed", "Lost and withdrawn"]);
+  await expect(menu.getByRole("link")).toHaveText(["Home", "Catalogue", "Add a book", "Lend", "Return", "Borrowers", "On loan", "Overdue", "Most borrowed", "Lost and withdrawn"]);
   const close = page.getByRole("button", { name: "Close the menu" });
   if (await close.isVisible()) await close.click();
   await page.goto("/people");

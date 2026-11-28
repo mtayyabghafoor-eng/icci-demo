@@ -87,7 +87,7 @@ test.describe("accounts and the audit log", () => {
     await page.goto("/audit-log");
     await expect(page.getByTestId("cannot-see-audit-log")).toBeVisible();
     const menu = await mainMenu(page);
-    await expect(menu.getByRole("link", { name: "Accounts" })).toHaveCount(0);
+    await expect(menu.getByRole("link", { name: "Sign-in accounts" })).toHaveCount(0);
     await expect(menu.getByRole("link", { name: "Audit log" })).toHaveCount(0);
     await s(page, "audit-log-centre-admin", info.project.name);
   });
@@ -95,7 +95,7 @@ test.describe("accounts and the audit log", () => {
   test("a Super Admin adds an account; the new person sets up, chooses a password and gets in", async ({ page, browser }, info) => {
     const project = info.project.name;
     await signInAs(page, superAdmin, "/accounts");
-    await expect(page.getByRole("heading", { level: 1, name: "Accounts" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Sign-in Accounts" })).toBeVisible();
     await expect(page.getByTestId("account-row").filter({ visible: true }).first()).toBeVisible();
     await s(page, "accounts", project);
 
@@ -164,14 +164,26 @@ test.describe("accounts and the audit log", () => {
     await expect(page.getByTestId("form-error")).toContainText("has run out");
   });
 
-  test("the audit log: every change, newest first, filtered by table", async ({ page }, info) => {
+  test("the audit log: every change, newest first, filtered by area, in plain words", async ({ page }, info) => {
     await signInAs(page, superAdmin, "/audit-log");
     await expect(page.getByRole("heading", { level: 1, name: "Audit Log" })).toBeVisible();
     await expect(page.getByTestId("audit-entry").first()).toBeVisible();
     await expect(page.getByTestId("audit-count")).toHaveText(/[\d,]+ entries/);
+    // F2: no database words or codes in what an admin reads (only under "Technical details").
+    const readable = await page.getByTestId("audit-entry").evaluateAll((els) =>
+      els.map((e) => {
+        const copy = e.cloneNode(true) as HTMLElement;
+        copy.querySelector("details")?.remove();
+        return copy.textContent ?? "";
+      }),
+    );
+    for (const entry of readable) expect(entry).not.toMatch(/[a-z]+_[a-z_]+:|[0-9a-f]{8}-[0-9a-f]{4}-/);
     await s(page, "audit-log", info.project.name);
-    await page.goto("/audit-log?table=app_users");
-    for (const entry of await page.getByTestId("audit-entry").allInnerTexts()) expect(entry).toContain("in app_users");
+    await page.goto("/audit-log?area=accounts");
+    await expect(page.locator('select[name="area"]')).toHaveValue("accounts"); // folded away on a phone
+    for (const t of await page.getByTestId("audit-entry").evaluateAll((els) => els.map((e) => e.getAttribute("data-table")))) {
+      expect(["app_users", "account_events", "roles"]).toContain(t);
+    }
     const menu = await mainMenu(page);
     await expect(menu.getByRole("link", { name: "Audit log" })).toBeVisible();
   });

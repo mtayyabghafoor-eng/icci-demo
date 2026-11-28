@@ -20,7 +20,7 @@ export default function ApprovalsPage(props: PageProps<"/stock/approvals">) {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
       <BackLink href="/stock">Low stock</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Waiting for Approval</h1>
+      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Stock Corrections to Approve</h1>
       <p className="mt-2">
         Corrections of stock entries. Each one counts only after a <strong>different admin</strong> approves it. The
         original entry always stays in the history.

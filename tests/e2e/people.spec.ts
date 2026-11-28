@@ -21,8 +21,8 @@ async function signInAs(page: Page, who: { email: string }, path: string) {
 
 test("people list: search and filter", async ({ page }, info) => {
   await signInAs(page, centre, "/people");
-  await expect(page.getByRole("heading", { level: 1, name: "People" })).toBeVisible();
-  await expectCurrentMenuLink(page, "People");
+  await expect(page.getByRole("heading", { level: 1, name: "Staff and Volunteers" })).toBeVisible();
+  await expectCurrentMenuLink(page, "Directory");
   await expect(page.getByTestId("people-count")).toHaveText(/\d+ people/);
   await s(page, "people-list", info.project.name);
 

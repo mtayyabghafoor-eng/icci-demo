@@ -150,7 +150,7 @@ test("whoever entered a claim withdraws it and enters it again, the receipt carr
   await confirmSheet(page);
   await expect(shown(page, "claim-status")).toContainText("Withdrawn");
   await page.getByRole("link", { name: "Enter again" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Enter Again" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Enter a Claim Again" })).toBeVisible();
   await expect(shown(page, "keep-files")).toBeChecked();
   await page.getByLabel("Amount on the receipt (€)").fill(oddAmount());
   await s(page, "enter-again", project);
