@@ -287,7 +287,7 @@ export function ClaimForm({
           </label>
         )}
         {payerNote && (
-          <p className="rounded-xl border border-[var(--icci-warn-text)]/30 bg-[var(--icci-warn-fill)] px-4 py-3 text-[15px]" data-testid="payer-note">
+          <p className="rounded-xl border border-[var(--icci-warn-text)]/30 bg-[var(--icci-warn-fill)] px-4 py-3 text-base" data-testid="payer-note">
             {payerNote}
           </p>
         )}
@@ -380,7 +380,7 @@ export function ApproveForm({
         <Input name="note" maxLength={1000} dir="auto" className="mt-1" />
       </label>
       <FormError message={state.error} />
-      <p className="text-[15px]" data-testid="approve-payee">
+      <p className="text-base" data-testid="approve-payee">
         {paidTo ? (
           <>
             Paid to <strong dir="auto">{paidTo}</strong>, by <strong dir="auto">{payer}</strong>

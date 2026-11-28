@@ -16,7 +16,7 @@ export default function NewRenewalPage() {
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-4 py-6">
       <BackLink href="/renewals">Renewals</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Add a Renewal</h1>
+      <h1 className="page-title mt-2">Add a Renewal</h1>
       <Suspense fallback={<Skeleton />}>
         <Content />
       </Suspense>

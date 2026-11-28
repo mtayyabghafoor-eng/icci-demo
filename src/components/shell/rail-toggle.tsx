@@ -40,7 +40,7 @@ export function RailToggle() {
       aria-expanded={open}
       aria-label={open ? "Close the menu" : "Open the menu"}
       data-testid="rail-toggle"
-      className="mx-3 mb-3 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 px-3 text-[15px] font-semibold text-white transition-colors duration-150 hover:border-icci-gold hover:bg-white/8 lg:hidden"
+      className="mx-3 mb-3 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/20 px-3 text-base font-semibold text-white transition-colors duration-150 hover:border-icci-gold hover:bg-white/8 lg:hidden"
     >
       <Icon aria-hidden size={20} strokeWidth={1.9} />
       <span className="hidden group-data-[open=true]/rail:inline">Close the menu</span>

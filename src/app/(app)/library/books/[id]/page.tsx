@@ -51,7 +51,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/books/
   return (
     <>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="page-title text-[28px] md:text-[34px]" dir="auto">
+        <h1 className="page-title" dir="auto">
           {book.title}
         </h1>
         {!book.active && <StatusBadge word="Switched off" tone="grey" />}

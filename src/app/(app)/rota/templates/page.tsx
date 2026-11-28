@@ -71,8 +71,8 @@ async function Content() {
                   </h2>
                   <StatusBadge word={KIND_TEXT[template.kind]} tone={template.kind === "day" ? "amber" : "grey"} />
                 </div>
-                {template.description && <p className="mt-2 text-[15px]">{template.description}</p>}
-                <p className="mt-2 text-[15px] text-icci-ink-60" data-testid="template-count">
+                {template.description && <p className="mt-2 text-base">{template.description}</p>}
+                <p className="mt-2 text-base text-icci-ink-60" data-testid="template-count">
                   Adds {slotsText(total)}
                   {template.kind === "day" ? " on the day" : " to the week"}
                   {own.length > 0 && ` (${groupCounts(own)})`}.

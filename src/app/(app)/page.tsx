@@ -178,7 +178,7 @@ async function HomeContent() {
               <CircleCheck aria-hidden size={28} className="shrink-0 text-[var(--icci-ok-text)]" />
               <div>
                 <p className="font-bold text-[var(--icci-ok-text)]">Nothing urgent</p>
-                <p className="text-[15px]">Vetting, renewals and repairs are all in hand.</p>
+                <p className="text-base">Vetting, renewals and repairs are all in hand.</p>
               </div>
             </div>
           )}
@@ -375,7 +375,7 @@ async function LibraryHome({ me }: { me: CurrentAdmin }) {
               Please reload the page.
             </Notice>
           )}
-          <p className="mt-4 text-[15px]" data-testid="no-counters">
+          <p className="mt-4 text-base" data-testid="no-counters">
             You are signed in to the library. Find any book with the search box.
           </p>
         </section>
@@ -406,7 +406,7 @@ function Greeting({ me, line }: { me: CurrentAdmin; line: string }) {
         <p className="page-title text-[26px] text-white! md:text-[32px]">
           {greeting(me.serverNow)}, {me.displayName}
         </p>
-        <p className="mt-1 text-[15px] text-white/90">
+        <p className="mt-1 text-base text-white/90">
           {longDate(me.serverNow)} · <span data-testid="attention-line">{line}</span>
         </p>
       </div>

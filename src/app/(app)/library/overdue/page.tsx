@@ -18,7 +18,7 @@ export default function Page() {
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
       <DeskTabs />
       <BackLink href="/library">Library</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">Overdue</h1>
+      <h1 className="page-title mt-2">Overdue</h1>
       <p className="mt-2">Books past their due date, most overdue first, with the borrower’s contact so you can phone them. There are no fines.</p>
       <Suspense fallback={<Skeleton />}>
         <Content />
@@ -36,7 +36,7 @@ async function Content() {
   return (
     <>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-icci-ink-60" data-testid="list-count">
+        <p className="text-base text-icci-ink-60" data-testid="list-count">
           {rows.length === 0 ? "Nothing is overdue." : `${rows.length} ${rows.length === 1 ? "book" : "books"}`}
         </p>
         {mayDownloadLibraryCsv(me.roleCode) && <CsvButton href="/library/overdue/csv" />}

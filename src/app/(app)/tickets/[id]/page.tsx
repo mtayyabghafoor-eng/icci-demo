@@ -152,7 +152,7 @@ async function Content(props: { params: PageProps<"/tickets/[id]">["params"]; se
     <>
       <BackLink href="/tickets">All tickets</BackLink>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="page-title text-[28px] md:text-[34px]">Ticket <span className="title-code">{ticketNumber(t.id)}</span></h1>
+        <h1 className="page-title">Ticket <span className="title-code">{ticketNumber(t.id)}</span></h1>
         <StatusBadge {...STATUS_LABEL[t.status]} />
         {t.priority === "urgent" && <StatusBadge {...PRIORITY_LABEL.urgent} />}
       </div>

@@ -77,7 +77,7 @@ export function RoomForm(props: {
         </summary>
         <div className="mt-3 space-y-4">
           <fieldset>
-            <legend className="text-[15px] font-semibold">Kind of item</legend>
+            <legend className="text-base font-semibold">Kind of item</legend>
             <div className="mt-1.5 grid grid-cols-2 gap-2">
               {(
                 [

@@ -30,7 +30,7 @@ async function Content({ params }: Pick<PageProps<"/library/books/[id]/edit">, "
   return (
     <>
       <BackLink href={`/library/books/${book.id}`}>Back to the book</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">Correct the Details</h1>
+      <h1 className="page-title mt-2">Correct the Details</h1>
       <p className="mt-1">Fix a spelling mistake or a missing detail. What it said before is kept in the record&rsquo;s history.</p>
       <EditBookForm book={book} />
     </>

@@ -41,14 +41,14 @@ export function CounterCard({
         <span className={cx("flex h-11 w-11 items-center justify-center rounded-xl", t.badge)}>
           <Icon aria-hidden size={22} strokeWidth={1.9} />
         </span>
-        {t.word && <span className={cx("hidden text-[13px] font-semibold sm:inline", t.number)}>{t.word}</span>}
+        {t.word && <span className={cx("hidden text-sm font-semibold sm:inline", t.number)}>{t.word}</span>}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <span className="flex items-baseline gap-2.5 sm:mt-4">
           <span className={cx("text-[30px] font-bold leading-none tracking-tight sm:text-[36px] md:text-[44px]", t.number)} data-testid="count">
             {count}
           </span>
-          {t.word && <span className={cx("text-[13px] font-semibold sm:hidden", t.number)}>{t.word}</span>}
+          {t.word && <span className={cx("text-sm font-semibold sm:hidden", t.number)}>{t.word}</span>}
         </span>
         <span dir="auto" className="mt-1.5 font-semibold leading-snug sm:mt-2">{title}</span>
         {detail && <span className="mt-0.5 text-sm text-icci-ink-60">{detail}</span>}
@@ -136,7 +136,7 @@ export function HeadlineCard({
         <span className={cx("block text-[30px] font-bold leading-none tracking-tight md:text-[36px]", t.number)} data-testid="headline-count">
           {count}
         </span>
-        <span className="mt-1.5 block text-[15px] font-semibold leading-snug">{label}</span>
+        <span className="mt-1.5 block text-base font-semibold leading-snug">{label}</span>
         {links && links.length > 0 && (
           <span className="mt-2 flex flex-col gap-1" data-testid="headline-links">
             {links.map((l) => (
@@ -206,7 +206,7 @@ export function AttentionRow({
       </span>
       <span
         className={cx(
-          "inline-flex min-w-10 shrink-0 items-center justify-center rounded-full px-3 py-1 text-[15px] font-bold tabular-nums",
+          "inline-flex min-w-10 shrink-0 items-center justify-center rounded-full px-3 py-1 text-base font-bold tabular-nums",
           tone === "red" ? "bg-[var(--icci-bad-fill)] text-icci-error" : "bg-icci-panel text-icci-green-dark",
         )}
         data-badge
@@ -295,7 +295,7 @@ export function HomeAction({
       <Icon aria-hidden size={large ? 24 : 20} strokeWidth={1.9} className="shrink-0" />
       <span className="min-w-0 flex-1 font-semibold leading-snug">
         {label}
-        {hint && <span className={cx("block text-[13px] font-normal", primary ? "text-white/85" : "text-icci-ink-60")}>{hint}</span>}
+        {hint && <span className={cx("block text-sm font-normal", primary ? "text-white/85" : "text-icci-ink-60")}>{hint}</span>}
       </span>
     </Link>
   );
@@ -319,7 +319,7 @@ export function ApprovalsBox({ total, queues, testId }: { total: number; queues:
         </span>
       </div>
       {queues.length === 0 ? (
-        <p className="mt-3 flex items-center gap-2 text-[15px] text-[var(--icci-ok-text)]">
+        <p className="mt-3 flex items-center gap-2 text-base text-[var(--icci-ok-text)]">
           <CircleCheck aria-hidden size={18} />
           Nothing is waiting for you.
         </p>

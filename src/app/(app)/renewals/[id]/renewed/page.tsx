@@ -37,7 +37,7 @@ async function Content({ params }: { params: PageProps<"/renewals/[id]/renewed">
   return (
     <>
       <BackLink href={`/renewals/${r.id}`}>Back to {r.title}</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Mark Renewed</h1>
+      <h1 className="page-title mt-2">Mark Renewed</h1>
       <p className="mt-1 font-semibold" dir="auto">
         {r.title}
       </p>

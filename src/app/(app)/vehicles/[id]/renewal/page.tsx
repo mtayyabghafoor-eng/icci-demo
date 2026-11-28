@@ -39,7 +39,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/vehicles/[id]/
   return (
     <>
       <BackLink href={`/vehicles/${v.id}`}>Back to {v.registration}</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Record a Renewal</h1>
+      <h1 className="page-title mt-2">Record a Renewal</h1>
       <p className="mt-1 font-semibold">{v.registration}</p>
       {v.condition === "disposed" ? (
         <p className={note}>This vehicle has been disposed of. Nothing new can be recorded.</p>

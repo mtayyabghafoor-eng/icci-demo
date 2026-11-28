@@ -34,7 +34,7 @@ async function Content({ params }: { params: PageProps<"/items/[id]/edit">["para
   return (
     <>
       <BackLink href={`/items/${id}`}>Back to the item</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Edit Details</h1>
+      <h1 className="page-title mt-2">Edit Details</h1>
       <p className="mt-2">
         {KIND_LABEL[item.kind]} · label {item.label_serial} · {locationName.get(item.location_id)}
       </p>

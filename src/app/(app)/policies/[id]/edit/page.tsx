@@ -35,7 +35,7 @@ async function Content({ params }: { params: PageProps<"/policies/[id]/edit">["p
   return (
     <>
       <BackLink href={`/policies/${policy.id}`}>Back to {policy.title}</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Change Policy</h1>
+      <h1 className="page-title mt-2">Change Policy</h1>
       <PolicyForm people={await ownerChoices(supabase, policy.owner_person_id)} policy={policy} />
     </>
   );

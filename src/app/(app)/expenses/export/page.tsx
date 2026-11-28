@@ -111,7 +111,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/expenses/ex
       {data.corrections.length > 0 && (
         <Card>
           <CardTitle>Corrections in this month&apos;s file</CardTitle>
-          <ul className="space-y-1 text-[15px]">
+          <ul className="space-y-1 text-base">
             {data.corrections.map((c) => (
               <li key={`${c.correction}-${c.line}`}>
                 <Link href={`/expenses/${c.claim}`}>{claimNumber(c.claim)}</Link> {c.line.toLowerCase()}: {formatEuro(c.amount_cents)} ({c.fund}, {c.category})
@@ -127,7 +127,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/expenses/ex
 function Totals({ rows, total, testId }: { rows: [string, number][]; total: number; testId: string }) {
   if (rows.length === 0) return <p>Nothing approved this month.</p>;
   return (
-    <table className="w-full text-[15px]" data-testid={testId}>
+    <table className="w-full text-base" data-testid={testId}>
       <tbody>
         {rows.map(([name, cents]) => (
           <tr key={name} className="border-b border-icci-panel">

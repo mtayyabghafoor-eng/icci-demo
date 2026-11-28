@@ -20,7 +20,7 @@ export default function BorrowersPage(props: PageProps<"/library/borrowers">) {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
       <DeskTabs />
-      <h1 className="page-title text-[28px] md:text-[34px]">Borrowers</h1>
+      <h1 className="page-title">Borrowers</h1>
       <p className="mt-2">Everyone who borrows from the library: a name and one way to contact them.</p>
       <Suspense fallback={<Skeleton />}>
         <List searchParams={props.searchParams} />
@@ -77,7 +77,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/library/borrow
         </form>
         <PrimaryLink href="/library/borrowers/new">Add a borrower</PrimaryLink>
       </div>
-      <p className="mt-4 text-[15px] text-icci-ink-60" data-testid="borrower-count">
+      <p className="mt-4 text-base text-icci-ink-60" data-testid="borrower-count">
         {total === 0
           ? q
             ? `Nobody called “${q}”.`

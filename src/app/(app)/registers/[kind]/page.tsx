@@ -153,7 +153,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
         <FilterFold />
       </form>
 
-      <p className="mt-5 text-[15px] text-icci-ink-60" data-testid="register-count">
+      <p className="mt-5 text-base text-icci-ink-60" data-testid="register-count">
         {shown.total === 0 ? (filtered ? "No entries match." : "") : `${shown.total} ${shown.total === 1 ? "entry" : "entries"}`}
       </p>
 

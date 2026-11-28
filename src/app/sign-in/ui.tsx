@@ -74,7 +74,7 @@ export function FormError({ message }: { message: string | null }) {
       id={id}
       role="alert"
       data-testid="form-error"
-      className="flex gap-2.5 rounded-xl border border-icci-error/30 bg-[var(--icci-bad-fill)] px-4 py-3 text-[15px] text-icci-text"
+      className="flex gap-2.5 rounded-xl border border-icci-error/30 bg-[var(--icci-bad-fill)] px-4 py-3 text-base text-icci-text"
     >
       <CircleAlert aria-hidden size={20} className="mt-0.5 shrink-0 text-icci-error" />
       <span>
@@ -100,7 +100,7 @@ export function CodeInput({ label }: { label: string }) {
   const digits = value.replace(/\D/g, "").slice(0, 6);
   return (
     <label className="block">
-      <span className="text-[15px] font-semibold">{label}</span>
+      <span className="text-base font-semibold">{label}</span>
       <span className="relative mt-2 block">
         <input
           name="code"

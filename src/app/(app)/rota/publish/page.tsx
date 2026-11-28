@@ -136,7 +136,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/rota/publis
                         {e ? `${typeName.get(e.slot_type_id)}, ${fullDayLabel(e.assignment_date)}` : fullDayLabel(w.assignment_date)}
                       </Link>
                       {w.person_id && names.get(w.person_id) && <span dir="auto">: {names.get(w.person_id)}</span>}
-                      <span className={cx("block text-[15px]", red ? "text-icci-error" : "text-[var(--icci-warn-text)]")}>
+                      <span className={cx("block text-base", red ? "text-icci-error" : "text-[var(--icci-warn-text)]")}>
                         {warningText(w, describe(w.other_assignment_id))}
                       </span>
                     </span>

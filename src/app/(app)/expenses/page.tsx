@@ -113,7 +113,7 @@ async function Waiting({ meId, names, onlyMine }: { meId: string; names: Expense
   return (
     <>
       <ExpenseLinkNote quiet />
-      <p className="text-[15px] text-icci-ink-60" data-testid="waiting-count">
+      <p className="text-base text-icci-ink-60" data-testid="waiting-count">
         {rows.length === 0 ? "Nothing is waiting." : `${rows.length} waiting · ${forMe} for you to decide`}
       </p>
       {rows.length > 0 && forMe > 0 && forMe < rows.length && (
@@ -193,7 +193,7 @@ async function Repay({ names, meId }: { names: ExpenseNames; meId: string }) {
   const total = owed.reduce((n, c) => n + c.owed_cents, 0);
   return (
     <>
-      <p className="text-[15px] text-icci-ink-60" data-testid="owed-total">
+      <p className="text-base text-icci-ink-60" data-testid="owed-total">
         {groups.length === 0 ? "Nobody is waiting to be paid back." : `${formatEuro(total)} owed to ${groups.length === 1 ? "1 person" : `${groups.length} people`}`}
       </p>
       {groups.length === 0 && overpaid.length === 0 && (
@@ -251,7 +251,7 @@ function ToGetBack({ claims, names }: { claims: ClaimRow[]; names: ExpenseNames 
       <h2 id="to-get-back" className="text-lg font-bold text-icci-green-dark">
         Paid too much: {formatEuro(total)} to get back
       </h2>
-      <p className="text-[15px] text-icci-ink-60">
+      <p className="text-base text-icci-ink-60">
         These claims were paid back, then corrected to a lower amount. The Treasurer asks for the difference back; the app does not record
         money coming in.
       </p>
@@ -367,7 +367,7 @@ async function All({ names, params, page }: { names: ExpenseNames; params: Recor
         </div>
         <FilterFold />
       </form>
-      <p className="text-[15px] text-icci-ink-60" data-testid="claim-count">
+      <p className="text-base text-icci-ink-60" data-testid="claim-count">
         {total === 0 ? `No claims ${when} match.` : `${total} ${total === 1 ? "claim" : "claims"} ${when}`}
       </p>
       {total > 0 && (

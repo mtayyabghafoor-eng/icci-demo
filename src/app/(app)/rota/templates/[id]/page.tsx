@@ -148,7 +148,7 @@ function SlotRow({ x, type, place, showDay = false }: { x: TemplateSlot; type: S
           {label}
         </span>
         {(place || x.note || typeOff) && (
-          <span className="block text-[15px] text-icci-ink-60" dir="auto">
+          <span className="block text-base text-icci-ink-60" dir="auto">
             {[place, x.note, typeOff ? "Its slot type is switched off" : null].filter(Boolean).join(" · ")}
           </span>
         )}

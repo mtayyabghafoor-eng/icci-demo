@@ -139,7 +139,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/board-repor
             <FinalCopyForm month={month} monthText={name} waiting={a.waiting_from_month ?? 0} />
           )}
           {(copies ?? []).length > 0 && (
-            <p className="text-[15px]" data-testid="copies">
+            <p className="text-base" data-testid="copies">
               Final copies of {name}:{" "}
               {(copies ?? []).map((c, i) => (
                 <span key={c.id}>
@@ -280,7 +280,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/board-repor
             </div>
           </div>
         </section>
-        <p className="mt-6 text-xs text-icci-ink-60">
+        <p className="mt-6 text-sm text-icci-ink-60">
           Spending is what was approved in the month, with corrections as the difference. The cost typed on a maintenance ticket is not counted. Fund balances
           are kept by the bookkeeper, not here.
         </p>
@@ -294,9 +294,9 @@ function Rows({ title, rows, testId }: { title: string; rows: [string, string][]
     <div className="mt-3 break-inside-avoid">
       <p dir="auto" className="text-sm font-bold text-icci-ink-60">{title}</p>
       {rows.length === 0 ? (
-        <p className="text-[15px]">None.</p>
+        <p className="text-base">None.</p>
       ) : (
-        <table className="w-full text-[15px]" data-testid={testId}>
+        <table className="w-full text-base" data-testid={testId}>
           <tbody>
             {rows.map(([k, v]) => (
               <tr key={k} className="border-b border-icci-panel">

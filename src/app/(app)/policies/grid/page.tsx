@@ -21,7 +21,7 @@ export default function PolicyGridPage(props: PageProps<"/policies/grid">) {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
       <BackLink href="/policies">Policies</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Sign-off Grid</h1>
+      <h1 className="page-title mt-2">Sign-off Grid</h1>
       <p className="mt-2">
         Who has signed the current version of each policy. &ldquo;Overdue&rdquo; means still unsigned {OVERDUE_DAYS} days after
         publishing. &ldquo;–&rdquo; means the policy does not apply to that person&rsquo;s role.
@@ -105,7 +105,7 @@ async function Grid({ searchParams }: { searchParams: PageProps<"/policies/grid"
       </form>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-icci-ink-60" data-testid="grid-count">
+        <p className="text-base text-icci-ink-60" data-testid="grid-count">
           {squares.length === 0 ? "Nothing matches." : `${squares.length} squares: ${counts}.`}
         </p>
         <SecondaryLink href={`/policies/grid/print${filterParams ? `?${filterParams}` : ""}`}>Print view</SecondaryLink>

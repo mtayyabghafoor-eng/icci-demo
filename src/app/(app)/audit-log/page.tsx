@@ -109,7 +109,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/audit-log">["s
         </div>
         <FilterFold />
       </form>
-      <p className="mt-4 text-[15px] text-icci-ink-60" data-testid="audit-count">
+      <p className="mt-4 text-base text-icci-ink-60" data-testid="audit-count">
         {shown.total.toLocaleString("en-IE")} {shown.total === 1 ? "entry" : "entries"}
       </p>
       <ol className="mt-3 space-y-3" data-testid="audit-entries">
@@ -125,7 +125,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/audit-log">["s
                 {number && <span className="code-tag ml-2">{number}</span>} · {formatDateTime(e.changed_at)} · {e.changed_by_name ?? (e.changed_by ? "an account" : "the system")}
               </p>
               {lines.length > 0 && (
-                <ul className="mt-1 list-disc pl-5 text-[15px]" dir="auto">
+                <ul className="mt-1 list-disc pl-5 text-base" dir="auto">
                   {lines.map((c, i) => (
                     <li key={i}>{c}</li>
                   ))}
@@ -134,7 +134,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/audit-log">["s
               {number && <p className="mt-1 text-sm text-icci-ink-60">What the entry says is kept in the register itself, not here.</p>}
               <div className="mt-1 flex flex-wrap items-center gap-x-4">
                 {href && (
-                  <Link href={href} className="inline-flex min-h-11 items-center text-[15px] font-semibold">
+                  <Link href={href} className="inline-flex min-h-11 items-center text-base font-semibold">
                     Open it
                   </Link>
                 )}

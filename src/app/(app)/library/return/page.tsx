@@ -14,7 +14,7 @@ export default function ReturnPage() {
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-4 py-6">
       <DeskTabs />
-      <h1 className="page-title text-[28px] md:text-[34px]">Return a Book</h1>
+      <h1 className="page-title">Return a Book</h1>
       <Suspense fallback={<Skeleton />}>
         <Content />
       </Suspense>

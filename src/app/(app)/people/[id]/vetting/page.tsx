@@ -37,7 +37,7 @@ async function Content({ params }: { params: PageProps<"/people/[id]/vetting">["
   return (
     <>
       <BackLink href={`/people/${p.id}`}>Back to {p.full_name}</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Record Vetting</h1>
+      <h1 className="page-title mt-2">Record Vetting</h1>
       <p className="mt-1 font-semibold" dir="auto">
         {p.full_name}
       </p>

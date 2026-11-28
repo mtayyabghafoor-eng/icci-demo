@@ -13,7 +13,7 @@ export default function NewBorrowerPage() {
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-4 py-6">
       <BackLink href="/library/borrowers">Borrowers</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">Add a Borrower</h1>
+      <h1 className="page-title mt-2">Add a Borrower</h1>
       <p className="mt-1">A name and one way to contact them. Adults only: a child&apos;s book is lent to their parent.</p>
       <Suspense fallback={<Skeleton />}>
         <Content />

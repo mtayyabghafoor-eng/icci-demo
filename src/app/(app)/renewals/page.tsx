@@ -41,7 +41,7 @@ const SHOW_LABEL: Record<RegisterFilter["show"], string> = {
 export default function RenewalsPage(props: PageProps<"/renewals">) {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-      <h1 className="page-title text-[28px] md:text-[34px]">Renewals</h1>
+      <h1 className="page-title">Renewals</h1>
       <p className="mt-2">
         Everything that must be renewed, worst first. &ldquo;Due soon&rdquo; means within {DUE_WITHIN_DAYS} days. Vehicle dates, Garda vetting, policy
         reviews and warranties appear here by themselves.
@@ -112,7 +112,7 @@ async function List({ searchParams }: Pick<PageProps<"/renewals">, "searchParams
       </form>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-icci-ink-60" data-testid="renewal-count">
+        <p className="text-base text-icci-ink-60" data-testid="renewal-count">
           {rows.length === 0
             ? filter.show === "attention" || filter.show === "soon"
               ? "Nothing is overdue or due soon."

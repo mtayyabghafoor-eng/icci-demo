@@ -47,7 +47,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/copies
   const header = (
     <>
       <BackLink href={`/library/copies/${copy.id}`}>Back to the book</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">Lend a Book</h1>
+      <h1 className="page-title mt-2">Lend a Book</h1>
       <p className="mt-1">
         <strong dir="auto">{book.title}</strong> <span className="font-mono text-sm">{copy.label_serial}</span>
       </p>
@@ -82,12 +82,12 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/copies
           <p className="text-xl font-bold" dir="auto" data-testid="picked-borrower">
             {picked.full_name}
           </p>
-          <p className="text-[15px]">{picked.contact}</p>
+          <p className="text-base">{picked.contact}</p>
           <p className="mt-3 font-semibold" data-testid="books-out">
             {out.length === 0 ? "No books out." : `${out.length} of ${MAX_BOOKS_OUT} books out:`}
           </p>
           {out.length > 0 && (
-            <ul className="mt-1 list-disc space-y-1 ps-5 text-[15px]">
+            <ul className="mt-1 list-disc space-y-1 ps-5 text-base">
               {out.map((l) => (
                 <li key={l.id}>
                   <span dir="auto">{titles.get(l.copy_id)?.title}</span>, due {formatDate(l.due_on)}
@@ -121,7 +121,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/copies
       <>
         {header}
         <h2 className="mt-5 text-xl font-bold">New borrower</h2>
-        <p className="mt-1 text-[15px]">Adults only: a child&apos;s book is lent to their parent.</p>
+        <p className="mt-1 text-base">Adults only: a child&apos;s book is lent to their parent.</p>
         <NewBorrowerLendForm copyId={copy.id} due={due} today={today} max={max} />
         <p className="mt-3">
           <Link href={here}>Back to the search</Link>
@@ -158,7 +158,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/copies
         </button>
       </form>
       {q && (
-        <p className="mt-3 text-[15px]" data-testid="borrower-count">
+        <p className="mt-3 text-base" data-testid="borrower-count">
           {found.length === 0 ? `Nobody called “${q}”.` : `${found.length} found. Tap the borrower:`}
         </p>
       )}

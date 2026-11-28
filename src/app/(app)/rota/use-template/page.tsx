@@ -88,7 +88,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/rota/use-te
           <Notice tone="info">A template adds empty slots to this week. You then click each slot to put a person on it. The prayers and Jumu&rsquo;ah are already there.</Notice>
         )}
         {uses.length > 0 && (
-          <p className="text-[15px]" data-testid="template-uses">
+          <p className="text-base" data-testid="template-uses">
             Already used on this week:{" "}
             {uses.map((x) => `${nameOf.get(x.template_id) ?? "a template"}${x.on_day ? ` (${fullDayLabel(x.on_day)})` : ""}`).join(", ")}.
           </p>
@@ -116,7 +116,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/rota/use-te
                   <h2 dir="auto" className="text-lg font-bold text-icci-green-dark">{template.name}</h2>
                   <StatusBadge word={KIND_TEXT[template.kind]} tone={template.kind === "day" ? "amber" : "grey"} />
                 </div>
-                <p className="mt-2 text-[15px] text-icci-ink-60">
+                <p className="mt-2 text-base text-icci-ink-60">
                   Adds {slotsText(total)}
                   {template.kind === "day" ? " on the day of Eid" : " to the week"}
                   {own.length > 0 && ` (${groupCounts(own)})`}.{" "}

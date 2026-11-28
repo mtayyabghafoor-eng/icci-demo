@@ -63,7 +63,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/accounts/[id]"
   return (
     <>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 dir="auto" className="page-title text-[28px] md:text-[34px]">{a.display_name}</h1>
+        <h1 dir="auto" className="page-title">{a.display_name}</h1>
         <StatusBadge word={s.word} tone={s.tone} />
       </div>
       {typeof done === "string" && DONE[done] && (

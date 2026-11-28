@@ -46,7 +46,7 @@ async function Content({ params }: { params: PageProps<"/policies/[id]/versions/
   return (
     <>
       <BackLink href={`/policies/${policy.id}`}>Back to {policy.title}</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Change Draft</h1>
+      <h1 className="page-title mt-2">Change Draft</h1>
       <p className="mt-1 font-semibold" dir="auto">
         {policy.title}, {v.version_label}
       </p>

@@ -34,7 +34,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/tickets/new
   if (!MAY_SEE_TICKETS.includes(me.roleCode)) {
     return (
       <>
-        <h1 className="page-title text-[28px] md:text-[34px]">Report a Problem</h1>
+        <h1 className="page-title">Report a Problem</h1>
         <CannotSee area="tickets" />
       </>
     );
@@ -76,7 +76,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/tickets/new
   return (
     <>
       <BackLink href={item ? `/items/${item.id}` : "/tickets"}>{item ? "← Back to the item" : "← All tickets"}</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">Report a Problem</h1>
+      <h1 className="page-title mt-2">Report a Problem</h1>
       {item ? (
         <>
           <p dir="auto" className="mt-2 text-lg font-semibold">{item.name}</p>
@@ -110,7 +110,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/tickets/new
           {find && (
             <div dir="auto" className="mt-3" data-testid="found-items">
               {found.length === 0 ? (
-                <p className="text-[15px]">No registered item matches &ldquo;{find}&rdquo;. Pick the place below instead.</p>
+                <p className="text-base">No registered item matches &ldquo;{find}&rdquo;. Pick the place below instead.</p>
               ) : (
                 <ul dir="auto" className="space-y-2">
                   {found.map((i) => (

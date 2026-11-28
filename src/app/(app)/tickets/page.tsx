@@ -136,7 +136,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/tickets">["sea
       </form>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-icci-ink-60" data-testid="ticket-count">
+        <p className="text-base text-icci-ink-60" data-testid="ticket-count">
           {/* E2: an empty list is said once, by the card below. */}
           {total > 0 && `${total} ${total === 1 ? "ticket" : "tickets"}`}
           {urgent > 0 && ` · ${urgent} urgent`}

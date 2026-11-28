@@ -109,7 +109,7 @@ export function IdleWatcher({ serverNow }: { serverNow: number }) {
         <div
           role="status"
           data-testid="idle-warning"
-          className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-[var(--icci-warn-text)]/30 bg-[var(--icci-warn-fill)] px-4 py-3 text-[15px] shadow-raised md:bottom-6 md:left-[96px] lg:left-[288px] print:hidden"
+          className="fixed inset-x-3 bottom-[calc(5.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-xl items-center gap-3 rounded-2xl border border-[var(--icci-warn-text)]/30 bg-[var(--icci-warn-fill)] px-4 py-3 text-base shadow-raised md:bottom-6 md:left-[96px] lg:left-[288px] print:hidden"
         >
           <Clock aria-hidden size={20} className="shrink-0 text-[var(--icci-warn-text)]" />
           <p className="flex-1">

@@ -76,7 +76,7 @@ export function PageHeader({
           main button stays top right, however long that line is. */}
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0 md:flex-1">
-          <h1 dir="auto" className="page-title text-[26px] md:text-[34px]">{title}</h1>
+          <h1 dir="auto" className="page-title">{title}</h1>
           {subtitle && <p className="mt-1.5 text-icci-ink-60">{subtitle}</p>}
           {status && <div className="mt-3">{status}</div>}
         </div>

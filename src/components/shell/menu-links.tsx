@@ -81,7 +81,7 @@ export function MenuLinks({ roleCode, compact = false, onNavigate }: { roleCode:
                 aria-expanded={isOpen}
                 aria-controls={bodyId}
                 className={cx(
-                  "menu-group-title group flex min-h-10 w-full items-center justify-between rounded-lg px-3 text-left text-[12.5px] font-bold uppercase tracking-[0.12em] text-[#d9c9a3] transition-colors duration-150 hover:bg-white/6 hover:text-[#efe5cc]",
+                  "menu-group-title group flex min-h-10 w-full items-center justify-between rounded-lg px-3 text-left text-sm font-semibold uppercase tracking-[0.08em] text-[#d9c9a3] transition-colors duration-150 hover:bg-white/6 hover:text-[#efe5cc]",
                   compact && "hidden lg:flex",
                 )}
               >
@@ -94,13 +94,13 @@ export function MenuLinks({ roleCode, compact = false, onNavigate }: { roleCode:
                 />
               </button>
             ) : (
-              <p dir="auto" className={cx("px-3 pb-1.5 text-[12.5px] font-bold uppercase tracking-[0.12em] text-[#d9c9a3]", compact && "hidden lg:block group-data-[open=true]/rail:block")}>
+              <p dir="auto" className={cx("px-3 pb-1.5 text-sm font-semibold uppercase tracking-[0.08em] text-[#d9c9a3]", compact && "hidden lg:block group-data-[open=true]/rail:block")}>
                 {group.title}
               </p>
             )}
             {/* D2: the opened-out tablet rail names each group (every group stays open there). */}
             {foldable && compact && (
-              <p dir="auto" aria-hidden className="hidden px-3 pb-1 pt-1 text-[12.5px] font-bold uppercase tracking-[0.12em] text-[#d9c9a3] max-lg:group-data-[open=true]/rail:block">
+              <p dir="auto" aria-hidden className="hidden px-3 pb-1 pt-1 text-sm font-semibold uppercase tracking-[0.08em] text-[#d9c9a3] max-lg:group-data-[open=true]/rail:block">
                 {group.title}
               </p>
             )}
@@ -123,7 +123,7 @@ export function MenuLinks({ roleCode, compact = false, onNavigate }: { roleCode:
                           aria-current={active ? "page" : undefined}
                           title={compact ? l.label : undefined}
                           className={cx(
-                            "relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium no-underline transition-colors duration-150",
+                            "relative flex min-h-11 items-center gap-3 rounded-xl px-3 text-base font-medium no-underline transition-colors duration-150",
                             compact && "justify-center lg:justify-start group-data-[open=true]/rail:justify-start",
                             active
                               ? "bg-white/12 text-white! before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-icci-gold"

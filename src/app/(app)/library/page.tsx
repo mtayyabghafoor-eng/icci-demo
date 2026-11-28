@@ -20,7 +20,7 @@ export default function LibraryPage(props: PageProps<"/library">) {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
       <DeskTabs />
-      <h1 className="page-title text-[28px] md:text-[34px]">Library</h1>
+      <h1 className="page-title">Library</h1>
       <p className="mt-2">Every book in the lending library, and how many copies of each.</p>
       <Suspense fallback={<Skeleton />}>
         <List searchParams={props.searchParams} />
@@ -68,7 +68,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/library">["sea
         </form>
         <PrimaryLink href="/library/new">Add a book</PrimaryLink>
       </div>
-      <p className="mt-4 text-[15px] text-icci-ink-60" data-testid="book-count">
+      <p className="mt-4 text-base text-icci-ink-60" data-testid="book-count">
         {total === 0
           ? q
             ? `No book matches “${q}”.`

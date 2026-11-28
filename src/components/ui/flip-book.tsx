@@ -492,7 +492,7 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
       <button type="button" onClick={() => zoomTo(zoom - 0.5, towardsPage())} disabled={zoom <= MIN_ZOOM} className={buttonClass("outline", "md", "w-11 px-0")} aria-label="Zoom out">
         <ZoomOut aria-hidden size={20} className="shrink-0" />
       </button>
-      <span className={cx("w-14 text-center text-[15px] font-semibold tabular-nums", full && "text-white")} data-testid="zoom-level" aria-live="polite">
+      <span className={cx("w-14 text-center text-base font-semibold tabular-nums", full && "text-white")} data-testid="zoom-level" aria-live="polite">
         {Math.round(zoom * 100)}%
       </span>
       <button type="button" onClick={() => zoomTo(zoom + 0.5, towardsPage())} disabled={zoom >= MAX_ZOOM} className={buttonClass("outline", "md", "w-11 px-0")} aria-label="Zoom in">
@@ -538,7 +538,7 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
       <div ref={bar} className={cx("flex flex-wrap items-center justify-between gap-x-4 gap-y-2", full && "text-white")} data-testid="flip-bar">
         <div className="flex items-center gap-2">
           {rtl ? onButton : backButton}
-          <p className="min-w-28 text-center text-[15px] font-semibold" aria-live="polite" data-testid="flip-page-line">
+          <p className="min-w-28 text-center text-base font-semibold" aria-live="polite" data-testid="flip-page-line">
             {pageLine}
           </p>
           {rtl ? backButton : onButton}

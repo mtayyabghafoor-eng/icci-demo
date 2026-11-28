@@ -21,7 +21,7 @@ async function Content() {
   return (
     <>
       <BackLink href="/accounts">Accounts</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">Add an Account</h1>
+      <h1 className="page-title mt-2">Add an Account</h1>
       <p className="mt-2">
         For a real person only once the Centre is using the system. Admin roles get a one-time temporary password, shown on the next screen.
       </p>

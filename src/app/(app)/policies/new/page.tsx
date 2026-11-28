@@ -15,7 +15,7 @@ export default function NewPolicyPage() {
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-4 py-6">
       <BackLink href="/policies">Policies</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Add a Policy</h1>
+      <h1 className="page-title mt-2">Add a Policy</h1>
       <p className="mt-1">After adding it, upload the first version as a PDF.</p>
       <Suspense fallback={<Skeleton />}>
         <Content />

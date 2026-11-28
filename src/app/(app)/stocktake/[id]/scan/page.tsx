@@ -52,7 +52,7 @@ async function Content({
   const problem = (title: string, text: React.ReactNode) => (
     <>
       {back}
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">{titleCase(title)}</h1>
+      <h1 className="page-title mt-2">{titleCase(title)}</h1>
       <p className="mt-3 rounded-xl border border-icci-error/30 bg-[var(--icci-bad-fill)] px-4 py-3" role="alert">
         {text}
       </p>
@@ -74,7 +74,7 @@ async function Content({
     <>
       {back}
       <p className="mt-2 text-sm font-semibold">{serial}</p>
-      <h1 className="page-title text-[28px] md:text-[34px]" data-testid="scan-title">
+      <h1 className="page-title" data-testid="scan-title">
         {item ? item.name : "Unknown label"}
       </h1>
       {item ? (

@@ -46,7 +46,7 @@ async function Content({ params }: Pick<PageProps<"/registers/[kind]/new">, "par
   return (
     <>
       {back}
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">{cfg.addLabel}</h1>
+      <h1 className="page-title mt-2">{cfg.addLabel}</h1>
       <p className="mt-1">The database gives the entry its number when you save. Nothing can be deleted; a mistake is corrected later, with a reason.</p>
       <EntryForm kind={kind} people={people} today={today} onCallToday={onCall} />
     </>

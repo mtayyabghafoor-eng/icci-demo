@@ -30,7 +30,7 @@ export function AccountBlock({
           <span dir="auto" className="block truncate font-semibold text-white" data-testid={testIds ? "signed-in-name" : undefined}>
             {name}
           </span>
-          <span className="block text-[13px] text-white/70" data-testid={testIds ? "signed-in-role" : undefined}>
+          <span className="block text-sm text-white/70" data-testid={testIds ? "signed-in-role" : undefined}>
             {role}
           </span>
         </p>
@@ -43,7 +43,7 @@ export function AccountBlock({
         title={compact ? "Help: the user guide" : undefined}
         data-testid={testIds ? "help-link" : undefined}
         className={cx(
-          "flex min-h-11 items-center gap-2 rounded-xl px-3 text-[15px] font-semibold text-white/90! no-underline transition-colors duration-150 hover:bg-white/8 hover:text-white!",
+          "flex min-h-11 items-center gap-2 rounded-xl px-3 text-base font-semibold text-white/90! no-underline transition-colors duration-150 hover:bg-white/8 hover:text-white!",
           compact ? "justify-center lg:justify-start group-data-[open=true]/rail:justify-start" : "justify-start",
         )}
       >
@@ -55,7 +55,7 @@ export function AccountBlock({
           type="submit"
           title={compact ? "Sign out" : undefined}
           className={cx(
-            "flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/20 px-3 text-[15px] font-semibold text-white transition-colors duration-150 hover:border-icci-gold hover:bg-white/8",
+            "flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/20 px-3 text-base font-semibold text-white transition-colors duration-150 hover:border-icci-gold hover:bg-white/8",
             compact ? "lg:justify-start group-data-[open=true]/rail:justify-start" : "justify-start",
           )}
         >

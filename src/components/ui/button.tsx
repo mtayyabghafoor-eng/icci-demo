@@ -18,7 +18,7 @@ const KIND: Record<ButtonKind, string> = {
 };
 
 const SIZE: Record<ButtonSize, string> = {
-  md: "min-h-11 px-4 text-[15px] gap-2",
+  md: "min-h-11 px-4 text-base gap-2",
   lg: "min-h-12 px-6 text-base gap-2.5",
 };
 

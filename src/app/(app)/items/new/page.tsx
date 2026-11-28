@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Register an item | ICCI Control Dash
 export default function RegisterPage(props: PageProps<"/items/new">) {
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-4 py-6">
-      <h1 className="page-title text-[28px] md:text-[34px]">Register an Item</h1>
+      <h1 className="page-title">Register an Item</h1>
       <Suspense fallback={<Skeleton />}>
         <Content searchParams={props.searchParams} />
       </Suspense>

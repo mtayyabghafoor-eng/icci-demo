@@ -19,7 +19,7 @@ export default function WeeklyCountPage(props: PageProps<"/stock/count">) {
   return (
     <main className="mx-auto w-full max-w-xl flex-1 px-4 py-6">
       <BackLink href="/stock">Low stock</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Weekly Count</h1>
+      <h1 className="page-title mt-2">Weekly Count</h1>
       <Suspense fallback={<Skeleton />}>
         <Content searchParams={props.searchParams} />
       </Suspense>

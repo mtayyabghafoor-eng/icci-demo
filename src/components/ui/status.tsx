@@ -13,7 +13,7 @@ export function StatusPill({ tone, children, className }: { tone: Tone; children
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[13px] font-semibold leading-none",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-sm font-semibold leading-none",
         TONE[tone],
         className,
       )}

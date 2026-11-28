@@ -26,7 +26,7 @@ const SHOWN = 5;
 export default function Page() {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 md:px-8 md:py-8">
-      <h1 className="page-title text-[28px] md:text-[34px]">Library Overview</h1>
+      <h1 className="page-title">Library Overview</h1>
       <p className="mt-2">How the lending library stands today, and only what needs a phone call or a look.</p>
       <Suspense fallback={<div className="mt-6"><Skeleton lines={4} label="Loading the library" /></div>}>
         <Content />

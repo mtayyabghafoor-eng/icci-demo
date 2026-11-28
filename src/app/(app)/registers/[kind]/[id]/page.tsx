@@ -131,7 +131,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
     <>
       {back}
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="page-title text-[28px] md:text-[34px]" dir="auto">
+        <h1 className="page-title" dir="auto">
           {entryName(kind, current)}
         </h1>
         {cancelled && <StatusBadge word="Cancelled" tone="grey" />}

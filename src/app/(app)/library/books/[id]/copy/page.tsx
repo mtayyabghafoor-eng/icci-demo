@@ -34,7 +34,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/books/
   return (
     <>
       <BackLink href={`/library/books/${book.id}`}>Back to the book</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">Add a Copy</h1>
+      <h1 className="page-title mt-2">Add a Copy</h1>
       <p className="mt-1">
         Another copy of <strong dir="auto">{book.title}</strong>
         {book.author ? (

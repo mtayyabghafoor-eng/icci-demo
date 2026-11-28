@@ -24,7 +24,7 @@ export function DataTable<Row>({ columns, rows, rowKey, caption }: { columns: Co
           <li key={rowKey(r)} className="rounded-2xl border border-icci-line bg-white p-4 shadow-card">
             <div className="font-semibold">{first?.cell(r)}</div>
             {rest.length > 0 && (
-              <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[15px]">
+              <dl className="mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-base">
                 {rest.map((c) => (
                   <div key={c.key} className="contents">
                     <dt className="text-sm text-icci-ink-60">{c.header}</dt>
@@ -44,7 +44,7 @@ export function DataTable<Row>({ columns, rows, rowKey, caption }: { columns: Co
 function DataTableWide<Row>({ columns, rows, rowKey, caption }: { columns: Column<Row>[]; rows: Row[]; rowKey: (r: Row) => string; caption?: string }) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-icci-line bg-white shadow-card max-md:hidden">
-      <table className="w-full border-collapse text-left text-[15px]">
+      <table className="w-full border-collapse text-left text-base">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
           <tr className="bg-icci-green-50">

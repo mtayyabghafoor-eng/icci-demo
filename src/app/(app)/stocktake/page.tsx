@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Stocktake | ICCI Control Dashboard" 
 export default function StocktakesPage() {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
-      <h1 className="page-title text-[28px] md:text-[34px]">Stocktake</h1>
+      <h1 className="page-title">Stocktake</h1>
       <p className="mt-2">
         Scan everything in one room. The stocktake lists what was expected but not found, and every difference waits
         for a <strong>different admin</strong> to approve it.

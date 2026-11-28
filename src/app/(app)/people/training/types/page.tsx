@@ -28,7 +28,7 @@ export default function TrainingTypesPage(props: PageProps<"/people/training/typ
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
       <BackLink href="/people/training">Training</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Training Types</h1>
+      <h1 className="page-title mt-2">Training Types</h1>
       <p className="mt-2">
         The courses that can be recorded. The usual length fills in the expiry date when training is recorded; it can
         still be changed each time. Leave it empty for training that does not expire.

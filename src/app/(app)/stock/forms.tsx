@@ -171,7 +171,7 @@ export function WeeklyCountForm({ roomId, rows }: { roomId: string; rows: CountR
                     aria-invalid={problem ? true : undefined}
                     className={problem ? "border-icci-error!" : undefined}
                   />
-                  <span className="min-w-14 text-[15px]">{unitPlural(r.unit)}</span>
+                  <span className="min-w-14 text-base">{unitPlural(r.unit)}</span>
                 </span>
               </label>
               {problem && <p className="mt-1 text-sm text-icci-error">{problem}</p>}
@@ -187,7 +187,7 @@ export function WeeklyCountForm({ roomId, rows }: { roomId: string; rows: CountR
           <button type="submit" disabled={pending} className={primary}>
             {pending ? "Saving…" : "Save count"}
           </button>
-          <span className="text-[15px] font-semibold text-icci-green-dark" data-testid="count-progress" aria-live="polite">
+          <span className="text-base font-semibold text-icci-green-dark" data-testid="count-progress" aria-live="polite">
             {done} of {rows.length} counted
           </span>
           <span className="sr-only">{done < rows.length ? "Empty boxes are skipped." : ""}</span>

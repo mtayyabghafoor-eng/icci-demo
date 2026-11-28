@@ -240,7 +240,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/rota/slot
         <div className="mt-6">
           <Card>
             <CardTitle>Also put {personName ?? "them"} on</CardTitle>
-            <p className="-mt-2 mb-3 text-[15px]">
+            <p className="-mt-2 mb-3 text-base">
               {type.name} on other days this week that nobody is on yet. Tick the days, then save. Warnings show on the week afterwards.
             </p>
             <form action={assignMore.bind(null, monday, row.person_id)} aria-label="Also put this person on">
@@ -292,7 +292,7 @@ async function Content({ params, searchParams }: { params: PageProps<"/rota/slot
                 Search
               </button>
             </form>
-            <p className="mt-4 text-[15px] text-icci-ink-60" data-testid="picker-ready">
+            <p className="mt-4 text-base text-icci-ink-60" data-testid="picker-ready">
               {readyCount === 0
                 ? "Nobody here is free with valid vetting for this day. You can still pick anyone; the warning shows on the week."
                 : `Ready for this slot first: ${readyCount} with vetting in order and free that day.`}

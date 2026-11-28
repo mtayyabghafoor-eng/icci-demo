@@ -17,7 +17,7 @@ export async function TicketExpenseClaims({ ticketId, closedWithCost }: { ticket
         Expense claims
       </h2>
       {claims.length === 0 ? (
-        <p className="mt-1 text-[15px]">
+        <p className="mt-1 text-base">
           No expense claim for this ticket yet.
           {closedWithCost && " The cost on a ticket is not an expense claim: add one with the receipt so it reaches the bookkeeper."}
         </p>

@@ -141,12 +141,12 @@ export function BarcodeCamera({ target }: { target: ScanTarget }) {
   return (
     <section className="rounded-2xl border border-icci-gold-300 bg-white p-5 shadow-card" data-testid={target.testId}>
       <h2 dir="auto" className="text-lg font-bold">{target.title}</h2>
-      <p className="mt-1 text-[15px] text-icci-ink-60">{target.hint}</p>
+      <p className="mt-1 text-base text-icci-ink-60">{target.hint}</p>
       <div className={on ? "mt-4 overflow-hidden rounded-xl bg-icci-green-900" : "hidden"}>
         <video ref={video} muted playsInline aria-label="Camera view" className="aspect-square w-full object-cover" />
       </div>
       {message && (
-        <p role="status" className="mt-3 rounded-xl border border-[var(--icci-warn-text)]/30 bg-[var(--icci-warn-fill)] px-4 py-3 text-[15px]">
+        <p role="status" className="mt-3 rounded-xl border border-[var(--icci-warn-text)]/30 bg-[var(--icci-warn-fill)] px-4 py-3 text-base">
           {message}
         </p>
       )}

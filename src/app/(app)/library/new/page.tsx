@@ -25,7 +25,7 @@ export default function NewBookPage(props: PageProps<"/library/new">) {
     <main className="mx-auto w-full max-w-xl flex-1 px-4 py-6">
       <DeskTabs />
       <BackLink href="/library">Library</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">Add a Book</h1>
+      <h1 className="page-title mt-2">Add a Book</h1>
       <Suspense fallback={<Skeleton />}>
         <Content searchParams={props.searchParams} />
       </Suspense>
@@ -176,7 +176,7 @@ function IsbnStep({ label, problem }: { label: string; problem?: string }) {
           />
         </label>
         {problem && (
-          <p role="alert" data-testid="form-error" className="rounded-xl border border-icci-error/30 bg-[var(--icci-bad-fill)] px-4 py-3 text-[15px]">
+          <p role="alert" data-testid="form-error" className="rounded-xl border border-icci-error/30 bg-[var(--icci-bad-fill)] px-4 py-3 text-base">
             <span className="font-bold text-icci-error">Problem: </span>
             {problem}
           </p>

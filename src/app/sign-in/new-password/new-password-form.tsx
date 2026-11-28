@@ -12,12 +12,12 @@ export function NewPasswordForm({ next }: { next: string }) {
         <input type="hidden" name="next" value={next} />
         <FormError message={state.error} />
         <label className="block">
-          <span className="text-[15px] font-semibold">New password</span>
+          <span className="text-base font-semibold">New password</span>
           <span className="block text-sm text-icci-ink-60">At least 12 characters, with at least one letter and one number.</span>
           <input name="password" type="password" required minLength={12} autoComplete="new-password" className={fieldClass} />
         </label>
         <label className="block">
-          <span className="text-[15px] font-semibold">The same password again</span>
+          <span className="text-base font-semibold">The same password again</span>
           <input name="again" type="password" required minLength={12} autoComplete="new-password" className={fieldClass} />
         </label>
         <SubmitButton pendingText="Saving…">Save my password and continue</SubmitButton>

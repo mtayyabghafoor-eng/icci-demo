@@ -233,13 +233,13 @@ async function Content({ searchParams }: { searchParams: PageProps<"/rota">["sea
           <Notice tone="info">This week has ended, so its rota is locked. It shows who was on each slot.</Notice>
         </div>
       )}
-      <p className="mb-4 text-[15px] text-icci-ink-60" data-testid="week-summary">
+      <p className="mb-4 text-base text-icci-ink-60" data-testid="week-summary">
         {filled} of {entries.length} slots filled · {warnings.length === 0 ? "no problems with people" : `${warnings.length} ${warnings.length === 1 ? "warning" : "warnings"} about people`}
         {warnings.length > 0 && " (shown beside each slot; they do not stop anything)"}
       </p>
       <RotaNotes warnings={ended ? [] : allWarnings} showTemplateNote={!ended && !nobodyOn} />
       {publishing?.latest && nameOf && (
-        <p className="-mt-2 mb-4 text-[15px] text-icci-ink-60" data-testid="published-line">
+        <p className="-mt-2 mb-4 text-base text-icci-ink-60" data-testid="published-line">
           Published {publishedAtText(publishing.latest.published_at)} by {nameOf(publishing.latest.published_by)}
           {publishing.count > 1 && ` (${publishing.count} times)`}. {changesSentence(publishing.changed.size, publishing.removed)}
           {publishing.changed.size > 0 && " Changed slots are marked in amber."}
@@ -263,7 +263,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/rota">["sea
               {days.map((d) => (
                 <th key={d} scope="col" className={cx("px-2 py-3", d === today && "text-icci-green")} title={fullDayLabel(d)}>
                   {shortDayLabel(d)}
-                  {d === today && <span className="block text-[13px] normal-case">Today</span>}
+                  {d === today && <span className="block text-sm normal-case">Today</span>}
                 </th>
               ))}
             </tr>
@@ -335,7 +335,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/rota">["sea
               <span id={`day-${d}`} className="block scroll-mt-32" />
               <h2 className="text-lg font-bold text-icci-green-dark">
                 {fullDayLabel(d)}
-                {d === today && <span className="ml-2 text-xs font-bold uppercase text-icci-green">Today</span>}
+                {d === today && <span className="ml-2 text-sm font-bold uppercase text-icci-green">Today</span>}
               </h2>
               {ofDay.length === 0 && <p className="mt-2 text-icci-ink-60">Nothing on this day.</p>}
               {SLOT_GROUPS.map((g) => {
@@ -406,7 +406,7 @@ function SlotCard({ e, ctx, compact = false }: { e: RotaEntry; ctx: Ctx; compact
       )}
     >
       {changed && (
-        <span data-testid="slot-changed" className="mb-0.5 inline-block rounded bg-[var(--icci-warn-fill)] px-1.5 text-[12.5px] font-bold uppercase tracking-wide text-[var(--icci-warn-text)] ring-1 ring-[var(--icci-warn-text)]/40">
+        <span data-testid="slot-changed" className="mb-0.5 inline-block rounded bg-[var(--icci-warn-fill)] px-1.5 text-sm font-bold uppercase tracking-wide text-[var(--icci-warn-text)] ring-1 ring-[var(--icci-warn-text)]/40">
           Changed
         </span>
       )}
@@ -416,9 +416,9 @@ function SlotCard({ e, ctx, compact = false }: { e: RotaEntry; ctx: Ctx; compact
       </span>
       {/* E3: a prayer with no time says nothing here; the notice at the top says it once. */}
       {(e.starts_at || (e.slot_group !== "prayer" && e.slot_group !== "jumuah")) && (
-        <span className="block text-[13px] text-icci-ink-60">{timeText(e.slot_group, e.starts_at, e.ends_at)}</span>
+        <span className="block text-sm text-icci-ink-60">{timeText(e.slot_group, e.starts_at, e.ends_at)}</span>
       )}
-      {e.location_id && <span className="block text-[13px] text-icci-ink-60">{ctx.places.get(e.location_id)}</span>}
+      {e.location_id && <span className="block text-sm text-icci-ink-60">{ctx.places.get(e.location_id)}</span>}
       {ws.map((w, i) => {
         const red = warningTone(w.kind) === "red";
         const Icon = red ? CircleAlert : TriangleAlert;
@@ -426,7 +426,7 @@ function SlotCard({ e, ctx, compact = false }: { e: RotaEntry; ctx: Ctx; compact
           <span
             key={i}
             data-testid="slot-warning"
-            className={cx("mt-1 flex items-start gap-1 text-[13px] font-semibold leading-snug", red ? "text-icci-error" : "text-[var(--icci-warn-text)]")}
+            className={cx("mt-1 flex items-start gap-1 text-sm font-semibold leading-snug", red ? "text-icci-error" : "text-[var(--icci-warn-text)]")}
           >
             <Icon aria-hidden size={14} className="mt-0.5 shrink-0" />
             {warningText(w, describe(w.other_assignment_id ? ctx.byId.get(w.other_assignment_id) : undefined, ctx))}

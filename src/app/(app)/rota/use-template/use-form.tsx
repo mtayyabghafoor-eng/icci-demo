@@ -44,7 +44,7 @@ export function UseTemplateForm({
       )}
       <FormError message={state.error} />
       {disabledReason ? (
-        <p className="text-[15px] text-icci-ink-60">{disabledReason}</p>
+        <p className="text-base text-icci-ink-60">{disabledReason}</p>
       ) : (
         <SaveBar cancelHref={`/rota?week=${monday}`}>
           <button type="submit" disabled={pending} className={buttonClass("primary")}>

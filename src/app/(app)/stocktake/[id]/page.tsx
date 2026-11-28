@@ -73,7 +73,7 @@ async function Content({
   return (
     <>
       <div className="mt-2 flex flex-wrap items-start justify-between gap-2">
-        <h1 className="page-title text-[28px] md:text-[34px]">Stocktake: {room.split(" › ").at(-1)}</h1>
+        <h1 className="page-title">Stocktake: {room.split(" › ").at(-1)}</h1>
         <StatusBadge word={status.word} tone={status.tone} />
       </div>
       <p className="text-sm">

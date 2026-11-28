@@ -61,12 +61,21 @@
   --font-mono: var(--font-code);
   --shadow-card: var(--icci-shadow-card);
   --shadow-raised: var(--icci-shadow-raised);
+  /* F3: the type scale, six sizes (in px): 14 small and captions, 16 body,
+     18 card headings, 20 section headings, 28/36 page titles, and the big
+     numbers. Semi-bold is a touch lighter than before (600 → 560), so the
+     many labels and names set in it no longer all shout; bold (700) is kept
+     for headings and numbers. */
+  --font-weight-semibold: 560;
 }
 
 body {
   background: var(--icci-page);
   color: var(--icci-text);
-  font-family: var(--font-body), system-ui, sans-serif;
+  /* F3: Arabic is drawn by a font made for it (Noto Sans Arabic), not
+     whatever the computer has; Latin letters still come from Plus Jakarta Sans. */
+  font-family: var(--font-body), var(--font-arabic), system-ui, sans-serif;
+  line-height: 1.55;
   font-feature-settings: "tnum" 1; /* numbers line up in columns */
   /* A1: the title font draws old-style numbers by default ("T-0001" read
      like "T-oooI"); every number stands at full height instead. */
@@ -96,13 +105,23 @@ a {
   outline-color: var(--icci-gold-300);
 }
 
-/* Page titles: serif, Title Case (owner decision 15 Nov 2026). */
+/* Page titles: serif, Title Case (owner decision 15 Nov 2026).
+   F3 (28 Nov 2026): one size everywhere, a little larger than before (the
+   serif's small letters looked weaker than the bold text beside it):
+   28 px on a phone, 36 px from a tablet up. A page that needs another size
+   still sets it on the title itself. */
 .page-title {
   font-family: var(--font-title), Georgia, serif;
   font-weight: 600;
+  font-size: 28px;
   letter-spacing: -0.005em;
   line-height: 1.1;
   color: var(--icci-green-dark);
+}
+@media (width >= 48rem) {
+  .page-title {
+    font-size: 36px;
+  }
 }
 
 /* Round C1: every page title has the short gold rule under it (UI-PLAN),

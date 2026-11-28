@@ -22,7 +22,7 @@ const STATUS_ORDER: VettingStatus[] = ["expired", "none", "due", "applied", "val
 export default function VettingListPage(props: PageProps<"/people/vetting">) {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-      <h1 className="page-title text-[28px] md:text-[34px]">Garda Vetting</h1>
+      <h1 className="page-title">Garda Vetting</h1>
       <p className="mt-2">
         Everyone who needs vetting, worst first. A vetting is valid for {VETTING_YEARS} years unless a different expiry was
         entered. &ldquo;Due soon&rdquo; means it expires within 60 days.
@@ -105,7 +105,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/people/vetting
       </form>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-icci-ink-60" data-testid="vetting-count">{shown.total === 0 ? "Nobody matches." : `${shown.total} ${shown.total === 1 ? "person" : "people"}`}</p>
+        <p className="text-base text-icci-ink-60" data-testid="vetting-count">{shown.total === 0 ? "Nobody matches." : `${shown.total} ${shown.total === 1 ? "person" : "people"}`}</p>
         <SecondaryLink href={csvHref}>Download CSV</SecondaryLink>
       </div>
 

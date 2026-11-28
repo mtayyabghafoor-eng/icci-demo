@@ -36,7 +36,7 @@ async function Content({ params }: { params: PageProps<"/renewals/[id]/edit">["p
   return (
     <>
       <BackLink href={`/renewals/${r.id}`}>Back to {r.title}</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Change Renewal</h1>
+      <h1 className="page-title mt-2">Change Renewal</h1>
       <RenewalForm people={await ownerChoices(supabase, r.owner_person_id)} renewal={r} />
     </>
   );

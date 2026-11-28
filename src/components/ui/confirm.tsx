@@ -89,7 +89,7 @@ export function ConfirmSubmit({
               <h2 dir="auto" id={titleId} className="text-lg font-bold text-icci-green-dark">
                 {title}
               </h2>
-              <div className="mt-1 text-[15px] leading-relaxed">{children}</div>
+              <div className="mt-1 text-base leading-relaxed">{children}</div>
             </div>
           </div>
           <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

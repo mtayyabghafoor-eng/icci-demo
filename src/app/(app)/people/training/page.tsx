@@ -22,7 +22,7 @@ export const metadata: Metadata = { title: "Training | ICCI Control Dashboard" }
 export default function TrainingListPage(props: PageProps<"/people/training">) {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-      <h1 className="page-title text-[28px] md:text-[34px]">Training</h1>
+      <h1 className="page-title">Training</h1>
       <p className="mt-2">
         Training recorded for each person, worst first. &ldquo;Due soon&rdquo; means it expires within {DUE_WITHIN_DAYS} days.
         Only the newest course of each type counts.
@@ -114,7 +114,7 @@ async function List({ searchParams }: { searchParams: PageProps<"/people/trainin
       </form>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-icci-ink-60" data-testid="training-count">
+        <p className="text-base text-icci-ink-60" data-testid="training-count">
           {shown.total === 0 ? "Nothing matches." : `${shown.total} ${shown.total === 1 ? "entry" : "entries"}`}
         </p>
         <div className="flex flex-wrap gap-2">

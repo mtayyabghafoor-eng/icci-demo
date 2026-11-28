@@ -21,7 +21,7 @@ export function Sidebar({ roleCode, account }: { roleCode: string; account: Reac
         </span>
         <span className="hidden leading-tight lg:block">
           <span className="page-title block text-[26px] text-white!">ICCI</span>
-          <span className="block text-[13px] text-[#e9e1cf]">Control Dashboard</span>
+          <span className="block text-sm text-[#e9e1cf]">Control Dashboard</span>
         </span>
       </Link>
       <RailToggle />

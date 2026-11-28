@@ -59,7 +59,7 @@ async function Sheet({
     return (
       <>
         <BackToLabels />
-        <h1 className="page-title text-[28px] md:text-[34px] mt-2">Label Sheet</h1>
+        <h1 className="page-title mt-2">Label Sheet</h1>
         <p className="mt-4">This label sheet could not be found, or your account cannot print labels.</p>
       </>
     );
@@ -75,7 +75,7 @@ async function Sheet({
     <>
       <div className="print:hidden">
         <BackToLabels />
-        <h1 className="page-title text-[28px] md:text-[34px] mt-2">Label Sheet</h1>
+        <h1 className="page-title mt-2">Label Sheet</h1>
         {query.new === "1" && <PageNotice>{run.label_count} new label numbers created.</PageNotice>}
         <p className="mt-3 text-lg font-semibold" data-testid="sheet-range">
           {range}

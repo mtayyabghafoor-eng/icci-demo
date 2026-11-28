@@ -32,7 +32,7 @@ export function CompanyForm({ company, cancelHref }: { company?: CompanyRow; can
         <Input dir="auto" id="name" name="name" required maxLength={120} defaultValue={company?.name} autoComplete="off" />
       </Field>
       <fieldset>
-        <legend className="text-[15px] font-semibold">What they do for us</legend>
+        <legend className="text-base font-semibold">What they do for us</legend>
         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {Object.entries(COMPANY_KINDS).map(([key, word]) => (
             <label key={key} className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-icci-field bg-white px-3 has-[:checked]:border-icci-green-dark has-[:checked]:bg-icci-green-50">

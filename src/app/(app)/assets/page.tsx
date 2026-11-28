@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Missing and damaged | ICCI Control D
 export default function AssetsPage(props: PageProps<"/assets">) {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-      <h1 className="page-title text-[28px] md:text-[34px]">Missing and Damaged</h1>
+      <h1 className="page-title">Missing and Damaged</h1>
       <p className="mt-2">Fixed assets reported damaged or missing. Open one to mark it repaired or found, move it, or dispose of it.</p>
       <Suspense fallback={<Skeleton />}>
         <List searchParams={props.searchParams} />

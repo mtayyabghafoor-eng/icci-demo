@@ -25,7 +25,7 @@ export function TopBar({ canSearch, roleCode }: { canSearch: boolean; roleCode: 
           <Logo size={36} />
         </Link>
         <span id={BACK_SLOT_ID} className="contents" />
-        <p className="min-w-0 flex-1 truncate text-[15px]" data-testid="where-am-i">
+        <p className="min-w-0 flex-1 truncate text-base" data-testid="where-am-i">
           {here?.group && (
             <span className="hidden text-icci-ink-60 md:inline">
               {here.group}

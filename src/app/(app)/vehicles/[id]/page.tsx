@@ -84,7 +84,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/vehicles/[id]"
   return (
     <>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="page-title text-[28px] md:text-[34px]">{v.registration}</h1>
+        <h1 className="page-title">{v.registration}</h1>
         {!v.active && <StatusBadge word="Switched off" tone="grey" />}
         {v.condition === "disposed" && <StatusBadge word="Disposed of" tone="grey" />}
       </div>

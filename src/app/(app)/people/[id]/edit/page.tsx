@@ -36,7 +36,7 @@ async function Content({ params }: { params: PageProps<"/people/[id]/edit">["par
   return (
     <>
       <BackLink href={`/people/${id}`}>Back to {person.full_name}</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Edit Person</h1>
+      <h1 className="page-title mt-2">Edit Person</h1>
       <p className="mt-2 text-sm">The old details are kept in the audit log.</p>
       <PersonForm
         person={person}

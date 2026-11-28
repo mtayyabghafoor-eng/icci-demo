@@ -26,7 +26,7 @@ type Run = {
 export default function PrintLabelsPage() {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
-      <h1 className="page-title text-[28px] md:text-[34px]">Print Labels</h1>
+      <h1 className="page-title">Print Labels</h1>
       <p className="mt-2">
         Prints QR labels on A4 sheets of 21 (63.5 × 38.1 mm, the Avery L7160 size). Each code holds only a link with
         the label number.

@@ -38,7 +38,7 @@ async function Choices() {
           </span>
           <div>
             <h2 className="text-lg font-bold">With the phone&apos;s Camera app</h2>
-            <ol className="mt-2 list-decimal pl-5 text-[15px] leading-relaxed">
+            <ol className="mt-2 list-decimal pl-5 text-base leading-relaxed">
               <li>Open the phone&apos;s Camera app.</li>
               <li>Point it at the square code on the label.</li>
               <li>Tap the link that appears. The item or book opens here.</li>

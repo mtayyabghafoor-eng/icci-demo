@@ -72,7 +72,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/copies
       <p className="mt-2 font-mono text-sm font-semibold text-icci-ink-60" data-testid="copy-label">
         {copy.label_serial}
       </p>
-      <h1 className="page-title text-[28px] md:text-[34px]" dir="auto">
+      <h1 className="page-title" dir="auto">
         {book.title}
       </h1>
       <p className="mt-1 text-lg" dir="auto">
@@ -91,7 +91,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/copies
 
         {state === "lost" || state === "withdrawn" ? (
           <div className="mt-4 space-y-4">
-            <p className="rounded-xl bg-icci-panel px-4 py-3 text-[15px]" data-testid="copy-flag">
+            <p className="rounded-xl bg-icci-panel px-4 py-3 text-base" data-testid="copy-flag">
               {state === "lost"
                 ? `Marked lost on ${formatDate(row?.flagged_on ?? null)}. It cannot be lent unless it is found.`
                 : `Withdrawn from the library on ${formatDate(row?.flagged_on ?? null)}. This cannot be undone.`}
@@ -102,7 +102,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/copies
                 <details className="rounded-xl border border-icci-line px-4 py-2">
                   <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-icci-green">Not coming back? Withdraw it</summary>
                   <div className="space-y-3 pb-3 pt-2">
-                    <p className="text-[15px]">Withdrawing takes this copy out of the library for good. It can never be lent again.</p>
+                    <p className="text-base">Withdrawing takes this copy out of the library for good. It can never be lent again.</p>
                     <MarkCopyForm copyId={copy.id} kind="withdrawn" />
                   </div>
                 </details>
@@ -111,7 +111,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/copies
           </div>
         ) : open ? (
           <div className="mt-4 space-y-4">
-            <dl className="grid grid-cols-[7rem_1fr] gap-y-2 text-[15px]">
+            <dl className="grid grid-cols-[7rem_1fr] gap-y-2 text-base">
               <dt className="font-semibold text-icci-ink-60">Borrower</dt>
               <dd dir="auto" data-testid="loan-borrower">
                 <Link href={`/library/borrowers/${open.borrower_id}`}>{borrowers.get(open.borrower_id)?.full_name ?? "Not found"}</Link>
@@ -134,11 +134,11 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/copies
             <details className="rounded-xl border border-icci-line px-4 py-2">
               <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-icci-green">Lost or no longer wanted?</summary>
               <div className="space-y-4 pb-3 pt-2">
-                <p className="text-[15px]">{LOST_HELP}</p>
+                <p className="text-base">{LOST_HELP}</p>
                 <MarkCopyForm copyId={copy.id} kind="lost" />
                 {!open && (
                   <>
-                    <p className="text-[15px]">Withdrawing takes the copy out of the library for good. It can never be lent again.</p>
+                    <p className="text-base">Withdrawing takes the copy out of the library for good. It can never be lent again.</p>
                     <MarkCopyForm copyId={copy.id} kind="withdrawn" />
                   </>
                 )}
@@ -150,13 +150,13 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/copies
             {book.active ? (
               <PrimaryLink href={`/library/copies/${copy.id}/lend`}>Lend this book</PrimaryLink>
             ) : (
-              <p className="rounded-xl bg-icci-panel px-4 py-3 text-[15px]">This book is switched off, so it cannot be lent.</p>
+              <p className="rounded-xl bg-icci-panel px-4 py-3 text-base">This book is switched off, so it cannot be lent.</p>
             )}
             {latest && !latest.is_open && latest.returned_on && (
               <details className="rounded-xl border border-icci-line px-4 py-2">
                 <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-icci-green">Returned by mistake?</summary>
                 <div className="space-y-3 pb-3 pt-2">
-                  <p className="text-[15px]">
+                  <p className="text-base">
                     Last returned on {formatDate(latest.returned_on)} by{" "}
                     <span dir="auto">{borrowers.get(latest.borrower_id)?.full_name ?? "a borrower"}</span>. If the book did not really
                     come back, put the loan back on.
@@ -168,11 +168,11 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/copies
             <details className="rounded-xl border border-icci-line px-4 py-2">
               <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-icci-green">Lost or no longer wanted?</summary>
               <div className="space-y-4 pb-3 pt-2">
-                <p className="text-[15px]">{LOST_HELP}</p>
+                <p className="text-base">{LOST_HELP}</p>
                 <MarkCopyForm copyId={copy.id} kind="lost" />
                 {!open && (
                   <>
-                    <p className="text-[15px]">Withdrawing takes the copy out of the library for good. It can never be lent again.</p>
+                    <p className="text-base">Withdrawing takes the copy out of the library for good. It can never be lent again.</p>
                     <MarkCopyForm copyId={copy.id} kind="withdrawn" />
                   </>
                 )}

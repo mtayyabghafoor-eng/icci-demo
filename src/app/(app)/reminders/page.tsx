@@ -32,7 +32,7 @@ export default function RemindersPage(props: PageProps<"/reminders">) {
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
       <BackLink href="/renewals">Renewals</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">Email Reminders</h1>
+      <h1 className="page-title mt-2">Email Reminders</h1>
       <p className="mt-2">
         Each morning, Super Admins and Centre Admins get one email listing the renewals that have just reached 60, 30 or 7 days before they are due.
         Nothing is sent on a quiet day, and the names of people are never put in an email.

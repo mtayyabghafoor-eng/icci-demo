@@ -110,7 +110,7 @@ export default function StyleSample() {
             <Logo size={56} />
             <div>
               <p className="page-title text-[26px] text-white!">ICCI</p>
-              <p className="text-[13px] text-[#e9e1cf]">Control Dashboard</p>
+              <p className="text-sm text-[#e9e1cf]">Control Dashboard</p>
             </div>
           </div>
           <p className="mt-6 px-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#d9c9a3]">Overview</p>
@@ -118,7 +118,7 @@ export default function StyleSample() {
             {SIDE_LINKS.map(({ icon: Icon, label, active }) => (
               <li
                 key={label}
-                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-[15px] font-medium ${active ? "relative bg-white/12 text-white before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-icci-gold" : "text-white/80"}`}
+                className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-base font-medium ${active ? "relative bg-white/12 text-white before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-full before:bg-icci-gold" : "text-white/80"}`}
               >
                 <Icon aria-hidden size={19} strokeWidth={1.9} />
                 {label}
@@ -129,7 +129,7 @@ export default function StyleSample() {
             <Avatar name="Test Centre Admin" />
             <div className="leading-tight">
               <p className="font-semibold">Test Centre Admin</p>
-              <p className="text-[13px] text-white/70">Centre Admin</p>
+              <p className="text-sm text-white/70">Centre Admin</p>
             </div>
           </div>
         </div>

@@ -20,7 +20,7 @@ export default function Page(props: PageProps<"/library/most-borrowed">) {
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6">
       <DeskTabs />
       <BackLink href="/library">Library</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">Most Borrowed</h1>
+      <h1 className="page-title mt-2">Most Borrowed</h1>
       <p className="mt-2">Books that were lent most often, counting every loan in the period.</p>
       <Suspense fallback={<Skeleton />}>
         <Content searchParams={props.searchParams} />
@@ -63,7 +63,7 @@ async function Content({ searchParams }: Pick<PageProps<"/library/most-borrowed"
         </button>
       </form>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-icci-ink-60" data-testid="list-count">
+        <p className="text-base text-icci-ink-60" data-testid="list-count">
           {rows.length === 0 ? `No book was lent in this period (${period.label.toLowerCase()}).` : `${period.label}: ${rows.length} ${rows.length === 1 ? "book" : "books"}`}
         </p>
         {mayDownloadLibraryCsv(me.roleCode) && <CsvButton href={`/library/most-borrowed/csv${periodQuery(period)}`} />}

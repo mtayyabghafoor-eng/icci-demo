@@ -22,7 +22,7 @@ export default function Page(props: PageProps<"/library/on-loan">) {
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
       <DeskTabs />
       <BackLink href="/library">Library</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">On Loan</h1>
+      <h1 className="page-title mt-2">On Loan</h1>
       <Suspense fallback={<Skeleton />}>
         <Content searchParams={props.searchParams} />
       </Suspense>
@@ -52,7 +52,7 @@ async function Content({ searchParams }: Pick<PageProps<"/library/on-loan">, "se
         <p className="mt-2">Every book that is out, soonest due first.</p>
       )}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-icci-ink-60" data-testid="list-count">
+        <p className="text-base text-icci-ink-60" data-testid="list-count">
           {rows.length === 0 ? (soonOnly ? "Nothing is due back in the next 3 days." : "No book is on loan.") : `${rows.length} ${rows.length === 1 ? "book" : "books"}`}
         </p>
         {mayDownloadLibraryCsv(me.roleCode) && <CsvButton href="/library/on-loan/csv" />}

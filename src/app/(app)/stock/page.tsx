@@ -16,7 +16,7 @@ export default function StockPage() {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="page-title text-[28px] md:text-[34px]">Low Stock</h1>
+        <h1 className="page-title">Low Stock</h1>
         <div className="flex w-full flex-wrap gap-2 sm:ml-auto sm:w-auto">
           <PrimaryLink href="/stock/count">Weekly count</PrimaryLink>
           <Suspense fallback={<SecondaryLink href="/stock/approvals">Waiting for approval</SecondaryLink>}>

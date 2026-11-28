@@ -55,7 +55,7 @@ async function Content({ params }: Pick<PageProps<"/registers/[kind]/[id]/correc
   return (
     <>
       {back}
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">
+      <h1 className="page-title mt-2">
         Correct <span className="title-code">{current.number}</span>
       </h1>
       <p className="mt-1">Change what was wrong and say why. The number stays the same.</p>

@@ -21,7 +21,7 @@ const OFF_SHOWN = 50;
 export default function PoliciesPage() {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-      <h1 className="page-title text-[28px] md:text-[34px]">Policies</h1>
+      <h1 className="page-title">Policies</h1>
       <p className="mt-2">
         Each policy, its current version and when it is next reviewed, worst first. &ldquo;Review due soon&rdquo; means within{" "}
         {REVIEW_DUE_DAYS} days.
@@ -70,7 +70,7 @@ async function List() {
   return (
     <>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-icci-ink-60" data-testid="policy-count">
+        <p className="text-base text-icci-ink-60" data-testid="policy-count">
           {inUse.length === 0 ? "No policies yet." : `${inUse.length} ${inUse.length === 1 ? "policy" : "policies"}`}
         </p>
         <div className="flex flex-wrap gap-2">

@@ -43,7 +43,7 @@ async function Content({ params }: { params: PageProps<"/policies/[id]/upload">[
   return (
     <>
       <BackLink href={`/policies/${policy.id}`}>Back to {policy.title}</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Upload a New Version</h1>
+      <h1 className="page-title mt-2">Upload a New Version</h1>
       <p className="mt-1 font-semibold" dir="auto">
         {policy.title}
       </p>

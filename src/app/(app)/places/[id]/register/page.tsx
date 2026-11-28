@@ -121,7 +121,7 @@ async function Content({
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--icci-ok-text)] text-white">
               <Check aria-hidden size={22} strokeWidth={3} />
             </span>
-            <p className="text-[15px] leading-snug text-icci-text">
+            <p className="text-base leading-snug text-icci-text">
               <strong className="font-mono text-[var(--icci-ok-text)]">{done}</strong> registered here. Scan the next label.
             </p>
           </div>

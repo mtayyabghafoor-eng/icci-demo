@@ -18,7 +18,7 @@ export const metadata: Metadata = { title: "Asset register | ICCI Control Dashbo
 export default function RegisterPage(props: PageProps<"/assets/register">) {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-      <h1 className="page-title text-[28px] md:text-[34px]">Asset Register</h1>
+      <h1 className="page-title">Asset Register</h1>
       <p className="mt-2">
         Every fixed asset the Centre still has, by place and value. Disposed assets are not included. Consumables are
         counted, not valued, so they are not listed here.

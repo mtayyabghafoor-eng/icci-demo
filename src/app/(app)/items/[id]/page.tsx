@@ -161,7 +161,7 @@ async function Content(props: { params: PageProps<"/items/[id]">["params"]; sear
     <>
       <BackLink href="/items">All items</BackLink>
       <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="page-title text-[28px] md:text-[34px]" dir="auto">{item.name}</h1>
+        <h1 className="page-title" dir="auto">{item.name}</h1>
         <ItemStatus kind={item.kind} condition={item.condition} stock={level?.status} />
       </div>
       {/* E7: the label number in the code font, under the name. */}
@@ -209,7 +209,7 @@ async function Content(props: { params: PageProps<"/items/[id]">["params"]; sear
               }))}
             />
             {unknown.length > 0 && item.condition !== "disposed" && (
-              <p className="mt-5 rounded-xl bg-icci-green-50 px-4 py-3 text-[15px] text-icci-ink-60" data-testid="not-recorded">
+              <p className="mt-5 rounded-xl bg-icci-green-50 px-4 py-3 text-base text-icci-ink-60" data-testid="not-recorded">
                 Not recorded yet: {unknown.join(", ").toLowerCase()}.{" "}
                 <Link href={`/items/${item.id}/edit`} className="font-semibold">
                   Add them
@@ -290,7 +290,7 @@ async function Content(props: { params: PageProps<"/items/[id]">["params"]; sear
 
       {/* E7: empty sections fold into one line instead of three headings that say "nothing". */}
       {empty.length > 0 && (
-        <p className="mt-8 rounded-xl bg-icci-green-50 px-4 py-3 text-[15px] text-icci-ink-60" data-testid="nothing-yet">
+        <p className="mt-8 rounded-xl bg-icci-green-50 px-4 py-3 text-base text-icci-ink-60" data-testid="nothing-yet">
           Nothing yet: {empty.join(", ")}.
         </p>
       )}

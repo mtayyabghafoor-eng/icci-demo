@@ -63,7 +63,7 @@ async function Content({ searchParams }: PageProps<"/categories/call-sheet">) {
         <p className="mt-1 text-icci-ink-60">
           Islamic Cultural Centre of Ireland{placeName ? ` · ${placeName}` : ""}. Tell them what it is and its label number (ICCI-…).
         </p>
-        <table className="mt-5 w-full border-collapse text-left text-[15px]">
+        <table className="mt-5 w-full border-collapse text-left text-base">
           <thead>
             <tr className="border-b-2 border-icci-green-dark">
               <th scope="col" className="py-2 pr-3">

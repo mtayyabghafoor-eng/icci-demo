@@ -95,7 +95,7 @@ export function MonthForm({ month, days }: { month: string; days: GridDay[] }) {
               >
                 <th scope="row" className="whitespace-nowrap px-3 py-1.5 font-semibold">
                   <span title={d.full}>{d.short}</span>
-                  {d.today && <span className="ml-2 text-[13px] font-bold uppercase text-icci-green">Today</span>}
+                  {d.today && <span className="ml-2 text-sm font-bold uppercase text-icci-green">Today</span>}
                   {!d.saved && <span className="sr-only"> (not entered yet)</span>}
                 </th>
                 {TIME_KEYS.map((k) => (

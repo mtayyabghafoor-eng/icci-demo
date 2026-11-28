@@ -31,7 +31,7 @@ async function Content({ params }: Pick<PageProps<"/library/borrowers/[id]/edit"
   return (
     <>
       <BackLink href={`/library/borrowers/${b.id}`}>Back to the borrower</BackLink>
-      <h1 className="page-title mt-2 text-[28px] md:text-[34px]">Correct the Details</h1>
+      <h1 className="page-title mt-2">Correct the Details</h1>
       <BorrowerForm borrower={b} />
     </>
   );

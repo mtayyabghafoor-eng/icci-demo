@@ -20,7 +20,7 @@ export function RotaNotes({
   const days = daysWithoutPrayerTime(warnings);
   if (days === 0 && !showTemplateNote) return null;
   return (
-    <div className="-mt-2 mb-4 space-y-3 text-[15px] text-icci-ink-60">
+    <div className="-mt-2 mb-4 space-y-3 text-base text-icci-ink-60">
       {days > 0 && (
         <Notice tone="warning" role="status" testId="prayer-time-note">
           <span className="flex flex-wrap items-center justify-between gap-3">

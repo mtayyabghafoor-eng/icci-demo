@@ -31,13 +31,13 @@ export default function SignInLayout({ children }: LayoutProps<"/sign-in">) {
             <Logo size={150} />
           </span>
           <p className="page-title mt-3 text-[26px] text-white! md:mt-6 md:text-[38px]">Islamic Cultural Centre of Ireland</p>
-          <p className="mt-1 text-[15px] text-[#e9e1cf] md:mt-2">Control Dashboard</p>
+          <p className="mt-1 text-base text-[#e9e1cf] md:mt-2">Control Dashboard</p>
           <div aria-hidden className="mx-auto mt-6 hidden h-px w-24 bg-icci-gold md:block" />
         </section>
 
         <div className="flex flex-1 flex-col justify-center px-5 py-8 md:px-14 md:py-12">
           <div className="mx-auto w-full max-w-sm">{children}</div>
-          <p className="mx-auto mt-10 max-w-sm text-center text-[13px] text-icci-ink-60">
+          <p className="mx-auto mt-10 max-w-sm text-center text-sm text-icci-ink-60">
             For ICCI administrators and the library volunteer only.
             {/* Owner, 22 Nov 2026: no "made up" note on the online demo; it stays on development. */}
             {process.env.ICCI_ENVIRONMENT === "development" ? " All data in this prototype is made up." : ""}

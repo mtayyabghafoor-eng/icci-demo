@@ -59,7 +59,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/policies/[id]/
   return (
     <>
       {gridHref ? <BackLink href={gridHref}>Policy grid</BackLink> : <BackLink href={`/policies/${p.id}`}>Back to {p.title}</BackLink>}
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Record Sign-off</h1>
+      <h1 className="page-title mt-2">Record Sign-off</h1>
       <p className="mt-1 font-semibold" dir="auto">
         {p.title}
         {p.current_label ? `, ${p.current_label}` : ""}

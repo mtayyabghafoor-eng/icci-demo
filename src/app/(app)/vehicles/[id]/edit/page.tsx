@@ -35,7 +35,7 @@ async function Content({ params }: { params: PageProps<"/vehicles/[id]/edit">["p
   return (
     <>
       <BackLink href={`/vehicles/${v.id}`}>Back to {v.registration}</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Change Vehicle</h1>
+      <h1 className="page-title mt-2">Change Vehicle</h1>
       <VehicleForm people={await keeperChoices(supabase, v.keeper_person_id)} vehicle={v} />
     </>
   );

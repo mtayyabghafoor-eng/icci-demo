@@ -19,7 +19,7 @@ const OFF_SHOWN = 50;
 export default function VehiclesPage() {
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
-      <h1 className="page-title text-[28px] md:text-[34px]">Vehicles</h1>
+      <h1 className="page-title">Vehicles</h1>
       <p className="mt-2">
         Motor tax, insurance and NCT for each vehicle, worst first. &ldquo;Due soon&rdquo; means within {DUE_WITHIN_DAYS} days.
       </p>
@@ -50,7 +50,7 @@ async function List() {
   return (
     <>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[15px] text-icci-ink-60" data-testid="vehicle-count">
+        <p className="text-base text-icci-ink-60" data-testid="vehicle-count">
           {inUse.length === 0 ? "No vehicles yet." : `${inUse.length} ${inUse.length === 1 ? "vehicle" : "vehicles"}`}
         </p>
         <PrimaryLink href="/vehicles/new">Register a vehicle</PrimaryLink>
@@ -136,7 +136,7 @@ function Rows({ rows, keeper, testId }: { rows: VehicleRow[]; keeper: Map<string
               <span className="mt-2 grid grid-cols-3 gap-2">
                 {RENEWAL_KINDS.map((k) => (
                   <span key={k}>
-                    <span className="block text-[13px] font-semibold">{KIND_LABEL[k]}</span>
+                    <span className="block text-sm font-semibold">{KIND_LABEL[k]}</span>
                     <DateCell v={v} kind={k} />
                   </span>
                 ))}

@@ -46,7 +46,7 @@ export function Notice({
       className={cx("flex gap-3 rounded-xl border px-4 py-3", n.box, toast && "pr-12 shadow-raised")}
     >
       <Icon aria-hidden size={toast ? 22 : 20} className="mt-0.5 shrink-0" />
-      <div className="text-[15px] leading-relaxed">
+      <div className="text-base leading-relaxed">
         {title && <p dir="auto" className="font-bold">{title}</p>}
         {children && <div className={cx(title && "mt-0.5", "text-icci-text")}>{children}</div>}
       </div>

@@ -61,7 +61,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
               <CardTitle
                 action={
                   g.more && g.allHref ? (
-                    <Link href={g.allHref} className="text-[15px] font-semibold">
+                    <Link href={g.allHref} className="text-base font-semibold">
                       See all in {g.title}
                     </Link>
                   ) : undefined

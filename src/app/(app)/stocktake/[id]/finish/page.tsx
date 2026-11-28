@@ -63,7 +63,7 @@ async function Content({ params }: { params: PageProps<"/stocktake/[id]/finish">
   return (
     <>
       <BackLink href={`/stocktake/${id}`}>Keep scanning</BackLink>
-      <h1 className="page-title text-[28px] md:text-[34px] mt-2">Check and Finish</h1>
+      <h1 className="page-title mt-2">Check and Finish</h1>
       <p className="mt-1">
         {roomPath} · {scans.latest.length} label{scans.latest.length === 1 ? "" : "s"} scanned. Nothing has been sent yet.
       </p>
