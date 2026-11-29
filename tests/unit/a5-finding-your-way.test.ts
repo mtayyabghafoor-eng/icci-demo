@@ -167,8 +167,8 @@ describe("A5: the menu", () => {
       expect(hrefs).not.toContain("/stock/approvals");
       expect(hrefs).not.toContain("/reminders");
     }
-    expect(activeLink("/stock/approvals")!.link.label).toBe("Stock corrections waiting");
-    expect(whereAmI("/reminders")).toEqual({ group: "Overview", page: "Reminders" });
+    expect(activeLink("/stock/approvals")!.link.label).toBe("Stock corrections to approve");
+    expect(whereAmI("/reminders")).toEqual({ group: "Overview", page: "Email reminders" });
   });
   it("the top bar names a page by the role's own menu", () => {
     expect(whereAmI("/library/on-loan", "centre_admin")).toEqual({ group: "Library", page: "Library desk" });

@@ -6,29 +6,29 @@ const labels = (role: string) => menuFor(role).flatMap((g) => g.links.map((l) =>
 
 describe("menuFor: each role sees only what it can use", () => {
   it("Super Admin and Centre Admin see every current link except the Library Operator's own desk links", () => {
-    const deskOnly = ["Library", "Add a book", "Lend", "Return", "Borrowers", "On loan", "Overdue", "Most borrowed", "Lost and withdrawn"];
+    const deskOnly = ["Catalogue", "Add a book", "Lend", "Return", "Borrowers", "On loan", "Overdue", "Most borrowed", "Lost and withdrawn"];
     const all = MENU.flatMap((g) => g.links.map((l) => l.label)).filter((l) => !deskOnly.includes(l));
     expect(labels("super_admin")).toEqual(all);
     // P5.1: only Super Admin and Finance keep the expense lists and amounts.
     // Round C5: Accounts and the Audit log are for Super Admins only.
     // Phase 6: the service registers are for Super Admins only.
-    expect(labels("centre_admin")).toEqual(all.filter((l) => !["Expense settings", "Accounts", "Audit log", "Funerals", "Shahada", "Nikah"].includes(l)));
+    expect(labels("centre_admin")).toEqual(all.filter((l) => !["Expense settings", "Sign-in accounts", "Audit log", "Funerals", "Shahada", "Nikah"].includes(l)));
     expect(menuFor("super_admin").at(-1)).toMatchObject({ title: "Administration" });
     expect(menuFor("super_admin").at(-2)).toMatchObject({ title: "Service registers" });
     expect(menuFor("centre_admin").map((g) => g.title)).not.toContain("Administration");
     expect(menuFor("centre_admin").map((g) => g.title)).not.toContain("Service registers");
   });
   it("Finance sees Home, the Board report, the asset register and the Expenses group (P5.1, P5.2); the Library Operator also sees the library (P4.2)", () => {
-    expect(labels("finance")).toEqual(["Home", "Board report", "Asset register", "Expenses", "New claim", "Monthly export", "Expense settings"]);
+    expect(labels("finance")).toEqual(["Home", "Board report", "Asset register", "Claims", "New claim", "Monthly export", "Expense settings"]);
     expect(menuFor("finance").map((g) => g.title)).toEqual(["Overview", "Assets", "Expenses"]);
-    expect(labels("library_operator")).toEqual(["Home", "Library", "Add a book", "Lend", "Return", "Borrowers", "On loan", "Overdue", "Most borrowed", "Lost and withdrawn"]);
+    expect(labels("library_operator")).toEqual(["Home", "Catalogue", "Add a book", "Lend", "Return", "Borrowers", "On loan", "Overdue", "Most borrowed", "Lost and withdrawn"]);
   });
   it("P1.16: Places sits next to Register an item; Disposals waiting is under Assets", () => {
     const items = MENU.find((g) => g.title === "Items and stock")!.links.map((l) => l.label);
     expect(items.indexOf("Places")).toBe(items.indexOf("Register an item") + 1);
     // P1.17: Categories comes straight after Places.
     expect(items.indexOf("Categories")).toBe(items.indexOf("Places") + 1);
-    expect(MENU.find((g) => g.title === "Assets")!.links.map((l) => l.label)).toContain("Disposals waiting");
+    expect(MENU.find((g) => g.title === "Assets")!.links.map((l) => l.label)).toContain("Disposals to approve");
   });
   it("an unknown role sees nothing", () => {
     expect(menuFor("someone_else")).toEqual([]);
@@ -56,7 +56,7 @@ describe("activeLink: which link is marked as the current page", () => {
     ["/p/PL-0007", "Places"],
     ["/assets", "Missing and damaged"],
     // P1.16: Disposals waiting has its own link, so the menu marks the right one.
-    ["/assets/approvals", "Disposals waiting"],
+    ["/assets/approvals", "Disposals to approve"],
     ["/places/abc/register", "Places"],
     // P1.17: the category list and its pages.
     ["/categories", "Categories"],
@@ -69,23 +69,23 @@ describe("activeLink: which link is marked as the current page", () => {
     ["/companies/abc", "Companies"],
     ["/models", "Companies"],
     ["/models/abc/edit", "Companies"],
-    ["/assets/not-seen", "Not seen in 12 months"],
+    ["/assets/not-seen", "Assets to check"],
     // P1.18
-    ["/assets/overview", "What we own"],
+    ["/assets/overview", "Assets overview"],
     ["/assets/register", "Asset register"],
-    ["/people", "People"],
-    ["/people/7/vetting", "People"],
+    ["/people", "Directory"],
+    ["/people/7/vetting", "Directory"],
     ["/people/vetting", "Garda vetting"],
     ["/people/training", "Training"],
     ["/people/training/types", "Training"],
-    ["/rota", "Rota week"],
-    ["/rota/slot/12", "Rota week"],
-    ["/rota/add", "Rota week"],
+    ["/rota", "Weekly rota"],
+    ["/rota/slot/12", "Weekly rota"],
+    ["/rota/add", "Weekly rota"],
     ["/rota/prayer-times", "Prayer times"],
     ["/rota/slot-types", "Slot types"],
-    ["/rota/templates", "Templates"],
-    ["/rota/templates/abc", "Templates"],
-    ["/rota/use-template", "Rota week"],
+    ["/rota/templates", "Rota templates"],
+    ["/rota/templates/abc", "Rota templates"],
+    ["/rota/use-template", "Weekly rota"],
     ["/tickets", "Tickets"],
     ["/tickets/42", "Tickets"],
     ["/tickets/csv", "Tickets"],
@@ -94,8 +94,8 @@ describe("activeLink: which link is marked as the current page", () => {
     ["/policies/new", "Policies"],
     ["/policies/abc/versions/def", "Policies"],
     ["/policies/abc/sign-off", "Policies"],
-    ["/policies/grid", "Policy grid"],
-    ["/policies/grid/print", "Policy grid"],
+    ["/policies/grid", "Sign-off grid"],
+    ["/policies/grid/print", "Sign-off grid"],
     ["/vehicles", "Vehicles"],
     ["/vehicles/new", "Vehicles"],
     ["/vehicles/abc/renewal", "Vehicles"],
@@ -116,8 +116,8 @@ describe("whereAmI: the top bar", () => {
     expect(whereAmI("/stock/count")).toEqual({ group: "Items and stock", page: "Stock" });
     expect(whereAmI("/")).toEqual({ page: "Home" });
     expect(whereAmI("/scan")).toEqual({ page: "Open a label" });
-    expect(whereAmI("/people/7")).toEqual({ page: "People" });
-    expect(whereAmI("/people/vetting")).toEqual({ group: "People", page: "Garda vetting" });
+    expect(whereAmI("/people/7")).toEqual({ group: "Staff and volunteers", page: "Directory" });
+    expect(whereAmI("/people/vetting")).toEqual({ group: "Staff and volunteers", page: "Garda vetting" });
     expect(whereAmI("/nowhere")).toBeNull();
   });
 });
@@ -144,7 +144,7 @@ describe("the Library menu (slice P4.2)", () => {
   it("the Library Operator sees Home and the Library group only", () => {
     expect(menuFor("library_operator").map((g) => [g.title, g.links.map((l) => l.label)])).toEqual([
       ["Overview", ["Home"]],
-      ["Library", ["Library", "Add a book", "Lend", "Return", "Borrowers", "On loan", "Overdue", "Most borrowed", "Lost and withdrawn"]],
+      ["Library", ["Catalogue", "Add a book", "Lend", "Return", "Borrowers", "On loan", "Overdue", "Most borrowed", "Lost and withdrawn"]],
     ]);
   });
   it("UI-9: admins see two calm Library links; the desk pages sit in a tab bar", () => {
@@ -160,9 +160,9 @@ describe("the Library menu (slice P4.2)", () => {
     expect(activeLink("/library/on-loan", "centre_admin")?.link.label).toBe("Library desk");
     expect(activeLink("/library/copies/abc/lend", "super_admin")?.link.label).toBe("Library desk");
     expect(activeLink("/library/overview", "centre_admin")?.link.label).toBe("Library overview");
-    expect(activeLink("/library", "library_operator")?.link.label).toBe("Library");
+    expect(activeLink("/library", "library_operator")?.link.label).toBe("Catalogue");
     expect(activeLink("/library/on-loan", "library_operator")?.link.label).toBe("On loan");
-    expect(activeLink("/library/overview", "library_operator")?.link.label).toBe("Library");
+    expect(activeLink("/library/overview", "library_operator")?.link.label).toBe("Catalogue");
     expect(activeLink("/stock", "finance")).toBeNull();
   });
   it("admins see the Library group too; Finance does not", () => {
@@ -176,9 +176,9 @@ describe("the Library menu (slice P4.2)", () => {
     expect(mayScan("finance")).toBe(false);
   });
   it("names the library pages in the top bar", () => {
-    expect(whereAmI("/library")).toEqual({ page: "Library" });
+    expect(whereAmI("/library")).toEqual({ group: "Library", page: "Catalogue" });
     expect(whereAmI("/library/new")).toEqual({ group: "Library", page: "Add a book" });
-    expect(whereAmI("/library/books/123")).toEqual({ page: "Library" });
+    expect(whereAmI("/library/books/123")).toEqual({ group: "Library", page: "Catalogue" });
     // Slice P4.4.
     expect(whereAmI("/library/lend")).toEqual({ group: "Library", page: "Lend" });
     expect(whereAmI("/library/return")).toEqual({ group: "Library", page: "Return" });
@@ -187,7 +187,7 @@ describe("the Library menu (slice P4.2)", () => {
     expect(whereAmI("/library/overdue")).toEqual({ group: "Library", page: "Overdue" });
     expect(whereAmI("/library/most-borrowed")).toEqual({ group: "Library", page: "Most borrowed" });
     expect(whereAmI("/library/lost")).toEqual({ group: "Library", page: "Lost and withdrawn" });
-    expect(whereAmI("/library/copies/abc/lend")).toEqual({ page: "Library" });
+    expect(whereAmI("/library/copies/abc/lend")).toEqual({ group: "Library", page: "Catalogue" });
   });
 });
 
@@ -200,7 +200,7 @@ describe("UI-9: folding menu groups", () => {
   });
   it("opens the group of the current page", () => {
     expect(groupFor("/stock/count", "centre_admin")).toBe("Items and stock");
-    expect(groupFor("/people/vetting", "centre_admin")).toBe("People");
+    expect(groupFor("/people/vetting", "centre_admin")).toBe("Staff and volunteers");
     expect(groupFor("/library/on-loan", "centre_admin")).toBe("Library");
     expect(groupFor("/", "centre_admin")).toBe("Overview");
     expect(groupFor("/nowhere", "centre_admin")).toBeNull();

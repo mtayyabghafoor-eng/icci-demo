@@ -153,7 +153,8 @@ describe("a new admin account", () => {
     const { data } = await masterKeyClient().from("app_users").select("temporary_password_until").eq("id", s.id).single();
     expect(data!.temporary_password_until).toBeNull();
     expect((await c.rpc("note_temporary_password", { p_account: s.id })).error?.message).toMatch(/emailed code/);
-    expect((await signedOutClient().rpc("library_code_allowed", { p_email: s.email })).data).toBe(true);
+    // F1 (migration 0061): only the website's server (master key) may ask this.
+    expect((await masterKeyClient().rpc("library_code_allowed", { p_email: s.email })).data).toBe(true);
   });
 
   it("refuses a made-up role, an empty name, a sign-in that does not exist, and a second account for one sign-in", async () => {

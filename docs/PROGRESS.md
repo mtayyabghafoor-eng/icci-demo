@@ -75,11 +75,28 @@ Real reminder emails still need the owner to create the Resend account
 (project mailbox) and put RESEND_API_KEY, REMINDER_FROM and
 REMINDER_TEST_TO into .env.local; the daily timer starts once the site is
 on Vercel (vercel.json, CRON_SECRET in Vercel's settings).
+Round F (docs/ROUND-F-PLAN.md): F0 to F6 built and committed (28 Nov 2026,
+overnight), not pushed. Migrations 0061 (security) and 0062 (indexes) are
+not on ICCI Staging; 0061 goes there only after SUPABASE_SECRET_KEY is in
+Vercel's settings.
 
 Not yet checked in real life (Phase 1): a real label printer, a real phone
 camera scan of a printed label, and timing a 20-shelf weekly count.
 
 ## Decisions made
+
+- Round F (28 Nov 2026, docs/ROUND-F-PLAN.md, docs/WORDS.md; owner: "Go from
+  F0 to F6 ... with the recommended choices"): audit log in plain English with
+  "Technical details" folded; Finance gets a search box for claims only;
+  "Yes, approve and open the next one"; phone rota one day at a time with
+  "Show all 7 days"; service registers stay out of the top search; switch-off
+  asks once more; page titles stay Title Case (a review's "sentence case
+  everywhere" not taken); no in-app iPhone scanner add-on for now. Word list
+  (WORDS.md): "Staff and volunteers" (not "Staff": volunteers are in the
+  list), "Assets to check", "Sign-off grid", "Catalogue", and the rest there.
+  Open for the owner: "slot" or "duty" in the rota; "tickets" or "repair jobs".
+  Claude's reading of "no hard deletes": ending an account's sign-in
+  sessions (migration 0061, as signing out does) is not deleting a record.
 
 - Phase 6 (28 Nov 2026, docs/PHASE-6.md; owner: "complete Phase 6 with the
   recommended answers"): funeral, Shahada and Nikah registers, Super Admin
@@ -560,6 +577,38 @@ camera scan of a printed label, and timing a 20-shelf weekly count.
 
 ## Session log
 
+- 28 Nov 2026, session 53 (Round F, overnight; owner: "Go from F0 to F6
+  and do all the tasks until the very end with the recommended choices, I
+  will review everything in the morning"). Four outside reviews and
+  Claude's own were checked against the code and merged into
+  docs/ROUND-F-PLAN.md (what was left out, and why, is listed there).
+  F0 everyday bugs (forms keep what was typed after a server problem, one
+  tap sends once, Irish months and calendar days, keypad Next on the weekly
+  count, print margins, phone filter pills, search colour and words,
+  register details); F1 security and monitoring (migration 0061: Library
+  check for the server only, end every sign-in on a two-factor reset or
+  switch-off; sign-out forgets scan modes, register search words, kept
+  pages; /api/health; error logging; reminders report failed emails;
+  register searches out of the web address; idle "Stay signed in"); F2
+  wording (docs/WORDS.md) and the audit log in plain English; F4 search
+  finds tickets and claims (Finance gets a box), Expenses filters and
+  "approve and open the next one", page headers, account list, item links;
+  F5 phone rota one day at a time, weekly count by shelf, scan-mode banner,
+  book reader full screen on iPhones, "Show" password, desk tabs not
+  repeated for the Library Operator; F3 one type scale; F6 indexes
+  (migration 0062) and PDF receipts read beside Approve.
+  NOT on Staging: 0061 must wait until SUPABASE_SECRET_KEY is in Vercel's
+  settings (or Library sign-in stops sending codes online); 0062 is
+  indexes only. Nothing pushed. Not done: "Lend another book to this
+  borrower", a ticket keyword box (the top search finds tickets instead),
+  the user guide PDF (needs the owner's sign-in on the demo for
+  capture.mjs), the scanned-PDF decoder question (needs a real scanned
+  PDF, then the owner's yes to loosen the security rule), the book reader's
+  page-jump box and memory trimming, the monthly export's all-years read
+  (it needs every claim to match corrections; fine at the Centre's size).
+  For the owner: ICCI's data protection person on keeping periods and
+  erasure for the service registers.
+
 - 28 Nov 2026, session 52 (Phase 6, owner asleep, said to build it with the
   recommended answers). docs/PHASE-6.md written; P6.1 migration 0060 (three
   register tables, numbers, corrections, cancel; tests first, 23 database
@@ -570,6 +619,39 @@ camera scan of a printed label, and timing a 20-shelf weekly count.
   Committed, not pushed, 0060 not on ICCI Staging. Next: owner reviews;
   then 0060 to ICCI Staging, push, and a demo refill (needs his yes).
   Full suite green: 2137 unit and database tests, 474 browser, build.
+
+- 28 Nov 2026, session 51. Owner asked for a short, classy feature film
+  for the UAE team: "little words, more showing". Plan approved ("Go").
+  Made docs/video/icci-film.mp4: 48 seconds, 1920 x 1080, silent, 35 MB,
+  ten scenes (opening on the Centre photo and logo; Home; assets and stock;
+  approvals; rota; renewals and policies; maintenance; a wall of other
+  screens; desk, tablet and phone; closing logo), two to eight words each.
+  Screens are fresh pictures of the local app with made-up seed data only
+  (tests/film/, `npx playwright test -c playwright.film.config.ts`, not part
+  of npm test). The film is an animated page (docs/video/film/film.html,
+  plays in any browser) turned into MP4 frame by frame by
+  `node scripts/make-film.mjs`, using the Microsoft Edge already installed:
+  no new dependency (Playwright's own converter can only make WebM). Stills
+  in docs/screens/film-*.png. Checked: the MP4 opens and plays at 30 frames
+  a second in Edge and Chrome. The app itself is unchanged.
+  Second version, same day. Owner: "Brilliant", but add equipment
+  records, who to call when something breaks, transparency for funders
+  and the policy flip book; calm instrumental music; over a minute is
+  fine; eye-catching but sleek; a personal touch from the Centre's
+  Wikipedia page. Now 78 seconds, 15 scenes, 60 MB: an opening that draws
+  the building's nine-square plan with the logo at the centre, the Arabic
+  name and "Clonskeagh · Dublin · Since 1996"; the Centre in numbers
+  (1996, 1,700 at prayer, 3.5 acres, 260+ pupils, "With the support of
+  the Al Maktoum Foundation, Dubai", all from Wikipedia, to be confirmed
+  by the owner); new scenes for an item's record and history, the "If
+  this goes wrong" card and call sheet, a policy turning its pages, and
+  the Board report and receipts pack. Music: original, made by the
+  browser itself in docs/video/film/music.js (soft chords in D major, a
+  piano-like line, a quiet bell at each scene), no samples, no copyright
+  question; encoded as AAC in the same MP4. Checked: plays with sound in
+  Edge, steady level (about -15 dB) after a 2-second fade-in. The MP4 and
+  the screen pictures (docs/video/frames/) are git-ignored (big, and made
+  again by the two commands above).
 
 - 28 Nov 2026, session 50 (continued). Owner: the policy flip book looked
   like "a minute document", full screen did not cover the screen and zoom

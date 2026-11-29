@@ -112,7 +112,7 @@ test("Library for an admin: two menu links, a calm overview, and the desk tabs",
   await expect(again.getByRole("link", { name: "Library desk", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
-test("the Library Operator keeps all nine links, and sees the desk tabs too", async ({ page }) => {
+test("the Library Operator keeps all nine links; the desk tabs only where the sidebar is hidden", async ({ page }) => {
   await signInWithEmailCode(page, operator.email);
   const menu = await mainMenu(page);
   await expect(menu.getByRole("link")).toHaveText(["Home", "Catalogue", "Add a book", "Lend", "Return", "Borrowers", "On loan", "Overdue", "Most borrowed", "Lost and withdrawn"]);
@@ -121,7 +121,14 @@ test("the Library Operator keeps all nine links, and sees the desk tabs too", as
   const close = page.getByRole("button", { name: "Close the menu" });
   if (await close.isVisible()) await close.click();
   await page.goto("/library/overdue");
-  await expect(page.getByRole("navigation", { name: "Library desk" }).getByRole("link", { name: "Overdue" })).toHaveAttribute("aria-current", "page");
+  const tabs = page.getByRole("navigation", { name: "Library desk" });
+  // F5: on a PC the sidebar already lists every desk page, so the tabs are not repeated there.
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    await expect(tabs).toBeHidden();
+    await expect(page.getByTestId("sidebar").getByRole("link", { name: "Overdue" })).toHaveAttribute("aria-current", "page");
+  } else {
+    await expect(tabs.getByRole("link", { name: "Overdue" })).toHaveAttribute("aria-current", "page");
+  }
 });
 
 test("Finance cannot see the Library overview; a signed-out visitor gets the sign-in page", async ({ page }) => {

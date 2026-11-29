@@ -2,6 +2,7 @@
 // details and the buttons, so an approver sees what they approve. Approve,
 // second approval, reject, withdraw, "Enter again", "Correct this claim",
 // its corrections, its repayments and its full history.
+import { FlipBook } from "@/components/ui/flip-book";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -290,6 +291,12 @@ async function Content(props: { params: PageProps<"/expenses/[id]">["params"]; s
                         {/* eslint-disable-next-line @next/next/no-img-element -- a private, short-lived link */}
                         <img src={shown.get(f.file_path)} alt={`Receipt ${f.position}`} loading="lazy" decoding="async" className="h-[32rem] max-h-[70vh] w-full rounded-xl border border-icci-line bg-white object-contain" />
                       </a>
+                    )}
+                    {pdf && (
+                      // F6: read right here, beside the Approve box, with zoom and page turning.
+                      <div data-testid="receipt-book">
+                        <FlipBook src={`/expenses/${claimId}/receipts/${f.id}/pdf`} dir="ltr" title={`Receipt ${f.position}`} downloadName={name} />
+                      </div>
                     )}
                     <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
                       {pdf && shown.get(f.file_path) && (
