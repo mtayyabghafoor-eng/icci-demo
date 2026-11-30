@@ -5,6 +5,7 @@
 // only for the sign-in itself (accountsMasterKey, src/lib/supabase/admin.ts).
 // Everything else is done as the Super Admin, under the database's rules,
 // which also refuse anything done to one's own account.
+import { refresh } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { anyBad, isBool, isUuid } from "@/lib/action-input";
 import { friendlyAccountError, parseNewAccount, temporaryPassword } from "@/lib/accounts/rules";
@@ -64,6 +65,12 @@ export async function giveTemporaryPassword(accountId: string): Promise<AccountF
   if (set.error) return { error: friendlyAccountError(set.error.message) };
   const { error } = await supabase.rpc("note_temporary_password", { p_account: accountId });
   if (error) return { error: friendlyAccountError(error.message) };
+  // G1: a forgotten or stolen password: every open sign-in of this account
+  // ends now, on every device, as a two-factor reset already does.
+  const ended = await supabase.rpc("end_sessions_of", { p_account: accountId });
+  if (ended.error) return { error: friendlyAccountError(ended.error.message) };
+  // G1: the status badge shows "Temporary password" at once, not after a reload.
+  refresh();
   return { error: null, shown: { id: accountId, name: account.display_name, email: account.email, password } };
 }
 

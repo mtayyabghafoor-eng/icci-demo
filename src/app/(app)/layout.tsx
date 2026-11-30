@@ -6,6 +6,7 @@ import { TopBar } from "@/components/shell/top-bar";
 import { ScanModeBanner } from "@/components/shell/scan-mode-banner";
 import { ListMemory } from "@/components/ui/back-link";
 import { requireAdmin } from "@/lib/auth/current-admin";
+import { MAY_READ_GUIDE } from "@/lib/auth/rules";
 import { maySearch } from "@/lib/search/everything";
 import { signOut } from "../sign-in/actions";
 import { IdleWatcher } from "./idle-watcher";
@@ -28,7 +29,7 @@ async function SignedInShell({ children }: { children: React.ReactNode }) {
   // D8: one search box; the Library Operator searches books (and opens labels) with it.
   const canSearch = maySearch(admin.roleCode);
   const account = (testIds: boolean, compact: boolean) => (
-    <AccountBlock name={admin.displayName} role={admin.roleLabel} signOut={out} compact={compact} testIds={testIds} />
+    <AccountBlock name={admin.displayName} role={admin.roleLabel} signOut={out} compact={compact} testIds={testIds} guide={MAY_READ_GUIDE.includes(admin.roleCode)} />
   );
   return (
     <div className="flex min-h-full flex-1 flex-col md:pl-[72px] lg:pl-[264px] print:pl-0">

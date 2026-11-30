@@ -7,7 +7,7 @@
 // the front door, not the only lock.
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { activityCookieOptions, assuranceOf, decideRoute, LAST_ACTIVE_COOKIE, type Assurance } from "@/lib/auth/rules";
+import { activityCookieOptions, assuranceOf, decideRoute, LAST_ACTIVE_COOKIE, SIGN_OUT_FORGETS, type Assurance } from "@/lib/auth/rules";
 
 
 export async function proxy(request: NextRequest) {
@@ -49,7 +49,12 @@ export async function proxy(request: NextRequest) {
     // E6: the "do not list" label on a redirect too (next.config.ts adds it to everything else).
     redirect.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet, noimageindex");
     for (const cookie of response.cookies.getAll()) redirect.cookies.set(cookie);
-    if (decision.signOut) redirect.cookies.delete(LAST_ACTIVE_COOKIE);
+    if (decision.signOut) {
+      redirect.cookies.delete(LAST_ACTIVE_COOKIE);
+      // G1: an idle sign-out forgets what a normal sign-out forgets (scan
+      // mode, private register searches), so the next person sees none of it.
+      for (const name of SIGN_OUT_FORGETS) if (request.cookies.has(name)) redirect.cookies.delete(name);
+    }
     return redirect;
   }
 

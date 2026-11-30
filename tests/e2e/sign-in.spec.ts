@@ -29,6 +29,8 @@ test("a wrong password shows one plain message", async ({ page }, info) => {
   await enterPassword(page, superAdmin.email, "Test-wrong-password-1");
   await expect(page.getByTestId("form-error")).toHaveText(/That email and password do not match/);
   await expect(page).toHaveURL(/\/sign-in$/);
+  // G1: the email address stays, so only the password is typed again.
+  await expect(page.getByLabel("Email address")).toHaveValue(superAdmin.email);
   await shot(page, "sign-in-wrong-password", info.project.name);
 });
 
@@ -43,8 +45,8 @@ test("signing in needs the password and the authenticator code, then Sign out wo
   await page.goto("/");
   await expect(page).toHaveURL(/\/sign-in\/code/);
 
+  // G1: the code sends itself at 6 digits.
   await page.getByLabel("6-digit code").fill("000000");
-  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByTestId("form-error")).toHaveText(/That code did not work/);
   await shot(page, "code-wrong", info.project.name);
 
@@ -77,7 +79,7 @@ test("first sign-in sets up the authenticator app", async ({ page }, info) => {
   await shot(page, "set-up", info.project.name);
 
   const key = (await page.getByTestId("setup-key").innerText()).replace(/\s/g, "");
-  await enterCode(page, key, "Finish set-up");
+  await enterCode(page, key);
   await expect(page).toHaveURL("/");
   await expect(page.getByTestId("signed-in-name")).toHaveText(/New Admin$/);
 

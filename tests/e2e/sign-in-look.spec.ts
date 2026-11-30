@@ -33,9 +33,13 @@ test("the code shows digit by digit in six boxes, and pasting a whole code works
   await expect(boxes).toHaveText(["1", "2", "3", "", "", ""]);
   await page.screenshot({ path: `docs/screens/slice-ui-3-code-typing-${info.project.name}.png`, caret: "initial" });
 
-  // A pasted code with a space in the middle, as some apps copy it.
-  await field.fill("654 321");
+  // A pasted code with a dash in the middle, as some apps and emails copy it
+  // (G1: it used to fill the boxes but fail the hidden check). It sends
+  // itself at 6 digits; this one is wrong, so the page says so.
+  await field.fill("654-321");
   await expect(boxes).toHaveText(["6", "5", "4", "3", "2", "1"]);
+  await expect(field).toHaveValue("654321");
+  await expect(page.getByTestId("form-error")).toHaveText(/That code did not work/);
 
   await page.getByRole("button", { name: "Cancel and sign out" }).click();
   await expectSignInPage(page);

@@ -31,8 +31,8 @@ async function askForCode(page: Page, email: string) {
 }
 
 async function typeCode(page: Page, code: string) {
+  // G1: the code sends itself at 6 digits.
   await page.getByLabel("6-digit code").fill(code);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
 
 test("the sign-in page leads to the library sign-in", async ({ page }, info) => {

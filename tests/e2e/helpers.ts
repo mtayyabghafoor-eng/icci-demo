@@ -76,15 +76,15 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * waits for the new one. If Supabase refuses a code that was just used
  * (another test used the same one), it waits for the next and tries again.
  */
-export async function enterCode(page: Page, secret: string, button: "Continue" | "Finish set-up" = "Continue") {
+export async function enterCode(page: Page, secret: string) {
   // The code page first asks the cloud sign-in service about the account,
   // which now and then takes longer than the usual 5 seconds.
   await expect(page.getByLabel("6-digit code")).toBeVisible({ timeout: 30_000 });
   for (let attempt = 0; attempt < 2; attempt++) {
     if (secondsLeftInWindow() < 4) await wait(secondsLeftInWindow() * 1000 + 500);
-    await page.getByLabel("6-digit code").fill(totp(secret));
+    // G1: the code sends itself once all 6 digits are in (no button press).
     const answered = page.waitForResponse((r) => r.request().method() === "POST");
-    await page.getByRole("button", { name: button }).click();
+    await page.getByLabel("6-digit code").fill(totp(secret));
     await answered;
     const signedIn = await page
       .waitForURL((u) => !u.pathname.startsWith("/sign-in/"), { timeout: 10_000 })
@@ -225,8 +225,8 @@ export async function signInWithEmailCode(page: Page, email: string) {
   });
   const { data, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });
   if (error || !data.properties?.email_otp) throw new Error(`No emailed code for ${email}: ${error?.message}`);
+  // G1: the code sends itself at 6 digits.
   await page.getByLabel("6-digit code").fill(data.properties.email_otp);
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL((u) => !u.pathname.startsWith("/sign-in"));
 }
 

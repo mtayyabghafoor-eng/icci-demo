@@ -256,6 +256,9 @@ export async function chooseOwnPassword(_state: FormState, form: FormData): Prom
     if (/weak|pwned|leaked/i.test(error.message)) return { error: "That password is too easy to guess. Please choose another." };
     return { error: "The password could not be saved. Please try again." };
   }
+  // G1: a new password ends every other open sign-in of this account (an old
+  // phone or a shared computer), keeping only this one.
+  await supabase.auth.signOut({ scope: "others" });
   const { error: finishError } = await supabase.rpc("finish_first_set_up");
   if (finishError) return { error: /run out/.test(finishError.message) ? finishError.message : "The password could not be saved. Please try again." };
   return finishSignIn(next);

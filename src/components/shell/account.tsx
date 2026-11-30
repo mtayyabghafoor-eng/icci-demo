@@ -3,8 +3,8 @@ import { CircleHelp, LogOut } from "lucide-react";
 import { Avatar } from "@/components/ui";
 import { cx } from "@/lib/ui/text";
 
-/** The user guide, served from public/help/ (behind the sign-in, like every page). */
-export const HELP_GUIDE = "/help/ICCI-User-Guide.pdf";
+/** The user guide, for admins only (G1: src/app/(app)/help/guide/route.ts). */
+export const HELP_GUIDE = "/help/guide";
 
 export function AccountBlock({
   name,
@@ -12,6 +12,7 @@ export function AccountBlock({
   signOut,
   compact = false,
   testIds = false,
+  guide = true,
 }: {
   name: string;
   role: string;
@@ -20,6 +21,8 @@ export function AccountBlock({
   compact?: boolean;
   /** Only one copy on the page carries the test id. */
   testIds?: boolean;
+  /** G1: the Help link only for those who may open the guide (not the Library Operator). */
+  guide?: boolean;
 }) {
   const word = compact ? "sr-only lg:not-sr-only group-data-[open=true]/rail:not-sr-only" : "";
   return (
@@ -36,6 +39,7 @@ export function AccountBlock({
         </p>
       </div>
       {/* E10: the user guide (a PDF, opened in a new tab; only for signed-in admins). */}
+      {guide && (
       <a
         href={HELP_GUIDE}
         target="_blank"
@@ -50,6 +54,7 @@ export function AccountBlock({
         <CircleHelp aria-hidden size={18} />
         <span className={word}>Help: the user guide</span>
       </a>
+      )}
       <form action={signOut}>
         <button
           type="submit"

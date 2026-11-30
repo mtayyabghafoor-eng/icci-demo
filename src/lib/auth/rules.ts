@@ -140,6 +140,9 @@ export const HEALTH_PATH = "/api/health";
  * phone never carries one person's mode into the next person's scans.
  * (Names as in src/lib/stocktake/rules.ts and src/lib/places/room-register.ts.)
  */
+/** G1: who may open the user guide (it shows admin screens). Not the Library Operator. */
+export const MAY_READ_GUIDE = ["super_admin", "centre_admin", "finance"];
+
 export const SIGN_OUT_FORGETS = [
   "icci_stocktake",
   "icci_room_register",

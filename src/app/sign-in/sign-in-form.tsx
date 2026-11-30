@@ -7,12 +7,14 @@ export function SignInForm({ next }: { next: string }) {
   const [state, action] = useActionState<FormState, FormData>(signIn, { error: null });
   // F5: the password can be shown while typing it, to check it on a phone.
   const [show, setShow] = useState(false);
+  // G1: the email address stays in its box after a wrong password.
+  const [email, setEmail] = useState("");
   return (
     <form action={action} className="mt-6 space-y-5">
       <input type="hidden" name="next" value={next} />
       <label className="block">
         <span className="text-base font-semibold">Email address</span>
-        <input name="email" type="email" required autoComplete="username" className={fieldClass} />
+        <input name="email" type="email" required autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} className={fieldClass} />
       </label>
       <div className="relative">
         <label className="block">

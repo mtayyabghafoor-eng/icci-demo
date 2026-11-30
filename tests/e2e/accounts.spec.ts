@@ -59,8 +59,8 @@ async function firstSignIn(browser: Browser, email: string, password: string, pr
   // Typed here rather than with enterCode: that helper expects to leave the
   // sign-in pages, but the next step (choose your password) is one of them.
   if (secondsLeftInWindow() < 4) await page.waitForTimeout(secondsLeftInWindow() * 1000 + 500);
+  // G1: the code sends itself at 6 digits.
   await page.getByLabel("6-digit code").fill(totp(key));
-  await page.getByRole("button", { name: "Finish set-up" }).click();
   // Not in yet: their own password first.
   await expect(page).toHaveURL(/\/sign-in\/new-password/);
   await expect(page.getByRole("heading", { level: 1, name: "Choose Your Password" })).toBeVisible();
@@ -76,6 +76,7 @@ async function firstSignIn(browser: Browser, email: string, password: string, pr
   await expect(page).toHaveURL("/");
   await expect(page.getByTestId("signed-in-name")).toHaveText(/Finance Helper$/);
   await ctx.close();
+  return own;
 }
 
 test.describe("accounts and the audit log", () => {
@@ -115,7 +116,7 @@ test.describe("accounts and the audit log", () => {
     const project = info.project.name;
     await signInAs(page, superAdmin, "/accounts");
     const a = await addAccount(page, project);
-    await firstSignIn(browser, a.email, a.password, project);
+    const own = await firstSignIn(browser, a.email, a.password, project);
     await page.goto(`/accounts/${a.id}`);
 
     // Lost phone: two-factor reset, after "Are you sure?".
@@ -124,10 +125,20 @@ test.describe("accounts and the audit log", () => {
     await expect(page.getByTestId("notice")).toContainText("Two-factor reset");
     await expect(page.getByText("Authenticator to set up").first()).toBeVisible();
 
+    // G1: another device still signed in with the person's own password.
+    const other = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
+    expect((await other.auth.signInWithPassword({ email: a.email, password: own })).error).toBeNull();
+
     // Forgotten password: a new temporary one, shown once.
     await page.getByTestId("temporary-password-button").click();
     await confirmSheet(page);
     await expect(page.getByTestId("shown-once")).toBeVisible();
+    // G1: the badge changes at once (no reload), and the other device's
+    // sign-in has ended: it cannot be renewed.
+    await expect(page.getByText("Waiting for first sign-in").first()).toBeVisible();
+    expect((await other.auth.refreshSession()).error).not.toBeNull();
     await expect(page.getByTestId("temporary-password")).toHaveText(/^[A-Za-z2-9]{4}(-[A-Za-z2-9]{4}){3}$/);
     await s(page, "new-temporary-password", project);
 

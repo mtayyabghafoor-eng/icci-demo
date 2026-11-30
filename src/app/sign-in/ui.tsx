@@ -96,6 +96,17 @@ export const fieldClass =
  */
 export function CodeInput({ label }: { label: string }) {
   const [value, setValue] = useState("");
+  // G1: the code sends itself once all 6 digits are in (typed or pasted),
+  // once for each new code, so nobody has to find the button. It is sent
+  // after the box shows the tidied code, so the browser's own check passes.
+  const sentCode = useRef("");
+  const box = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (value.length === 6 && value !== sentCode.current) {
+      sentCode.current = value;
+      box.current?.form?.requestSubmit();
+    }
+  }, [value]);
   const [focused, setFocused] = useState(false);
   const digits = value.replace(/\D/g, "").slice(0, 6);
   return (
@@ -103,15 +114,19 @@ export function CodeInput({ label }: { label: string }) {
       <span className="text-base font-semibold">{label}</span>
       <span className="relative mt-2 block">
         <input
+          ref={box}
           name="code"
           required
           inputMode="numeric"
           autoComplete="one-time-code"
-          pattern="[0-9 ]{6,7}"
-          maxLength={7}
+          pattern="[0-9]{6}"
           autoFocus
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            // G1: only the digits are kept, so "123-456" or "123 456" pasted
+            // from an email or an app becomes 123456 and is accepted.
+            setValue(e.target.value.replace(/\D/g, "").slice(0, 6));
+          }}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           // Invisible but on top of the boxes, so a tap anywhere lands in it.
