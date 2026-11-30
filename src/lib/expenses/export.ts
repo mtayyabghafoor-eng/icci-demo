@@ -127,13 +127,15 @@ export function buildMonthExport(
     }));
 
   // Each correction: the values just before it (the claim, or the previous approved correction) out, its own in.
+  // G3: one order only, by the moment of approval as a time (not as text), then by number.
   const corrections: CorrectionLine[] = [];
-  const allCorrections = approved.filter((e) => e.kind === "correction").sort((a, b) => a.approved_at!.localeCompare(b.approved_at!) || a.id - b.id);
+  const order = (a: EntryRow, b: EntryRow) => Date.parse(a.approved_at!) - Date.parse(b.approved_at!) || a.id - b.id;
+  const allCorrections = approved.filter((e) => e.kind === "correction").sort(order);
   for (const c of allCorrections) {
     if (!inMonth(c.approved_at)) continue;
     const claim = claimById.get(c.corrects_id!);
     if (!claim) continue;
-    const before = [...allCorrections.filter((x) => x.corrects_id === c.corrects_id && (x.approved_at! < c.approved_at! || (x.approved_at === c.approved_at && x.id < c.id)))].pop() ?? claim;
+    const before = allCorrections.filter((x) => x.corrects_id === c.corrects_id && order(x, c) < 0).pop() ?? claim;
     const day = dublinDay(c.approved_at!);
     corrections.push(
       {
@@ -205,6 +207,19 @@ export function buildMonthExport(
     repaid_cents: repaymentLines.reduce((n, r) => n + r.total_cents, 0),
   };
 }
+
+/**
+ * G3: the repayments card's line. A month can have repayments withdrawn that
+ * were paid in an earlier month, so the net amount says what it is made of.
+ */
+export function repaidLine(lines: Pick<RepaymentLine, "kind" | "total_cents">[], euro: (cents: number) => string = defaultEuro): string {
+  const paid = lines.filter((l) => l.kind === "Paid").reduce((n, l) => n + l.total_cents, 0);
+  const back = lines.filter((l) => l.kind === "Withdrawn");
+  if (back.length === 0) return `${euro(paid)} paid back`;
+  const out = -back.reduce((n, l) => n + l.total_cents, 0);
+  return `${euro(paid)} paid back; ${back.length} withdrawn (${euro(out)}); ${euro(paid - out)} in all`;
+}
+const defaultEuro = (cents: number) => `${cents < 0 ? "-" : ""}€${(Math.abs(cents) / 100).toFixed(2)}`;
 
 /** Euro as a plain number a spreadsheet can add up ("-45.00" stays a number). */
 const num = (cents: number | null) => (cents == null ? "" : (cents / 100).toFixed(2));

@@ -138,6 +138,30 @@ describe("spend in the month", () => {
     expect(after.during.by_fund.reduce((n, x) => n + x.cents, 0)).toBe(after.during.spend_cents);
   });
 
+  it("G3: 'needing two approvers' counts the claim but shows its corrected amount", async () => {
+    const before = await report(await centre());
+    const { id, other, fund } = await approvedClaim(600000);
+    const second = await (await signedInClient(email("super.two"))).from("expense_decisions").insert({ claim_id: id, kind: "second_approved", fund_id: fund });
+    expect(second.error).toBeNull();
+    // A typing slip: €6,000 should have been €60.
+    const fix = await (await centre()).rpc("enter_expense_claim", {
+      p_amount_cents: 6000,
+      p_receipt_date: new Date().toISOString().slice(0, 10),
+      p_category_id: other,
+      p_description: null,
+      p_payment: "centre_direct",
+      p_suggested_fund_id: fund,
+      p_corrects_id: id,
+      p_correction_reason: "Test: an extra two noughts typed",
+    });
+    expect(fix.error).toBeNull();
+    expect((await (await centreB()).from("expense_decisions").insert({ claim_id: fix.data, kind: "approved", fund_id: fund })).error).toBeNull();
+    const after = await report(await centre());
+    const over = (r: Report) => r.during.over_amount as { count: number; cents: number };
+    expect(over(after).count - over(before).count).toBe(1);
+    expect(over(after).cents - over(before).cents).toBe(6000);
+  });
+
   it("a ticket's cost is never counted as spending", async () => {
     const before = await report(await centre());
     const c = await centre();

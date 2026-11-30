@@ -36,6 +36,9 @@ export const BACK_LISTS: Record<string, string> = {
   "/registers/funerals": "Funeral register",
   "/registers/shahada": "Shahada register",
   "/registers/nikah": "Nikah register",
+  // G3: the expense lists (any tab: "To repay", "All claims" with filters) and the search results.
+  "/expenses": "Expenses",
+  "/search": "Search results",
 };
 
 /** For a Back button's own address: the lists that lead to that kind of page. */
@@ -51,7 +54,11 @@ const STAND_INS: Record<string, string[]> = {
   "/registers/nikah": ["/registers/nikah"],
   "/library": ["/library", "/library/overview", "/library/on-loan", "/library/overdue", "/library/lost", "/library/most-borrowed"],
   "/library/borrowers": ["/library/borrowers", "/library/overview", "/library/on-loan", "/library/overdue"],
+  "/expenses": ["/expenses"],
+  "/expenses?tab=all": ["/expenses"],
 };
+// G3: anything opened from the search results goes back to them.
+for (const lists of Object.values(STAND_INS)) lists.push("/search");
 
 /** The browser tab's memory key. */
 export const BACK_MEMORY_KEY = "icci:last-list";

@@ -53,7 +53,24 @@ function clampZoom(z: number, fine: boolean | "exact") {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Math.round(z / step) * step));
 }
 
-export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: "ltr" | "rtl"; title: string; downloadName: string }) {
+export function FlipBook({
+  src,
+  dir,
+  title,
+  downloadName,
+  compact = false,
+}: {
+  src: string;
+  dir: "ltr" | "rtl";
+  title: string;
+  downloadName: string;
+  /**
+   * G3: inside a narrow column (a PDF receipt beside Approve): the page is
+   * not scrolled to the book when it opens, the keys work only while the
+   * book is being used, and the buttons are shown as icons.
+   */
+  compact?: boolean;
+}) {
   const rtl = dir === "rtl";
   const frame = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLDivElement>(null);
@@ -111,13 +128,16 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
     };
   }, [src]);
 
-  // Two pages side by side on wider screens, one on a phone.
+  // Two pages side by side when the book itself has the room (G3: its own
+  // width, not the screen's, so a book in a narrow column shows one page).
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 48rem)");
-    const set = () => setWide(wide.matches);
+    const f = frame.current;
+    if (!f) return;
+    const set = () => setWide(f.clientWidth >= 768);
     set();
-    wide.addEventListener("change", set);
-    return () => wide.removeEventListener("change", set);
+    const seen = new ResizeObserver(set);
+    seen.observe(f);
+    return () => seen.disconnect();
   }, []);
 
   // The room the book has: the whole width, and the screen's height below
@@ -269,6 +289,8 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement | null)?.closest("input, textarea, select")) return;
+      // G3: beside a form, only while the book is being used (or is full screen).
+      if (compact && !frame.current?.contains(document.activeElement) && !document.fullscreenElement) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === "+" || e.key === "=") zoomTo(zoomRef.current + 0.5, towardsPage());
       else if (e.key === "-" || e.key === "_") zoomTo(zoomRef.current - 0.5);
@@ -283,7 +305,7 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [go, rtl, last, zoomTo, towardsPage]);
+  }, [go, rtl, last, zoomTo, towardsPage, compact]);
 
   // Pinch (two fingers) and Ctrl + mouse wheel (also a laptop's touchpad pinch).
   const pinching = useRef(false);
@@ -383,10 +405,10 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
   // On a PC, once the book opens, bring it up under the top bar so it fills the screen.
   const shown = useRef(false);
   useEffect(() => {
-    if (!pages || shown.current || !wide) return;
+    if (!pages || shown.current || !wide || compact) return;
     shown.current = true;
     frame.current?.scrollIntoView({ block: "start" });
-  }, [pages, wide]);
+  }, [pages, wide, compact]);
 
   /** One page or two side by side (PC): keep the page being read in view. */
   const switchPages = () => {
@@ -478,12 +500,12 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
   const backButton = (
     <button type="button" onClick={() => go(false)} disabled={here === 0 || !!turn} className={buttonClass("outline")} aria-label="Previous page">
       <Back aria-hidden size={18} />
-      <span className="max-sm:sr-only">Previous</span>
+      <span className={compact ? "sr-only" : "max-sm:sr-only"}>Previous</span>
     </button>
   );
   const onButton = (
     <button type="button" onClick={() => go(true)} disabled={here >= last || !!turn} className={buttonClass("primary")} aria-label="Next page">
-      <span className="max-sm:sr-only">Next</span>
+      <span className={compact ? "sr-only" : "max-sm:sr-only"}>Next</span>
       <On aria-hidden size={18} />
     </button>
   );
@@ -551,14 +573,14 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
               {onePage ? "Two pages" : "One page"}
             </button>
           )}
-          <button type="button" className={ghost} onClick={toggleFull}>
+          <button type="button" className={ghost} onClick={toggleFull} title={compact && !full ? "Full screen" : undefined}>
             {full ? <Minimize2 aria-hidden size={18} /> : <Maximize2 aria-hidden size={18} />}
-            {full ? "Leave full screen" : "Full screen"}
+            <span className={compact && !full ? "sr-only" : undefined}>{full ? "Leave full screen" : "Full screen"}</span>
           </button>
           {/* F5: opened in a new tab, not saved into the computer's Downloads folder (shared computers). */}
-          <a href={src} target="_blank" rel="noopener" title={downloadName} className={ghost}>
+          <a href={src} target="_blank" rel="noopener" title={compact ? `Open the PDF (${downloadName})` : downloadName} className={ghost}>
             <Download aria-hidden size={18} />
-            Open the PDF
+            <span className={compact && !full ? "sr-only" : undefined}>Open the PDF</span>
           </a>
         </div>
       </div>
@@ -571,6 +593,9 @@ export function FlipBook({ src, dir, title, downloadName }: { src: string; dir: 
         <div ref={outer} className="relative w-full select-none rounded-2xl bg-gradient-to-b from-icci-green-dark to-icci-green-900 p-1.5 shadow-raised sm:p-2">
           <div
             ref={view}
+            // G3: can take the keyboard (arrows turn, + and − zoom) once clicked or tabbed to.
+            tabIndex={0}
+            aria-label={`${title}: the pages`}
             data-testid="flip-viewport"
             data-zoom={Math.round(zoom * 100) / 100}
             className={cx("relative rounded-md", zoomed ? "cursor-grab overflow-auto overscroll-contain active:cursor-grabbing" : "overflow-hidden")}

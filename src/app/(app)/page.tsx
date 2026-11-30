@@ -42,6 +42,7 @@ import { Suspense } from "react";
 import { ApprovalsBox, AttentionRow, CounterCard, HomeAction, Notice, QuickAction, QuietCounter, Skeleton } from "@/components/ui";
 import { requireAdmin, type CurrentAdmin } from "@/lib/auth/current-admin";
 import { GlobalSearch } from "@/components/shell/global-search";
+import { jumpRightsFor } from "@/lib/search/jump";
 import { maySearch } from "@/lib/search/everything";
 import { searchHint } from "@/lib/search/hint";
 import { ExpenseLinkNote } from "./expenses/link-note";
@@ -414,7 +415,7 @@ function Greeting({ me, line }: { me: CurrentAdmin; line: string }) {
     {/* D8: on a phone, the search box sits right under the greeting. */}
     {maySearch(me.roleCode) && (
       <div className="mt-4 md:hidden" data-testid="home-search">
-        <GlobalSearch placeholder={searchHint(me.roleCode)} big />
+        <GlobalSearch placeholder={searchHint(me.roleCode)} big jumps={jumpRightsFor(me.roleCode)} />
       </div>
     )}
     </>

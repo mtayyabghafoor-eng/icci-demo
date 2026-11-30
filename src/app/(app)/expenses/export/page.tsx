@@ -10,6 +10,7 @@ import { CannotSee, Card, CardTitle, LinkButton, Notice, PageHeader, PageShell }
 import { requireAdmin } from "@/lib/auth/current-admin";
 import { claimNumber, monthName, monthRange, recentMonths, todayInDublin } from "@/lib/expenses/claims";
 import { MAY_HANDLE_EXPENSES } from "@/lib/expenses/rules";
+import { repaidLine } from "@/lib/expenses/export";
 import { formatEuro } from "@/lib/items/rules";
 import { createClient } from "@/lib/supabase/server";
 import { loadMonthExport } from "./data";
@@ -93,7 +94,10 @@ async function Content({ searchParams }: { searchParams: PageProps<"/expenses/ex
           <p className="text-3xl font-bold tabular-nums" data-testid="export-repayments">
             {data.repayments.filter((r) => r.kind === "Paid").length}
           </p>
-          <p className="text-sm text-icci-ink-60">{formatEuro(data.repaid_cents)} paid back</p>
+          {/* G3: the amount always says what it is made of, so "0 repayments, -€80.00" never appears unexplained. */}
+          <p className="text-sm text-icci-ink-60" data-testid="export-repaid">
+            {repaidLine(data.repayments, formatEuro)}
+          </p>
         </Card>
       </div>
 

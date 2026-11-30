@@ -3,14 +3,49 @@
 // role can use, with Scan raised in the middle, and Menu, which opens every
 // link in the same groups as the PC sidebar. Hidden from tablet width up.
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { Logo } from "@/components/ui";
-import { activeLink, bottomBarFor } from "@/lib/ui/menu";
+import { activeLink, bottomBarFor, type BarLink } from "@/lib/ui/menu";
 import { cx } from "@/lib/ui/text";
 import { MENU_ICONS } from "./icons";
 import { MenuLinks } from "./menu-links";
+
+function Shortcut({ s, active }: { s: BarLink; active: boolean }) {
+  const Icon = MENU_ICONS[s.icon];
+  return (
+    <Link
+      href={s.href}
+      aria-current={active ? "page" : undefined}
+      className={cx(
+        "flex min-h-16 flex-col items-center justify-end gap-1 pb-2 text-xs font-semibold no-underline",
+        active ? "text-icci-green-dark!" : "text-icci-ink-60!",
+      )}
+    >
+      {s.raised ? (
+        <span className="-mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-icci-green-dark text-white shadow-raised ring-4 ring-white outline-2 outline-icci-gold">
+          <Icon aria-hidden size={26} strokeWidth={1.9} />
+        </span>
+      ) : (
+        <span className={cx("flex h-8 w-12 items-center justify-center rounded-full", active && "bg-icci-panel")}>
+          <Icon aria-hidden size={22} strokeWidth={1.9} />
+        </span>
+      )}
+      {s.label}
+    </Link>
+  );
+}
+
+/** A shortcut whose address has a tab: lit only on that tab (and the plain one on every other tab). */
+function TabShortcut({ s, pathname, otherTabs }: { s: BarLink; pathname: string; otherTabs: string[] }) {
+  const search = useSearchParams();
+  const [path, query] = s.href.split("?");
+  const want = new URLSearchParams(query ?? "").get("tab");
+  const tab = search.get("tab") ?? "";
+  const active = !s.raised && pathname === path && (want ? tab === want : !otherTabs.includes(tab));
+  return <Shortcut s={s} active={active} />;
+}
 
 export function BottomBar({ roleCode, account }: { roleCode: string; account: ReactNode }) {
   const pathname = usePathname();
@@ -37,29 +72,24 @@ export function BottomBar({ roleCode, account }: { roleCode: string; account: Re
       >
         <ul className="mx-auto flex max-w-lg items-end justify-around px-2">
           {shortcuts.map((s) => {
-            const Icon = MENU_ICONS[s.icon];
             const active = s.raised ? pathname === s.href : s.href === current && pathname !== "/scan";
+            // G3: shortcuts that differ only by a tab ("Expenses" and "To repay") light up by the tab too.
+            const tabbed = shortcuts.some((o) => o.href !== s.href && o.href.split("?")[0] === s.href.split("?")[0]);
             return (
               <li key={s.href} className="flex-1">
-                <Link
-                  href={s.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cx(
-                    "flex min-h-16 flex-col items-center justify-end gap-1 pb-2 text-xs font-semibold no-underline",
-                    active ? "text-icci-green-dark!" : "text-icci-ink-60!",
-                  )}
-                >
-                  {s.raised ? (
-                    <span className="-mt-5 flex h-14 w-14 items-center justify-center rounded-full bg-icci-green-dark text-white shadow-raised ring-4 ring-white outline-2 outline-icci-gold">
-                      <Icon aria-hidden size={26} strokeWidth={1.9} />
-                    </span>
-                  ) : (
-                    <span className={cx("flex h-8 w-12 items-center justify-center rounded-full", active && "bg-icci-panel")}>
-                      <Icon aria-hidden size={22} strokeWidth={1.9} />
-                    </span>
-                  )}
-                  {s.label}
-                </Link>
+                {tabbed ? (
+                  <Suspense fallback={<Shortcut s={s} active={false} />}>
+                    <TabShortcut
+                      s={s}
+                      pathname={pathname}
+                      otherTabs={shortcuts
+                        .filter((o) => o.href !== s.href && o.href.split("?")[0] === s.href.split("?")[0])
+                        .map((o) => new URLSearchParams(o.href.split("?")[1] ?? "").get("tab") ?? "")}
+                    />
+                  </Suspense>
+                ) : (
+                  <Shortcut s={s} active={active} />
+                )}
               </li>
             );
           })}

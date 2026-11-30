@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import { ArrowRight, SearchX } from "lucide-react";
 import { Card, CardTitle, EmptyState, PageHeader, Skeleton } from "@/components/ui";
 import { GlobalSearch } from "@/components/shell/global-search";
+import { jumpRightsFor } from "@/lib/search/jump";
 import { requireAdmin } from "@/lib/auth/current-admin";
 import { maySearch, searchEverything } from "@/lib/search/everything";
 import { searchHint } from "@/lib/search/hint";
@@ -43,7 +44,7 @@ async function Results({ searchParams }: { searchParams: PageProps<"/search">["s
     <>
       <PageHeader title={raw ? `Search: “${raw}”` : "Search"} subtitle="Everything your account may open, by name or words, or a label, ticket or claim number." />
       <div className="mb-6">
-        <GlobalSearch key={raw} placeholder={searchHint(me.roleCode)} big initial={raw} autoFocus={!raw} />
+        <GlobalSearch key={raw} placeholder={searchHint(me.roleCode)} big initial={raw} autoFocus={!raw} jumps={jumpRightsFor(me.roleCode)} />
       </div>
       {answer && (
         <div className="flex flex-col gap-5" data-testid="search-page-results">

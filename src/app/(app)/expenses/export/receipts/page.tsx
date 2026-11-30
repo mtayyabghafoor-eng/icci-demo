@@ -66,7 +66,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/expenses/ex
         {data.claims.map((c) => {
           const own = files.filter((f) => f.claim_id === c.id).sort((a, b) => a.position - b.position);
           return (
-            <li key={c.id} className="receipt-pack-page rounded-2xl border border-icci-line bg-white p-6 shadow-card print:rounded-none print:border-0 print:p-[12mm] print:shadow-none" data-testid="pack-claim">
+            <li key={c.id} className="receipt-pack-page rounded-2xl border border-icci-line bg-white p-6 shadow-card print:rounded-none print:border-0 print:p-0 print:shadow-none" data-testid="pack-claim">
               <h2 className="text-2xl font-bold text-icci-green-dark">
                 {claimNumber(c.id)} · {formatEuro(c.amount_cents)}
               </h2>
@@ -87,7 +87,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/expenses/ex
                       </p>
                     ) : (
                       // eslint-disable-next-line @next/next/no-img-element -- a private, short-lived link
-                      <img key={f.id} src={url.get(f.file_path)} alt={`${claimNumber(c.id)} receipt ${f.position}`} className="max-h-[220mm] max-w-full object-contain" />
+                      <img key={f.id} src={url.get(f.file_path)} alt={`${claimNumber(c.id)} receipt ${f.position}`} className="max-h-[220mm] max-w-full object-contain print:max-h-[205mm]" />
                     ),
                   )}
                 </div>

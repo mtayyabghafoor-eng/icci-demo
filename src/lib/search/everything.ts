@@ -8,7 +8,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cleanSearch } from "@/lib/items/rules";
 import { placeCode } from "@/lib/places/rules";
-import { codeJumpFor, jumpFor } from "./jump";
+import { codeJumpFor, jumpFor, jumpRightsFor } from "./jump";
 import { STATUS_LABEL } from "@/lib/tickets/rules";
 import { menuFor } from "@/lib/ui/menu";
 
@@ -52,7 +52,8 @@ const join = (...parts: Array<string | null>) => parts.filter(Boolean).join(" ·
 export async function searchEverything(supabase: SupabaseClient, raw: string, roleCode: string, each = 5): Promise<SearchAnswer> {
   const q = cleanSearch(raw);
   const kindsHere = new Set(searchKindsFor(roleCode));
-  const jump = jumpFor(raw) ?? codeJumpFor(raw, { tickets: kindsHere.has("tickets"), claims: kindsHere.has("claims") });
+  const rights = jumpRightsFor(roleCode);
+  const jump = jumpFor(raw, rights) ?? codeJumpFor(raw, { tickets: kindsHere.has("tickets"), claims: kindsHere.has("claims"), labels: rights.labels });
   if (q.length < 2) return { q, jump, groups: [] };
   // A number alone, or with its T- or EXP- in front, also finds that ticket or claim.
   const number = raw.trim().match(/^(?:T-?|EXP-?)?0*(\d{1,7})$/i)?.[1] ?? null;
@@ -60,6 +61,7 @@ export async function searchEverything(supabase: SupabaseClient, raw: string, ro
   const n = each + 1;
   const kinds = new Set(searchKindsFor(roleCode));
   const digits = raw.replace(/[\s-]/g, "");
+  let companyName = new Map<string, string>();
 
   const ask: Record<GroupKey, () => PromiseLike<{ data: Row[] | null }>> = {
     items: () =>
@@ -96,14 +98,27 @@ export async function searchEverything(supabase: SupabaseClient, raw: string, ro
         .or([`description.ilike.${like}`, ...(number ? [`id.eq.${Number(number)}`] : [])].join(","))
         .order("id", { ascending: false })
         .limit(n),
-    claims: () =>
-      supabase
-        .from("expense_claims")
-        .select("id, description, paid_to_text, amount_cents")
-        .eq("kind", "claim")
-        .or([`description.ilike.${like}`, `paid_to_text.ilike.${like}`, ...(number ? [`id.eq.${Number(number)}`] : [])].join(","))
+    // G3: also by the company paid when it was chosen from Companies (not
+    // typed), and with the amount as it stands after any correction.
+    claims: async () => {
+      const { data: all } = await supabase.rpc("expense_companies");
+      const word = q.toLowerCase();
+      const matching = ((all ?? []) as { id: string; name: string }[]).filter((c) => c.name.toLowerCase().includes(word)).slice(0, 30);
+      companyName = new Map(((all ?? []) as { id: string; name: string }[]).map((c) => [c.id, c.name]));
+      return supabase
+        .from("expense_claim_list")
+        .select("id, description, paid_to_text, paid_to_company_id, current_amount_cents")
+        .or(
+          [
+            `description.ilike.${like}`,
+            `paid_to_text.ilike.${like}`,
+            ...(matching.length ? [`paid_to_company_id.in.(${matching.map((c) => c.id).join(",")})`] : []),
+            ...(number ? [`id.eq.${Number(number)}`] : []),
+          ].join(","),
+        )
         .order("id", { ascending: false })
-        .limit(n),
+        .limit(n);
+    },
     vehicles: () =>
       supabase
         .from("vehicles")
@@ -126,7 +141,10 @@ export async function searchEverything(supabase: SupabaseClient, raw: string, ro
     claims: (r) => ({
       href: `/expenses/${r.id}`,
       title: `EXP-${String(r.id).padStart(4, "0")} ${String(r.description ?? "").slice(0, 70)}`,
-      detail: join(str(r.paid_to_text), typeof r.amount_cents === "number" ? `€${(r.amount_cents / 100).toFixed(2)}` : null),
+      detail: join(
+        str(r.paid_to_text) ?? (typeof r.paid_to_company_id === "string" ? (companyName.get(r.paid_to_company_id) ?? null) : null),
+        typeof r.current_amount_cents === "number" ? `€${(r.current_amount_cents / 100).toFixed(2)}` : null,
+      ),
     }),
   };
 

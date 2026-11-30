@@ -268,7 +268,7 @@ describe("entering a claim", () => {
     expect((await row(id)).amount_cents).toBe(4500);
   });
 
-  it("is withdrawn only by whoever entered it, with a reason, while still waiting", async () => {
+  it("is withdrawn only by whoever entered it, with a reason, until it is fully approved", async () => {
     const c = await centre();
     const id = await newClaim(c);
     expect((await decide(await centreB(), id, "withdrawn", { note: "not mine" })).error?.message).toMatch(/only the person who entered/i);
@@ -280,6 +280,14 @@ describe("entering a claim", () => {
     const approved = await newClaim(c);
     await approve(await centreB(), approved);
     expect((await decide(c, approved, "withdrawn", { note: "too late" })).error?.message).toMatch(/still waiting/i);
+
+    // G3: while it waits for its second approval it can still be withdrawn.
+    const big = await newClaim(c, { amount: 60000 });
+    await approve(await centreB(), big);
+    expect((await row(big)).state).toBe("second");
+    expect((await decide(await centreB(), big, "withdrawn", { note: "not mine" })).error?.message).toMatch(/only the person who entered/i);
+    expect((await decide(c, big, "withdrawn", { note: "Wrong amount typed" })).error).toBeNull();
+    expect((await row(big)).state).toBe("withdrawn");
   });
 
   it("'Enter again' copies a withdrawn or rejected claim once, with the same receipt files", async () => {
@@ -392,6 +400,44 @@ describe("approving and rejecting", () => {
     expect((await row(over)).state).toBe("second");
   });
 
+  // G3 (owner's choice 2A): with only three or four admins, everyone left
+  // could be involved. The first approver may still reject, so no claim
+  // stays stuck; the second approval itself must still come from another.
+  it("the first approver may reject while it waits for its second approval", async () => {
+    const id = await newClaim(await centre(), { amount: 80000 });
+    await approve(await centreB(), id);
+    expect((await decide(await centreB(), id, "second_approved", { fund_id: (await ids()).unrestricted })).error?.message).toMatch(/first approval/i);
+    expect((await decide(await centreB(), id, "rejected")).error?.message).toMatch(/needs a reason/i);
+    expect((await decide(await centreB(), id, "rejected", { note: "Test: the Board said no" })).error).toBeNull();
+    expect((await row(id)).state).toBe("rejected");
+  });
+
+  it("a correction waiting for its second approval is never stuck either", async () => {
+    const id = await newClaim(await centre(), { amount: 2500 });
+    await approve(await centreB(), id);
+    const l = await ids();
+    const r = await row(id);
+    const { data: fix, error } = await (await superB()).rpc("enter_expense_claim", {
+      p_amount_cents: 90000,
+      p_receipt_date: r.current_receipt_date,
+      p_category_id: r.current_category_id,
+      p_description: null,
+      p_payment: r.payment,
+      p_paid_by_person_id: r.paid_by_person_id,
+      p_suggested_fund_id: r.current_fund_id ?? l.unrestricted,
+      p_corrects_id: id,
+      p_correction_reason: "Typed the wrong amount",
+    });
+    expect(error).toBeNull();
+    await approve(await financeB(), fix as number);
+    expect((await entry(fix as number)).state).toBe("second");
+    // Whoever entered the claim being corrected still cannot reject it.
+    expect((await decide(await centre(), fix as number, "rejected", { note: "Test: no" })).error?.message).toMatch(/you entered the claim this corrects/i);
+    // Whoever entered the correction withdraws it, and a new one can be entered.
+    expect((await decide(await superB(), fix as number, "withdrawn", { note: "Test: wrong figure" })).error).toBeNull();
+    expect((await entry(fix as number)).state).toBe("withdrawn");
+  });
+
   it("two approvals at the same moment: only one is kept", async () => {
     const id = await newClaim(await centre());
     const fund = (await ids()).unrestricted;
@@ -420,6 +466,28 @@ describe("approving and rejecting", () => {
     expect(after.linked).toBe(true);
     const unlinked = (await (await financeA()).rpc("expense_counters")).data![0];
     expect(unlinked).toMatchObject({ for_me: 0, linked: false });
+  });
+
+  it("G3: the Home counter leaves out a correction of a claim this admin entered", async () => {
+    const id = await newClaim(await centreB(), { amount: 3000 });
+    await approve(await centre(), id);
+    const before = (await (await centreB()).rpc("expense_counters")).data![0];
+    const r = await row(id);
+    const { error } = await (await superB()).rpc("enter_expense_claim", {
+      p_amount_cents: 2800,
+      p_receipt_date: r.current_receipt_date,
+      p_category_id: r.current_category_id,
+      p_description: null,
+      p_payment: r.payment,
+      p_paid_by_person_id: r.paid_by_person_id,
+      p_suggested_fund_id: r.current_fund_id ?? (await ids()).unrestricted,
+      p_corrects_id: id,
+      p_correction_reason: "Typed the wrong amount",
+    });
+    expect(error).toBeNull();
+    const after = (await (await centreB()).rpc("expense_counters")).data![0];
+    expect(after.waiting - before.waiting).toBe(1);
+    expect(after.for_me - before.for_me).toBe(0);
   });
 });
 

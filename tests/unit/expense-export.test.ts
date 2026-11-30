@@ -6,7 +6,7 @@
 // safe to open in a spreadsheet.
 import { describe, expect, it } from "vitest";
 import type { EntryRow } from "@/lib/expenses/claims";
-import { buildMonthExport, monthCsv, monthFileName, type ExportNames, type RepaymentLink, type RepaymentRow } from "@/lib/expenses/export";
+import { buildMonthExport, monthCsv, monthFileName, repaidLine, type ExportNames, type RepaymentLink, type RepaymentRow } from "@/lib/expenses/export";
 
 const names: ExportNames = {
   personName: (id) => (id ? `Person ${id}` : ""),
@@ -115,6 +115,27 @@ describe("one month's file", () => {
       ["Paid", 5400],
     ]);
     expect(nov.repaid_cents).toBe(900);
+  });
+
+  it("G3: the repayments line says what a net amount is made of", () => {
+    expect(repaidLine(nov.repayments)).toBe("€54.00 paid back; 1 withdrawn (€45.00); €9.00 in all");
+    expect(repaidLine(oct.repayments)).toBe("€45.00 paid back");
+    // A month with no new repayment and one withdrawn: never "-€80.00 paid back" on its own.
+    expect(repaidLine([{ kind: "Withdrawn", total_cents: -8000 }])).toBe("€0.00 paid back; 1 withdrawn (€80.00); -€80.00 in all");
+  });
+
+  it("G3: corrections approved in the same second, with and without fractions, are put in one order", () => {
+    const claim = entry({ approved_at: "2026-11-02T09:00:00Z", amount_cents: 1000 });
+    const first = entry({ kind: "correction", corrects_id: claim.id, amount_cents: 1100, approved_at: "2026-11-03T10:00:00+00:00" });
+    const second = entry({ kind: "correction", corrects_id: claim.id, amount_cents: 1200, approved_at: "2026-11-03T10:00:00.5+00:00" });
+    const m = buildMonthExport("2026-11", [claim, second, first], new Map(), [], [], names);
+    const mine = m.corrections.filter((c) => c.claim === claim.id).map((c) => [c.correction, c.line, c.amount_cents]);
+    expect(mine).toEqual([
+      [first.id, "Taken out", -1000],
+      [first.id, "Put in", 1100],
+      [second.id, "Taken out", -1100],
+      [second.id, "Put in", 1200],
+    ]);
   });
 
   it("the CSV has the three parts, amounts as plain numbers (minus included), and text made safe", () => {

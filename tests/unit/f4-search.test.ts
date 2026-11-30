@@ -2,7 +2,7 @@
 // for a role whose menu has tickets or expenses; Finance searches claims only.
 import { describe, expect, it } from "vitest";
 import { maySearch, searchKindsFor } from "@/lib/search/everything";
-import { codeJumpFor } from "@/lib/search/jump";
+import { codeJumpFor, jumpFor, jumpRightsFor } from "@/lib/search/jump";
 
 describe("ticket and claim numbers", () => {
   const both = { tickets: true, claims: true };
@@ -20,6 +20,20 @@ describe("ticket and claim numbers", () => {
   it("only for a role that may open them", () => {
     expect(codeJumpFor("T-0086", { tickets: false, claims: true })).toBeNull();
     expect(codeJumpFor("EXP-0148", { tickets: true, claims: false })).toBeNull();
+  });
+});
+
+describe("G3: Finance's box asks for a claim number", () => {
+  it("a plain number is a claim for Finance, a label for everyone who opens labels", () => {
+    const finance = jumpRightsFor("finance");
+    expect(finance).toEqual({ labels: false, places: false });
+    expect(jumpFor("148", finance)).toBeNull();
+    expect(jumpFor("PL-0007", finance)).toBeNull();
+    expect(codeJumpFor("148", { tickets: false, claims: true, labels: finance.labels })).toEqual({ href: "/expenses/148", text: "Open claim EXP-0148" });
+    const centre = jumpRightsFor("centre_admin");
+    expect(centre.labels).toBe(true);
+    expect(jumpFor("148", centre)?.href).toMatch(/^\/l\/ICCI-000148$/);
+    expect(codeJumpFor("148", { tickets: true, claims: true, labels: true })).toBeNull();
   });
 });
 

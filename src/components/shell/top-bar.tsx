@@ -14,6 +14,7 @@ import { BACK_SLOT_ID } from "@/components/ui/back-link";
 import { searchHint } from "@/lib/search/hint";
 import { whereAmI } from "@/lib/ui/menu";
 import { GlobalSearch } from "./global-search";
+import { jumpRightsFor } from "@/lib/search/jump";
 
 export function TopBar({ canSearch, roleCode }: { canSearch: boolean; roleCode: string }) {
   const path = usePathname();
@@ -38,7 +39,7 @@ export function TopBar({ canSearch, roleCode }: { canSearch: boolean; roleCode: 
         {canSearch && (
           <>
             <div className="hidden md:block">
-              <GlobalSearch placeholder={searchHint(roleCode)} slashKey />
+              <GlobalSearch placeholder={searchHint(roleCode)} slashKey jumps={jumpRightsFor(roleCode)} />
             </div>
             {/* Phone: the search page, one tap away (not shown on the search page itself). */}
             {path !== "/search" && (

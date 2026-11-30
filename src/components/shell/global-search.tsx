@@ -9,7 +9,7 @@ import { Search, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { SearchAnswer } from "@/lib/search/everything";
-import { jumpFor } from "@/lib/search/jump";
+import { jumpFor, type JumpRights } from "@/lib/search/jump";
 import { cx } from "@/lib/ui/text";
 
 type Option = { id: string; href: string; title: string; detail: string | null; group: string | null };
@@ -20,6 +20,7 @@ export function GlobalSearch({
   slashKey = false,
   initial = "",
   autoFocus = false,
+  jumps,
 }: {
   placeholder: string;
   big?: boolean;
@@ -27,6 +28,8 @@ export function GlobalSearch({
   /** F0: the results page keeps what was searched, so a typo is fixed, not retyped. */
   initial?: string;
   autoFocus?: boolean;
+  /** G3: what a typed code may open straight away for this role (Finance: neither labels nor places). */
+  jumps: JumpRights;
 }) {
   const router = useRouter();
   const id = useId();
@@ -82,13 +85,13 @@ export function GlobalSearch({
   const options = useMemo<Option[]>(() => {
     if (!q) return [];
     const out: Option[] = [];
-    const jump = jumpFor(q) ?? shown?.jump ?? null;
+    const jump = jumpFor(q, jumps) ?? shown?.jump ?? null;
     if (jump) out.push({ id: `${id}-jump`, href: jump.href, title: jump.text, detail: null, group: null });
     for (const g of shown?.groups ?? []) g.hits.forEach((h, i) => out.push({ id: `${id}-${g.key}-${i}`, ...h, group: g.title }));
     if (q.length >= 2) out.push({ id: `${id}-all`, href: `/search?q=${encodeURIComponent(q)}`, title: `See all results for “${q}”`, detail: null, group: null });
     return out;
-  }, [shown, q, id]);
-  const listOpen = open && options.length > 0 && (q.length >= 2 || !!jumpFor(q));
+  }, [shown, q, id, jumps]);
+  const listOpen = open && options.length > 0 && (q.length >= 2 || !!jumpFor(q, jumps));
   // (The server's answer carries the role's own jump: a ticket or claim number.)
 
   const openHref = (href: string) => {
@@ -103,7 +106,7 @@ export function GlobalSearch({
     if (active >= 0 && options[active]) return openHref(options[active].href);
     // A label number or place code opens straight away, as before; so does a
     // ticket or claim number the server recognised for this role (F4).
-    const jump = jumpFor(q) ?? shown?.jump ?? null;
+    const jump = jumpFor(q, jumps) ?? shown?.jump ?? null;
     if (jump) return openHref(jump.href);
     openHref(`/search?q=${encodeURIComponent(q)}`);
   };

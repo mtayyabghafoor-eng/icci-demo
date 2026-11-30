@@ -94,7 +94,9 @@ export function ClaimForm({
     if (!lost) for (const f of files.current) data.append("receipt", f);
     if (confirmDuplicate.current) data.set("confirm_duplicate", "yes");
     if (then.current) data.set("then", then.current);
-    if (keep && !files.current.length) data.set("keep_files", "yes");
+    // G3: "Receipt lost" wins over "Keep the receipt file" (that box is hidden
+    // while "Receipt lost" is ticked, so it must not count).
+    if (keep && !lost && !files.current.length) data.set("keep_files", "yes");
     confirmDuplicate.current = false;
     startTransition(() => send(data));
   };

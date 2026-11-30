@@ -313,6 +313,26 @@ export function mayDecide(
   return { ok: true };
 }
 
+/**
+ * G3 (migration 0063): may this account reject now? The same as approving,
+ * except that the first approver may still reject while a claim waits for
+ * its second approval, so no claim stays stuck.
+ */
+export function mayReject(
+  me: string,
+  linked: boolean,
+  claim: { state: ClaimState; created_by: string | null; first_by: string | null },
+  payerIsMe: boolean,
+  correctsEnteredBy: string | null = null,
+): { ok: true } | { ok: false; why: string } {
+  return mayDecide(me, linked, { ...claim, first_by: null }, payerIsMe, correctsEnteredBy);
+}
+
+/** G3: whoever entered a claim may withdraw it until it is fully approved. */
+export function mayWithdraw(me: string, claim: { state: ClaimState; created_by: string | null }): boolean {
+  return (claim.state === "waiting" || claim.state === "second") && claim.created_by === me;
+}
+
 /** "2026-11" → the first day of that month and of the next, for date filters. */
 export function monthRange(month: string): { from: string; to: string } | null {
   const m = month.match(/^(\d{4})-(\d{2})$/);

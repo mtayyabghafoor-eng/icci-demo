@@ -7,6 +7,8 @@ import {
   claimNumber,
   friendlyClaimError,
   mayDecide,
+  mayReject,
+  mayWithdraw,
   monthName,
   monthRange,
   parseClaimForm,
@@ -146,6 +148,18 @@ describe("who may decide (what the screen offers)", () => {
     expect(mayDecide("you", true, { ...claim, created_by: "them" }, false, "you")).toMatchObject({ ok: false, why: expect.stringMatching(/claim this corrects/i) });
     expect(mayDecide("you", true, { ...claim, created_by: "them" }, false, "someone else")).toEqual({ ok: true });
     expect(mayDecide("you", true, { state: "approved", created_by: "them", first_by: "x" }, false).ok).toBe(false);
+  });
+
+  it("G3: the first approver may still reject; whoever entered it may withdraw until fully approved", () => {
+    const second = { state: "second" as const, created_by: "them", first_by: "you" };
+    expect(mayReject("you", true, second, false)).toEqual({ ok: true });
+    expect(mayReject("them", true, second, false).ok).toBe(false);
+    expect(mayReject("you", true, second, true).ok).toBe(false);
+    expect(mayReject("you", true, second, false, "you").ok).toBe(false);
+    expect(mayWithdraw("them", second)).toBe(true);
+    expect(mayWithdraw("them", { ...second, state: "waiting" })).toBe(true);
+    expect(mayWithdraw("you", second)).toBe(false);
+    expect(mayWithdraw("them", { ...second, state: "approved" })).toBe(false);
   });
 
   it("the database's plain refusals reach the screen; technical ones do not", () => {

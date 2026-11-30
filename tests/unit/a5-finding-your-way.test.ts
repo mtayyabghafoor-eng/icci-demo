@@ -127,6 +127,14 @@ describe("A5: Back returns to the list you came from", () => {
     expect(backTarget(people, "/people/vetting?status=attention")).toEqual({ href: "/people/vetting?status=attention", name: "Garda vetting" });
     expect(backTarget(items, "/assets/register?place=x")).toEqual({ href: "/assets/register?place=x", name: "Asset register" });
   });
+  it("G3: from a claim, back to the Expenses tab or the search results you came from", () => {
+    const claims = { href: "/expenses", name: "Expenses" };
+    expect(backTarget(claims, "/expenses?tab=repay")).toEqual({ href: "/expenses?tab=repay", name: "Expenses" });
+    expect(backTarget({ href: "/expenses?tab=all", name: "Expenses" }, "/expenses?tab=all&q=ESB")).toEqual({ href: "/expenses?tab=all&q=ESB", name: "Expenses" });
+    expect(backTarget(claims, "/search?q=EXP-0148")).toEqual({ href: "/search?q=EXP-0148", name: "Search results" });
+    expect(backTarget(items, "/search?q=chair")).toEqual({ href: "/search?q=chair", name: "Search results" });
+    expect(memoryAction("/expenses", ["/expenses"])).toBe("remember");
+  });
   it("never goes back to the page you are on", () => {
     const policies = { href: "/policies", name: "Policies" };
     expect(backTarget(policies, "/policies/grid?status=attention", "/policies/grid")).toEqual(policies);

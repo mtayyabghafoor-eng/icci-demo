@@ -7,7 +7,7 @@
 // shortcuts, and the Library Operator kept out. Every screen is saved to
 // docs/screens/.
 import { expect, test, type Page } from "@playwright/test";
-import { SEED_ADMINS, seedAdmin } from "../../scripts/seed-data.mts";
+import { samplePdfPages, SEED_ADMINS, seedAdmin } from "../../scripts/seed-data.mts";
 import { testAuthenticatorSecret } from "../../scripts/test-authenticators.mts";
 import { apiAs, completeSignIn, confirmSheet, expectSignInPage, shot, signInWithEmailCode } from "./helpers";
 
@@ -158,6 +158,55 @@ test("whoever entered a claim withdraws it and enters it again, the receipt carr
   await expect(shown(page, "claim-status")).toContainText("Waiting");
   await expect(shown(page, "receipt-files").locator("img")).toHaveCount(1);
   await expect(page.getByText(`EXP-${String(id).padStart(4, "0")}`).first()).toBeVisible();
+});
+
+// G3: "Enter again" keeps the receipt file ticked; ticking "Receipt lost"
+// hides that box and must also switch it off, or saving always failed.
+test("'Enter again' with 'Receipt lost' ticked saves as a claim with no receipt", async ({ page }) => {
+  const id = await claimByApi();
+  await signInAs(page, centre, `/expenses/${id}`);
+  await page.getByText("Something wrong? Withdraw it").click();
+  await page.getByTestId("form-withdraw").getByLabel("Why are you withdrawing it?").fill("Test: the receipt was for something else");
+  await page.getByTestId("withdraw").click();
+  await confirmSheet(page);
+  await page.getByRole("link", { name: "Enter again" }).click();
+  await expect(shown(page, "keep-files")).toBeChecked();
+  await page.getByLabel("Amount on the receipt (€)").fill(oddAmount());
+  await page.getByTestId("receipt-lost").check();
+  await page.getByLabel(/why is there no receipt/i).fill("Test: the real receipt was lost");
+  await page.getByRole("button", { name: "Save claim" }).click();
+  await expect(shown(page, "claim-status")).toContainText("No receipt");
+  await expect(page.getByTestId("form-error")).toHaveCount(0);
+});
+
+// G3: a PDF receipt beside Approve shows one page at a time in its column,
+// does not move the page down when it opens, and leaves the keys alone.
+test("a PDF receipt beside Approve: one page in its column, the page stays at the top", async ({ page }, info) => {
+  const c = await apiAs(centre.email);
+  const path = `claims/${new Date().toISOString().slice(0, 7)}/${crypto.randomUUID()}-receipt-1.pdf`;
+  const pdf = samplePdfPages([["Test receipt page 1", "Made-up shop"], ["Test receipt page 2", "Total EUR 12.00"]]);
+  expect((await c.storage.from("expense-receipts").upload(path, pdf, { contentType: "application/pdf" })).error).toBeNull();
+  const { data: cats } = await c.from("expense_categories").select("id").eq("name", "Other").single();
+  const { data: id, error } = await c.rpc("enter_expense_claim", {
+    p_amount_cents: 1200 + Math.floor(Math.random() * 900),
+    p_receipt_date: new Date().toISOString().slice(0, 10),
+    p_category_id: cats!.id,
+    p_description: `Test run ${Date.now().toString(36)} PDF receipt`,
+    p_payment: "centre_direct",
+    p_paid_by_person_id: null,
+    p_files: [path],
+  });
+  expect(error).toBeNull();
+  await signInAs(page, second, `/expenses/${id}`);
+  const book = page.getByTestId("receipt-book").getByTestId("flip-book").filter({ visible: true });
+  await expect(book.getByRole("img", { name: "Page 1 of 2" })).toBeVisible();
+  await expect(book.getByTestId("flip-page-line")).toHaveText("Page 1 of 2");
+  await expect(book.getByTestId("pages-switch")).toHaveCount(0);
+  expect(await page.evaluate(() => window.scrollY)).toBeLessThan(50);
+  // The End key is the page's own again (it used to jump the book to its end).
+  await page.keyboard.press("End");
+  await expect(book.getByTestId("flip-page-line")).toHaveText("Page 1 of 2");
+  await shot(page, "pdf-receipt-beside-approve", info.project.name, "g3");
 });
 
 test("a claim with a lost receipt is marked 'No receipt'", async ({ page }, info) => {

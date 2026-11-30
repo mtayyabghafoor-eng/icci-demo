@@ -12,6 +12,8 @@ import { requireAdmin } from "@/lib/auth/current-admin";
 import {
   claimNumber,
   mayDecide,
+  mayReject,
+  mayWithdraw,
   METHOD_LABEL,
   PAYMENT_SHORT,
   RECEIPT_BUCKET,
@@ -114,6 +116,7 @@ async function Content(props: { params: PageProps<"/expenses/[id]">["params"]; s
   const isCorrection = entry.kind === "correction";
   const payerIsMe = Boolean(entry.paid_by_person_id && names.me?.id === entry.paid_by_person_id);
   const decide = mayDecide(me.id, linked, entry, payerIsMe, isCorrection ? claim.created_by : null);
+  const reject = mayReject(me.id, linked, entry, payerIsMe, isCorrection ? claim.created_by : null);
   // Whoever entered the claim, or an approved correction of it, never records
   // or withdraws its repayment (migration 0053).
   const enteredByMe = claim.created_by === me.id || corrections.some((c) => c.state === "approved" && c.created_by === me.id);
@@ -295,7 +298,7 @@ async function Content(props: { params: PageProps<"/expenses/[id]">["params"]; s
                     {pdf && (
                       // F6: read right here, beside the Approve box, with zoom and page turning.
                       <div data-testid="receipt-book">
-                        <FlipBook src={`/expenses/${claimId}/receipts/${f.id}/pdf`} dir="ltr" title={`Receipt ${f.position}`} downloadName={name} />
+                        <FlipBook src={`/expenses/${claimId}/receipts/${f.id}/pdf`} dir="ltr" title={`Receipt ${f.position}`} downloadName={name} compact />
                       </div>
                     )}
                     <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
@@ -337,10 +340,21 @@ async function Content(props: { params: PageProps<"/expenses/[id]">["params"]; s
                   </details>
                 </div>
               ) : (
-                <p data-testid="cannot-decide">{decide.why}</p>
+                <>
+                  <p data-testid="cannot-decide">{decide.why}</p>
+                  {/* G3: the first approver may still reject, so no claim stays stuck. */}
+                  {reject.ok && (
+                    <details className="mt-3">
+                      <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-icci-error">Reject this claim</summary>
+                      <div className="pt-2">
+                        <ReasonForm claimId={entry.id} kind="rejected" />
+                      </div>
+                    </details>
+                  )}
+                </>
               )}
               {entry.state === "second" && <p className="mt-3 text-sm text-icci-ink-60">First approval by {names.accountName(entry.first_by)}.</p>}
-              {entry.state === "waiting" && entry.created_by === me.id && (
+              {mayWithdraw(me.id, entry) && (
                 <details className="mt-4 border-t border-icci-panel pt-3">
                   <summary className="inline-flex min-h-11 cursor-pointer items-center font-semibold text-icci-green">Something wrong? Withdraw it</summary>
                   <div className="pt-2">
