@@ -153,7 +153,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/stock/count
               {rows.length} item{rows.length === 1 ? "" : "s"}. Type what you find on each shelf. Leave a box empty to skip it.
               The count is saved only when you press <strong>Save count</strong>.
             </p>
-            <WeeklyCountForm key={`${chosen.id}-${saved}`} roomId={chosen.id} rows={rows} />
+            <WeeklyCountForm key={`${chosen.id}-${saved}-${typeof params.at === "string" ? params.at : ""}`} roomId={chosen.id} rows={rows} />
           </>
         ))}
     </>

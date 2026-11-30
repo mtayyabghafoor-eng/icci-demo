@@ -114,7 +114,8 @@ async function Content({ params, searchParams }: Pick<PageProps<"/registers/[kin
           </LinkButton>
         }
       />
-      <form action={findInRegister.bind(null, kind)} data-folded="true" className="list-filters grid gap-3 sm:grid-cols-[2fr_1fr_1fr]" role="search" aria-label={`Find in the ${cfg.title.toLowerCase()}`}>
+      {/* G5: drawn afresh for each search, so its boxes and the phone's filter pills show the search now shown. */}
+      <form key={`${year ?? ""}-${show}-${q ?? ""}`} action={findInRegister.bind(null, kind)} data-folded="true" className="list-filters grid gap-3 sm:grid-cols-[2fr_1fr_1fr]" role="search" aria-label={`Find in the ${cfg.title.toLowerCase()}`}>
         <label>
           <span className="font-semibold">Name or number</span>
           <input key={q} dir="auto" name="q" defaultValue={q} className={fieldClass} />

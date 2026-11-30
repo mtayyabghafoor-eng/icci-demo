@@ -95,6 +95,10 @@ test("take a ticket from open to closed, marking the asset repaired, then reopen
   await note.getByRole("textbox", { name: "Note" }).fill("Test: new hinge ordered");
   await note.getByRole("button", { name: "Add note" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Note added." })).toBeVisible();
+  // G5: the note form starts empty again, so a second note never repeats the first.
+  const again = await openFold(page, "fold-note");
+  await expect(again.getByRole("textbox", { name: "Note" })).toHaveValue("");
+  await expect(again.getByRole("img", { name: "Preview of the new photo" })).toHaveCount(0);
   await s(page, "ticket-in-progress", project);
 
   // Close, with a cost, marking the asset repaired: now the main button.

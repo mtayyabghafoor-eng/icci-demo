@@ -68,6 +68,8 @@ async function Content({ params, searchParams }: { params: PageProps<"/rota/prin
 
   return (
     <div className="rota-print-page">
+      {/* G5: Safari and iPhone printing ignore named pages (globals.css); this plain rule, only on this page, turns it landscape there too. */}
+      <style>{"@media print { @page { size: A4 landscape; margin: 8mm; } }"}</style>
       <div className="print:hidden">
         <BackLink href={`/rota?week=${monday}`}>{weekTitle(monday)}</BackLink>
         {query.new === "1" && (

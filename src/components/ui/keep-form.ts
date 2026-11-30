@@ -29,6 +29,7 @@ export function useKeepForm<S>(dispatch: (data: FormData) => void, state: S, pen
   useEffect(() => {
     if (!sent.current || pending) return;
     sent.current = false;
+    delete ref.current?.dataset.sending;
     // A new answer with a problem: keep everything. No new answer means
     // the server moved on (a redirect), and a new answer without a
     // problem is a success: empty the form as React used to.
@@ -45,6 +46,9 @@ export function useKeepForm<S>(dispatch: (data: FormData) => void, state: S, pen
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | HTMLInputElement | null;
     if (submitter?.name) data.set(submitter.name, submitter.value);
     sent.current = true;
+    // G5: every button of the form is greyed out until the answer comes
+    // (globals.css, form[data-sending]), including an "Are you sure?" button.
+    e.currentTarget.dataset.sending = "yes";
     before.current = state;
     startTransition(() => dispatch(data));
   }

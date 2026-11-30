@@ -970,3 +970,13 @@ a.list-card:hover {
     display: none;
   }
 }
+
+/*
+  G5: while a form is being saved (src/components/ui/keep-form.ts), its
+  buttons are greyed out and cannot be pressed again.
+*/
+form[data-sending] button {
+  pointer-events: none;
+  opacity: 0.6;
+  cursor: progress;
+}

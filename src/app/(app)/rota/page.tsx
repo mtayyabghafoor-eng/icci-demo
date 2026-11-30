@@ -208,9 +208,9 @@ async function Content({ searchParams }: { searchParams: PageProps<"/rota">["sea
   for (const w of warnings) ctx.warnings.set(w.assignment_id, [...(ctx.warnings.get(w.assignment_id) ?? []), w]);
   const days = weekDays(monday);
   // F5 (owner's choice): on a phone one day at a time. This week opens on
-  // today; another week shows all its days until a day is tapped.
+  // today; G5: another week opens on its Monday ("Show all 7 days" stays).
   const pick = typeof params.day === "string" ? params.day : "";
-  const oneDay = pick === "all" ? null : days.includes(pick) ? pick : days.includes(today) ? today : null;
+  const oneDay = pick === "all" ? null : days.includes(pick) ? pick : days.includes(today) ? today : days[0];
   const phoneDays = oneDay ? [oneDay] : days;
   const dayHref = (d: string) => `/rota?week=${monday}&day=${d}`;
   const filled = entries.filter((e) => e.person_id).length;

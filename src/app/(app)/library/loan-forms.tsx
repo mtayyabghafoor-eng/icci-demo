@@ -132,7 +132,22 @@ function plusDays(date: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-function DueField({ due, today, max, typed, label = "Due back" }: { due: string; today: string; max: string; typed?: Typed; label?: string }) {
+function DueField({
+  due,
+  today,
+  max,
+  typed,
+  label = "Due back",
+  quick = true,
+}: {
+  due: string;
+  today: string;
+  max: string;
+  typed?: Typed;
+  label?: string;
+  /** G5: false where the form has its own "from today" buttons, so only one set shows. */
+  quick?: boolean;
+}) {
   const box = useRef<HTMLInputElement>(null);
   // E8: one tap moves the date on by a week or two, from the date shown.
   const add = (n: number) => {
@@ -157,13 +172,15 @@ function DueField({ due, today, max, typed, label = "Due back" }: { due: string;
           defaultValue={typed?.due_on ?? due}
           className={`${fieldClass} mt-0! max-w-56`}
         />
-        <span className="flex gap-2">
-          {[7, 14].map((n) => (
-            <button key={n} type="button" onClick={() => add(n)} className={buttonClass("outline")} data-testid={`due-plus-${n}`}>
-              +{n} days
-            </button>
-          ))}
-        </span>
+        {quick && (
+          <span className="flex gap-2">
+            {[7, 14].map((n) => (
+              <button key={n} type="button" onClick={() => add(n)} className={buttonClass("outline")} data-testid={`due-plus-${n}`}>
+                +{n} days
+              </button>
+            ))}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -251,8 +268,9 @@ export function MoveDueForm({ copyId, loanId, due, today, max }: { copyId: strin
   const [state, action, pending] = useActionState<LibraryFormState, FormData>(moveDueDate.bind(null, copyId, loanId), { error: null });
   return (
     <form key={state.attempt ?? 0} action={action} className="space-y-3" aria-label="Move the due date">
-      <DueField due={due} today={today} max={max} typed={state.values} label="New due date" />
-      {/* D6: one tap for the usual extensions, counted from today. */}
+      <DueField due={due} today={today} max={max} typed={state.values} label="New due date" quick={false} />
+      {/* D6: one tap for the usual extensions, counted from today (G5: the only set here). */}
+      <p className="text-sm text-icci-ink-60">Counted from today:</p>
       <div className="flex flex-wrap gap-2" data-testid="due-quick">
         {[7, 14, 21].map((n) => {
           const d = new Date(`${today}T12:00:00Z`);

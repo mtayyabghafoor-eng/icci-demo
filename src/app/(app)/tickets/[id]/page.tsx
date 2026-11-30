@@ -51,7 +51,7 @@ async function Content(props: { params: PageProps<"/tickets/[id]">["params"]; se
   const me = await requireAdmin();
   if (!MAY_SEE_TICKETS.includes(me.roleCode)) return <CannotSee area="tickets" />;
   const { id } = await props.params;
-  const { done } = await props.searchParams;
+  const { done, at } = await props.searchParams;
   if (!/^\d{1,12}$/.test(id)) notFound();
 
   const supabase = await createClient();
@@ -177,6 +177,7 @@ async function Content(props: { params: PageProps<"/tickets/[id]">["params"]; se
           </dl>
           <div className="mt-5 border-t border-icci-panel pt-4">
             <TicketActions
+              key={typeof at === "string" ? at : "start"}
               ticketId={t.id}
               status={t.status}
               priority={t.priority}

@@ -5,8 +5,7 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { ScanLine } from "lucide-react";
-import { finishRoomRegister } from "@/app/(app)/places/[id]/register/actions";
-import { stopScanning } from "@/app/(app)/stocktake/actions";
+import { stopScanModeHere } from "./scan-mode-actions";
 import { parseRoomCookie, ROOM_COOKIE } from "@/lib/places/room-register";
 import { parseStocktakeId, SCANNING_COOKIE } from "@/lib/stocktake/rules";
 import { createClient } from "@/lib/supabase/server";
@@ -27,7 +26,7 @@ export async function ScanModeBanner() {
       <Strip
         text={<>Labels you scan go into the stocktake of <strong dir="auto">{st.locations?.name ?? "a room"}</strong>.</>}
         open={`/stocktake/${st.id}`}
-        stop={stopScanning.bind(null, st.id)}
+        stop={stopScanModeHere.bind(null, "stocktake")}
       />
     );
   }
@@ -37,7 +36,7 @@ export async function ScanModeBanner() {
     <Strip
       text={<>Labels you scan are registered into <strong dir="auto">{data.name as string}</strong>.</>}
       open={`/places/${data.id}/register`}
-      stop={finishRoomRegister.bind(null, data.id as string)}
+      stop={stopScanModeHere.bind(null, "room")}
     />
   );
 }

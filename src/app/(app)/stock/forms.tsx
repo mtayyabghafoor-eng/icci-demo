@@ -134,8 +134,11 @@ export function WeeklyCountForm({ roomId, rows }: { roomId: string; rows: CountR
         e.preventDefault();
         const boxes = Array.from(form.current?.querySelectorAll<HTMLInputElement>('input[name^="qty:"]') ?? []);
         const next = boxes[boxes.indexOf(box) + 1];
-        if (next) next.focus();
-        else box.blur();
+        // G5: brought to the middle of the screen, never left behind the Save bar.
+        if (next) {
+          next.focus({ preventScroll: true });
+          next.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        } else box.blur();
       }}
       onInput={() => setDone(Array.from(form.current?.querySelectorAll<HTMLInputElement>('input[name^="qty:"]') ?? []).filter((i) => i.value.trim() !== "").length)}
       onSubmit={(e) => {

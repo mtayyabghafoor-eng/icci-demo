@@ -390,6 +390,19 @@ describe("warnings (worked out, never refusals)", () => {
     expect(v.get(c)).toBe("expired");
     expect(v.get(d)).toBe("none");
     expect(v.has(e)).toBe(false);
+
+    // G5 (migration 0066): an application older than that vetting is not "applied".
+    const appliedLongAgo = await newPerson("Board member");
+    await db.from("vetting_records").insert({ person_id: appliedLongAgo, kind: "applied", happened_on: "2016-06-01" });
+    await db.from("vetting_records").insert({ person_id: appliedLongAgo, kind: "vetted", happened_on: "2016-09-01", expires_on: addDays(day, -1) });
+    const appliedAgain = await newPerson("Board member");
+    await db.from("vetting_records").insert({ person_id: appliedAgain, kind: "vetted", happened_on: "2016-09-01", expires_on: addDays(day, -1) });
+    await db.from("vetting_records").insert({ person_id: appliedAgain, kind: "applied", happened_on: addDays(day, -10) });
+    const f = await slot(appliedLongAgo, security, "09:00");
+    const g = await slot(appliedAgain, security, "09:00");
+    const w = new Map((await warningsOf(week.id)).filter((x) => x.kind === "vetting").map((x) => [x.assignment_id, x.vetting]));
+    expect(w.get(f)).toBe("expired");
+    expect(w.get(g)).toBe("applied");
   });
 
   it("a prayer slot on a day with no prayer time entered is pointed out, until the time is entered", async () => {

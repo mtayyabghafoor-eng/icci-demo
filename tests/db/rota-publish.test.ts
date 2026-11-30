@@ -331,6 +331,23 @@ describe("changed since publishing", () => {
     expect(pub2.frozen_copy.entries.filter((e) => e.changed).map((e) => e.id)).toEqual([added.data!.id]);
   });
 
+  it("G5: a prayer time changed after publishing marks those prayer slots as changed", async () => {
+    const c = await asRole("centre_admin");
+    const week = await newWeek();
+    const fajr = await firstSlot(week.id, "Fajr");
+    expect((await c.rpc("publish_rota_week", { p_week_id: week.id })).error).toBeNull();
+    expect(await changes(c, week.id)).toEqual([]);
+    // The Monday Fajr time moves by ten minutes.
+    const { error } = await masterKeyClient().from("prayer_times").update({ fajr: "06:55" }).eq("prayer_date", week.week_start);
+    expect(error).toBeNull();
+    expect(await changes(c, week.id)).toEqual([{ kind: "changed", assignment_id: fajr }]);
+    expect((await c.rpc("publish_rota_week", { p_week_id: week.id })).error).toBeNull();
+    const [, pub2] = await publications(week.id);
+    expect(pub2.change_count).toBe(1);
+    expect(pub2.frozen_copy.entries.find((e) => e.id === fajr)?.starts_at).toBe("06:55");
+    expect(await changes(c, week.id)).toEqual([]);
+  });
+
   it("a published week can still be changed before it ends", async () => {
     const c = await asRole("centre_admin");
     const week = await newWeek();

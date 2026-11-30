@@ -53,7 +53,9 @@ export async function recordWeeklyCount(roomId: string, _state: StockFormState, 
   // One statement: either every count is saved, or none is.
   const { error } = await supabase.from("stock_movements").insert(rows);
   if (error) return { error: friendlyStockError(error.message) };
-  redirect(`/stock/count?room=${roomId}&saved=${rows.length}`);
+  // G5: "at" changes with every save, so the form starts empty again even
+  // when the same number of shelves is saved twice in a row.
+  redirect(`/stock/count?room=${roomId}&saved=${rows.length}&at=${Date.now().toString(36)}`);
 }
 
 /** Ask for a correction of one earlier count or restock. */

@@ -92,7 +92,8 @@ export function ConfirmSubmit({
               <div className="mt-1 text-base leading-relaxed">{children}</div>
             </div>
           </div>
-          <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          {/* G5: with a third button ("…and open the next one") the buttons stack, full width, on every screen. */}
+          <div className={cx("mt-5 flex flex-col-reverse gap-2", !alsoLabel && "sm:flex-row sm:justify-end")}>
             <button type="button" autoFocus onClick={() => sheet.current?.close()} className={buttonClass("outline", "md", "max-sm:min-h-12")}>
               Cancel
             </button>

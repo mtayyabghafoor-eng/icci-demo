@@ -49,6 +49,8 @@ test("a banner shows while this browser registers labels into a room, and Stop e
   await banner.getByRole("button", { name: "Stop" }).click();
   await expect(page.getByTestId("scan-mode-banner")).toHaveCount(0);
   expect((await context.cookies()).map((c) => c.name)).not.toContain("icci_room_register");
+  // G5: Stop keeps you on the page you were on (nothing half typed is lost).
+  await expect(page).toHaveURL(/\/items$/);
 });
 
 test("'Show' beside the password shows what was typed", async ({ page }) => {

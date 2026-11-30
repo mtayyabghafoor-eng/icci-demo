@@ -44,6 +44,8 @@ async function Content({ searchParams }: { searchParams: PageProps<"/policies/gr
 
   return (
     <div className="policy-grid-page">
+      {/* G5: Safari and iPhone printing ignore named pages (globals.css); this plain rule, only on this page, turns it landscape there too. */}
+      <style>{"@media print { @page { size: A4 landscape; margin: 10mm; } }"}</style>
       <div className="print:hidden">
         <BackLink href={`/policies/grid${back ? `?${back}` : ""}`}>Policy grid</BackLink>
         <div className="mt-3 flex flex-wrap items-center gap-3">

@@ -66,8 +66,11 @@ export function vettingOnDay(records: VettingRecord[], day: string, slotNeeds: b
   const notRequired = known[0]?.kind === "not_required";
   if (!slotNeeds && (!roleNeeds || notRequired)) return "not_needed";
   if (known.some((r) => r.kind === "vetted" && r.expires_on && r.expires_on >= day)) return "valid";
-  if (known.some((r) => r.kind === "applied")) return "applied";
-  if (known.some((r) => r.kind === "vetted")) return "expired";
+  // G5: "applied" only for an application made since the last vetting
+  // (migration 0066); an older one followed by a vetting that ran out is "expired".
+  const lastVetted = known.find((r) => r.kind === "vetted");
+  if (known.some((r) => r.kind === "applied" && (!lastVetted || r.happened_on > lastVetted.happened_on))) return "applied";
+  if (lastVetted) return "expired";
   return "none";
 }
 

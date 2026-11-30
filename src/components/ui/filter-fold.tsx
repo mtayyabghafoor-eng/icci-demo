@@ -79,6 +79,8 @@ export function FilterFold() {
     const changed = (e: Event) => {
       const select = e.target as HTMLSelectElement | HTMLInputElement;
       if (select.tagName !== "SELECT" && !(select instanceof HTMLInputElement && select.type === "checkbox")) return;
+      // G5: the phone's pills always show the choices as they are now.
+      setPills(pillsOf(f));
       if (!window.matchMedia("(min-width: 48rem)").matches) return;
       window.clearTimeout(timer);
       timer = window.setTimeout(() => {
@@ -87,8 +89,11 @@ export function FilterFold() {
       }, WAIT_MS);
     };
     f.addEventListener("change", changed);
+    const reset = () => window.setTimeout(() => setPills(pillsOf(f)), 0);
+    f.addEventListener("reset", reset);
     return () => {
       f.removeEventListener("change", changed);
+      f.removeEventListener("reset", reset);
       window.clearTimeout(timer);
     };
   }, []);

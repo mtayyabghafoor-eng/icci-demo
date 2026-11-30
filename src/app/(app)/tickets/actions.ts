@@ -121,5 +121,7 @@ export async function recordTicketStep(ticketId: number, step: string, _state: T
     ({ error } = await supabase.from("maintenance_ticket_events").insert({ ticket_id: ticketId, ...row }));
   }
   if (error) return { error: friendlyTicketError(error.message) };
-  redirect(`/tickets/${ticketId}?done=${step}`);
+  // G5: "at" changes with every save, so the forms start empty again (a
+  // second note no longer sends the first note's photo).
+  redirect(`/tickets/${ticketId}?done=${step}&at=${Date.now().toString(36)}`);
 }

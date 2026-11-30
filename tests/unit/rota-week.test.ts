@@ -80,6 +80,13 @@ describe("Garda vetting on the day of the slot", () => {
     expect(vettingOnDay([vetted], "2026-11-20", true, false)).toBe("valid");
     expect(vettingOnDay([vetted], "2027-01-11", true, false)).toBe("expired");
   });
+  it("G5: an application older than a vetting that has run out is 'expired', not 'applied'", () => {
+    const appliedLongAgo: VettingRecord = { kind: "applied", happened_on: "2019-11-01", expires_on: null };
+    expect(vettingOnDay([appliedLongAgo, old], "2026-11-20", true, false)).toBe("expired");
+    const appliedAgain: VettingRecord = { kind: "applied", happened_on: "2026-10-01", expires_on: null };
+    expect(vettingOnDay([appliedLongAgo, old, appliedAgain], "2026-11-20", true, false)).toBe("applied");
+    expect(vettingOnDay([appliedLongAgo], "2026-11-20", true, false)).toBe("applied");
+  });
   it("is not needed when neither the slot nor the role needs it", () => {
     expect(vettingOnDay([], "2026-11-20", false, false)).toBe("not_needed");
   });

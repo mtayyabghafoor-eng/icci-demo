@@ -48,7 +48,15 @@ export async function assignPerson(assignmentId: number, monday: string, personI
   // on those days too in one step.
   const slotNow = typeof newId === "number" ? newId : Number(newId);
   if (personId && Number.isSafeInteger(slotNow) && (await emptySameSlots(supabase, slotNow)) > 0) redirect(`/rota/slot/${slotNow}?done=assigned`);
-  redirect(`/rota?week=${monday}&done=${personId ? "assigned" : "taken-off"}`);
+  // G5: back on the same day (a phone shows one day at a time).
+  redirect(`/rota?week=${monday}${await dayParam(supabase, Number.isSafeInteger(slotNow) ? slotNow : assignmentId)}&done=${personId ? "assigned" : "taken-off"}`);
+}
+
+/** G5: "&day=2026-12-05" for the slot's own day, so a phone stays on that day after a change. */
+async function dayParam(supabase: Awaited<ReturnType<typeof createClient>>, assignmentId: number): Promise<string> {
+  const { data } = await supabase.from("rota_assignments").select("assignment_date").eq("id", assignmentId).maybeSingle();
+  const day = (data as { assignment_date?: string } | null)?.assignment_date;
+  return day && DATE.test(day) ? `&day=${day}` : "";
 }
 
 /** How many slots of the same kind are still empty on the other days of this slot's week. */
@@ -93,7 +101,7 @@ export async function removeSlot(assignmentId: number, monday: string): Promise<
   const { data, error } = await supabase.from("rota_assignments").update({ removed_at: new Date().toISOString() }).eq("id", assignmentId).select("id");
   if (error) redirect(`/rota/slot/${assignmentId}?problem=${problemKey(error.message)}`);
   if (!data?.length) redirect(`/rota/slot/${assignmentId}?problem=not-allowed`);
-  redirect(`/rota?week=${monday}&done=removed`);
+  redirect(`/rota?week=${monday}${await dayParam(supabase, assignmentId)}&done=removed`);
 }
 
 export async function addSlot(weekId: string, monday: string, _state: AddSlotState, form: FormData): Promise<AddSlotState> {
@@ -115,7 +123,7 @@ export async function addSlot(weekId: string, monday: string, _state: AddSlotSta
   const { data, error } = await supabase.from("rota_assignments").insert({ week_id: weekId, ...parsed.values }).select("id");
   if (error) return { error: friendlyWeekError(error.message) };
   if (!data?.length) return { error: "Your account is not allowed to do this." };
-  redirect(`/rota?week=${monday}&done=added`);
+  redirect(`/rota?week=${monday}${DATE.test(String(parsed.values.assignment_date ?? "")) ? `&day=${parsed.values.assignment_date}` : ""}&done=added`);
 }
 
 /**
