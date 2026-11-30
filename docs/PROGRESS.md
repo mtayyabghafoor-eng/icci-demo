@@ -66,17 +66,18 @@ guide) are built and pushed (28 Nov 2026, with the flip book fix); no
 database change in Round E. Next: retake the 41 user-guide pictures from
 the demo (the owner signs in for capture.mjs), when the owner asks. Phase 6
 (service registers, PLAN.md 5.6, docs/PHASE-6.md): P6.1 to P6.5 are built
-(28 Nov 2026, overnight, owner chose every recommended answer); committed,
-not pushed; migration 0060 is not on ICCI Staging yet. The online accounts
-screen still needs SUPABASE_SECRET_KEY in Vercel's settings (owner). The two
+(28 Nov 2026, overnight, owner chose every recommended answer); pushed,
+and 0060 is on ICCI Staging (28 Nov 2026). The owner put
+SUPABASE_SECRET_KEY in Vercel's settings (30 Nov 2026). The two
 paid-plan items of C3 wait for the paid plans. Before real use: Resend as Supabase's mail sender, then switch
 on the code email wording (supabase/config.toml).
 Real reminder emails still need the owner to create the Resend account
 (project mailbox) and put RESEND_API_KEY, REMINDER_FROM and
 REMINDER_TEST_TO into .env.local; the daily timer starts once the site is
 on Vercel (vercel.json, CRON_SECRET in Vercel's settings).
-Round F (docs/ROUND-F-PLAN.md): F0 to F6 built and committed (28 Nov 2026,
-overnight), not pushed. Migrations 0061 (security) and 0062 (indexes) are
+Round F (docs/ROUND-F-PLAN.md): F0 to F6 built (28 Nov 2026, overnight);
+pushed, with 0061 and 0062 on ICCI Staging (30 Nov 2026). Earlier note:
+migrations 0061 (security) and 0062 (indexes) were
 not on ICCI Staging; 0061 goes there only after SUPABASE_SECRET_KEY is in
 Vercel's settings.
 
@@ -576,6 +577,22 @@ camera scan of a printed label, and timing a 20-shelf weekly count.
   admin; the owner may prefer otherwise.
 
 ## Session log
+
+- 30 Nov 2026, session 54 (demo brought up to date; no code changed).
+  Owner asked what the site still needs: written answer (stop adding
+  features; push Round F; a trial day at Clonskeagh; open decisions;
+  AFTERCARE section 12). Owner then put SUPABASE_SECRET_KEY in Vercel and
+  said go. Full suite after db:reset: unit and database 2162 passed,
+  browser 504 passed, 1 failed, 21 skipped. The failure (categories, PC,
+  "Something went wrong while fetching", 15 minutes on one test) passed
+  3 times out of 3 on a rerun; build passed. 0061 and 0062 applied to
+  ICCI Staging (dry run first), main pushed (c85127cb). No demo refill.
+  Found online: /api/health answers 503 on the demo although all is well.
+  Its data check reads /rest/v1/, which the cloud now answers only for a
+  secret key (401 "Secret API key required"); the local database allows
+  it, so tests passed. Sign-in service answers 200. Not fixed yet: options
+  put to the owner. Not checked online: a signed-in page (needs the
+  owner's phone code) and a Library code email (sends a real email).
 
 - 28 Nov 2026, session 53 (Round F, overnight; owner: "Go from F0 to F6
   and do all the tasks until the very end with the recommended choices, I
