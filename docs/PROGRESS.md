@@ -610,11 +610,13 @@ camera scan of a printed label, and timing a 20-shelf weekly count.
   Monday; a hidden earlier lend page): the tests were updated and the four
   files rerun, 32 passed. Production build passed; speed check passed
   (every main page about 0.4 s). db:reset again afterwards.
-  NOT online: nothing pushed, nothing on ICCI Staging. Going online needs:
-  0063 to 0067 on ICCI Staging first, and the cloud "Access token expiry"
-  set to 600 seconds (choice 3) on both cloud projects. Not checked on a
-  real phone yet: the in-app camera on the owner's Samsung S25 and on an
-  iPhone.
+  Online the same day with the owner's yes: 0063 to 0067 applied to ICCI
+  Staging (dry run first), then main pushed (7b629a78). /api/health on the
+  demo now answers 200 {"ok":true}. Signed out, the guide, its old public
+  address and the camera's engine file all go to the sign-in page. Owner's
+  job: set the cloud "Access token expiry" to 600 seconds (choice 3) on
+  ICCI Staging and icci-dev. Not checked on a real phone yet: the in-app
+  camera on the owner's Samsung S25 and on an iPhone.
 
 - 30 Nov 2026, session 54 (demo brought up to date; no code changed).
   Owner asked what the site still needs: written answer (stop adding
