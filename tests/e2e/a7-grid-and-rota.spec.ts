@@ -119,5 +119,7 @@ test("rota: put someone on a prayer, then on the same prayer on other days in on
 
   await expect(page).toHaveURL(new RegExp(`/rota\\?week=${monday}`));
   await expect(page.getByTestId("notice").filter({ visible: true })).toHaveText(/on 2 more days too/);
+  // G5: a phone stays on the day just filled; show all 7 days to count them.
+  await page.goto(`/rota?week=${monday}&day=all`);
   await expect(page.getByTestId("rota-slot").filter({ visible: true }).filter({ hasText: name })).toHaveCount(3);
 });

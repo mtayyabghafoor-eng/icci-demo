@@ -126,7 +126,8 @@ test("start a week, add a shift, put someone on it, then take them off", async (
   await page.goBack();
   await page.goBack();
 
-  await page.goto(`/rota?week=${monday}`);
+  // G5: a phone opens another week on its Monday; the shift is on Wednesday.
+  await page.goto(`/rota?week=${monday}&day=${wednesday}`);
   await security().click();
   await page.getByRole("button", { name: `Take ${person} off this slot` }).click();
   await expect(page.getByTestId("notice")).toHaveText(/Taken off/);

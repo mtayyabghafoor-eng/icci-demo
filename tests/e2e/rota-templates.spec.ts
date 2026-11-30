@@ -97,6 +97,9 @@ test("fill a new week from the Normal week, then add Eid on one day", async ({ p
   await signInAs(page, centre, `/rota?week=${monday}`);
   await page.getByRole("button", { name: /^Start this week.s rota$/ }).click();
   await expect(shown(page, "notice")).toContainText("Use a template");
+  // G5: a phone opens another week on its Monday; count all 7 days.
+  await page.goto(`/rota?week=${monday}&day=all`);
+  await expect(shown(page, "rota-slot").first()).toBeVisible();
   const before = await shown(page, "rota-slot").count();
 
   await page.getByRole("link", { name: "Use a template" }).click();
@@ -109,6 +112,7 @@ test("fill a new week from the Normal week, then add Eid on one day", async ({ p
   const added = Number(new URL(page.url()).searchParams.get("count"));
   expect(added).toBeGreaterThan(20);
   await expect(shown(page, "notice")).toContainText(`Template used: ${added} empty slots added.`);
+  await page.goto(`/rota?week=${monday}&day=all`);
   await expect(shown(page, "rota-slot")).toHaveCount(before + added);
   await expect(shown(page, "rota-slot").filter({ hasText: "All day" })).toHaveCount(7); // funeral on call, every day
   await s(page, "rota-week-from-template", project);
@@ -122,6 +126,7 @@ test("fill a new week from the Normal week, then add Eid on one day", async ({ p
   await eid.getByLabel("Which day is Eid?").selectOption(wednesday);
   await eid.getByRole("button", { name: "Use Eid al-Fitr" }).click();
   await expect(shown(page, "notice")).toContainText("Template used: 8 empty slots added.");
+  await page.goto(`/rota?week=${monday}&day=${wednesday}`);
   const eidSlot = page.locator(`[data-testid="rota-slot"][data-date="${wednesday}"]`).filter({ visible: true }).filter({ hasText: "08:30–09:30" });
   await expect(eidSlot).toHaveCount(1);
   await expect(eidSlot).toHaveAttribute("aria-label", new RegExp(`^Eid prayer on ${fullDayLabel(wednesday)}`));

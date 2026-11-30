@@ -86,6 +86,20 @@ camera scan of a printed label, and timing a 20-shelf weekly count.
 
 ## Decisions made
 
+- Round G (30 Nov 2026, docs/ROUND-G-PLAN.md; owner: "Go with all
+  recommended Choice"): (1) in-app camera on every phone through the
+  barcode-detector add-on, which reads codes on the phone and sends
+  nothing anywhere; this replaces Round F's "no in-app iPhone scanner for
+  now"; (2) two-approver expense claims cannot get stuck: whoever entered
+  a claim may withdraw it, with a reason, until it is fully approved, and
+  the first approver may reject it; approving still needs two uninvolved
+  admins; (3) the sign-in pass lasts 10 minutes instead of 60, so a reset
+  locks out a lost phone within 10 minutes; (4) the health page asks a
+  tiny database question (health_ping) instead of using the master key.
+  The user guide is now for Super Admin, Centre Admin and Finance only.
+  Dropped after checking: duplicate receipts by file contents (a new
+  feature, later if wanted).
+
 - Round F (28 Nov 2026, docs/ROUND-F-PLAN.md, docs/WORDS.md; owner: "Go from
   F0 to F6 ... with the recommended choices"): audit log in plain English with
   "Technical details" folded; Finance gets a search box for claims only;
@@ -577,6 +591,30 @@ camera scan of a printed label, and timing a 20-shelf weekly count.
   admin; the owner may prefer otherwise.
 
 ## Session log
+
+- 30 Nov 2026, session 55 (Round G; owner: "one complete plan for all the
+  fixes ... then ask the reviewer to review it ... test everything").
+  The outside workflow and bug review, the /api/health fault and the
+  Round F leftovers went into docs/ROUND-G-PLAN.md; the owner took all
+  four recommended choices (see Decisions). Built and committed in six
+  groups: G1 sign-in and security, G2 phone camera and photos, G3 expenses
+  and Finance, G4 registers, reminders and the health page, G5 rota and
+  everyday forms, G6 Round F leftovers. Migrations 0063 to 0067. One new
+  add-on: barcode-detector 3.2.5 (in-app camera on every phone; its
+  engine file is served from public/vendor). An independent code review
+  found 9 problems, all fixed (fb71ebe8). Brief for the owner's reviewer:
+  docs/ROUND-G-REVIEW-BRIEF.md. Full suite after db:reset: type check and
+  lint passed; unit and database 2181 passed; browser 510 passed,
+  5 failed, 21 skipped. The 5 failures were old tests expecting what G5
+  and G6 changed on purpose (a phone opens another rota week on its
+  Monday; a hidden earlier lend page): the tests were updated and the four
+  files rerun, 32 passed. Production build passed; speed check passed
+  (every main page about 0.4 s). db:reset again afterwards.
+  NOT online: nothing pushed, nothing on ICCI Staging. Going online needs:
+  0063 to 0067 on ICCI Staging first, and the cloud "Access token expiry"
+  set to 600 seconds (choice 3) on both cloud projects. Not checked on a
+  real phone yet: the in-app camera on the owner's Samsung S25 and on an
+  iPhone.
 
 - 30 Nov 2026, session 54 (demo brought up to date; no code changed).
   Owner asked what the site still needs: written answer (stop adding

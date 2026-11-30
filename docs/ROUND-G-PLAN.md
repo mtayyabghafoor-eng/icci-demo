@@ -176,4 +176,15 @@ test everything.
 
 ## Dropped after checking
 
-(Filled in as the work goes.)
+- **Duplicate receipts by contents (G3.6).** The same amount on the same
+  date already warns. Comparing file contents needs a stored fingerprint
+  of every receipt: a new feature, left for later if wanted.
+- **Double taps on hand-sent forms (G5.7).** Those forms already grey out
+  their Save button as sending starts. Only the "Are you sure?" button was
+  left active; that is fixed.
+
+## How it went
+
+All six groups were built, tested and committed (G1 to G6), then
+reviewed. The independent review found 9 problems, all fixed. The brief
+for the owner's reviewer is `docs/ROUND-G-REVIEW-BRIEF.md`.

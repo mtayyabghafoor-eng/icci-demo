@@ -133,8 +133,9 @@ test("the Library Operator lends, moves the due date, returns and lends again", 
   await expect(page.getByTestId("lending-to")).toContainText(name);
   await page.getByRole("textbox", { name: "Label number" }).fill(second);
   await page.getByRole("button", { name: "Find the book" }).click();
-  await expect(page.getByTestId("picked-borrower")).toHaveText(name);
-  await expect(page.getByTestId("books-out")).not.toHaveText("No books out.");
+  // The earlier lend page can stay in the page, hidden: look at the shown one.
+  await expect(page.getByTestId("picked-borrower").filter({ visible: true })).toHaveText(name);
+  await expect(page.getByTestId("books-out").filter({ visible: true })).toHaveText(/^1 of 3 books out/);
   await page.goto(copyPage);
 
   // The borrower's page: one book out, one past loan; cannot be switched off yet.
