@@ -166,3 +166,16 @@ export const TRIGGER_LABEL: Record<string, string> = {
   timer: "the daily timer",
   button: "the button",
 };
+
+/**
+ * G4: what the "Run today's reminders" button says afterwards. A run whose
+ * emails all failed, or some failed, says so (they are tried again on the
+ * next run); it never shows a green "done" for emails that did not go.
+ */
+export function reminderRunWord(newItems: number, outcomes: string[]): "ran" | "quiet" | "ran-some-failed" | "ran-failed" {
+  if (newItems === 0 && outcomes.length === 0) return "quiet";
+  const failed = outcomes.filter((o) => o === "failed").length;
+  if (failed > 0 && failed === outcomes.length) return "ran-failed";
+  if (failed > 0) return "ran-some-failed";
+  return "ran";
+}

@@ -6,7 +6,7 @@
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/current-admin";
 import { emailSettings, runAndDeliver, sendEmail } from "@/lib/reminders/deliver";
-import { buildReminderEmail, emailServiceReady, emailTitle, MAY_RUN_REMINDERS, reminderStage, type ReminderItem } from "@/lib/reminders/rules";
+import { buildReminderEmail, emailServiceReady, emailTitle, MAY_RUN_REMINDERS, reminderRunWord, reminderStage, type ReminderItem } from "@/lib/reminders/rules";
 import { createClient } from "@/lib/supabase/server";
 import { daysBetween, todayInDublin } from "@/lib/vetting/rules";
 
@@ -19,7 +19,8 @@ export async function runRemindersNow(): Promise<void> {
     const { run, outcomes } = await runAndDeliver(await createClient(), null);
     count = run.items.length;
     // Round C4: a run that only sends again an earlier failed email still ran.
-    done = count > 0 || outcomes.length > 0 ? "ran" : "quiet";
+    // G4: and it says so plainly when emails failed, never a green "done".
+    done = reminderRunWord(count, outcomes.map((o) => o.outcome));
   } catch {
     done = "failed";
   }

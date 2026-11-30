@@ -272,3 +272,15 @@ export function registerSearchCookie(kind: RegisterKind): string {
 export function isRegisterNumberSearch(q: string): boolean {
   return /^((FU|SH|NK)-)?\d{1,4}(-\d{1,4})?$/i.test(q.trim());
 }
+
+/**
+ * G4: the register list's address after "Search": the year (four digits)
+ * and the "show" choice only, never the search words (F1). A typo in Round
+ * F1 checked for the letters "dddd", so every year fell back to "Every year".
+ */
+export function registerFilterQuery(year: string | null | undefined, show: string | null | undefined): string {
+  const u = new URLSearchParams();
+  if (year && /^\d{4}$/.test(year)) u.set("year", year);
+  if (show && show !== "current" && /^[a-z]{1,12}$/.test(show)) u.set("show", show);
+  return u.toString();
+}

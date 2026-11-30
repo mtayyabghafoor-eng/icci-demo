@@ -16,6 +16,8 @@ export const metadata: Metadata = { title: "Email reminders | ICCI Control Dashb
 
 const DONE: Record<string, string> = {
   ran: "Reminders run. The emails are listed below.",
+  "ran-failed": "Reminders worked out, but no email could be sent. They will be tried again on the next run. The details are below.",
+  "ran-some-failed": "Reminders run, but some emails could not be sent. Those will be tried again on the next run. The details are below.",
   quiet: "Reminders run. Nothing new has reached 60, 30 or 7 days, so no email was needed.",
   failed: "The reminders could not be run. Please try again; if it happens again, report it.",
   "test-sent": "Test email sent to the project mailbox.",
@@ -133,31 +135,32 @@ async function Content({ searchParams }: Pick<PageProps<"/reminders">, "searchPa
                   </p>
                   {items.length === 0 ? (
                     <p className="text-sm" data-testid="run-quiet">
-                      Nothing new to remind.
+                      {/* G4: a day that only sent earlier reminders again still shows its emails. */}
+                      {emails.length === 0 ? "Nothing new to remind." : "Nothing new; earlier reminders that had not reached everyone were sent again."}
                     </p>
                   ) : (
-                    <>
-                      <ul className="mt-2 space-y-1">
-                        {items.map((s, i) => (
-                          <li key={i} data-testid="reminded-item" className="text-sm" dir="auto">
-                            <span className="font-semibold">{STAGE_HEADING[s.stage]}:</span> {s.email_title} ({s.category}), due {formatDate(s.due_on)}
+                    <ul className="mt-2 space-y-1">
+                      {items.map((s, i) => (
+                        <li key={i} data-testid="reminded-item" className="text-sm" dir="auto">
+                          <span className="font-semibold">{STAGE_HEADING[s.stage]}:</span> {s.email_title} ({s.category}), due {formatDate(s.due_on)}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {(items.length > 0 || emails.length > 0) && (
+                    <ul className="mt-3 space-y-1 border-t border-icci-panel pt-2">
+                      {emails.length === 0 ? (
+                        <li className="text-sm">No email recorded for this run. It is sent again on the next run.</li>
+                      ) : (
+                        emails.map((d) => (
+                          <li key={d.recipient_id} data-testid="reminder-email" className="flex flex-wrap items-center gap-2 text-sm">
+                            <StatusBadge {...(OUTCOME[d.outcome] ?? OUTCOME["recorded only"])} />
+                            <span dir="auto">{name(d.recipient_id)}</span>
+                            {d.detail && <span className="text-icci-ink-60">{d.detail}</span>}
                           </li>
-                        ))}
-                      </ul>
-                      <ul className="mt-3 space-y-1 border-t border-icci-panel pt-2">
-                        {emails.length === 0 ? (
-                          <li className="text-sm">No email recorded for this run.</li>
-                        ) : (
-                          emails.map((d) => (
-                            <li key={d.recipient_id} data-testid="reminder-email" className="flex flex-wrap items-center gap-2 text-sm">
-                              <StatusBadge {...(OUTCOME[d.outcome] ?? OUTCOME["recorded only"])} />
-                              <span dir="auto">{name(d.recipient_id)}</span>
-                              {d.detail && <span className="text-icci-ink-60">{d.detail}</span>}
-                            </li>
-                          ))
-                        )}
-                      </ul>
-                    </>
+                        ))
+                      )}
+                    </ul>
                   )}
                 </li>
               );

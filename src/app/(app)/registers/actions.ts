@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/current-admin";
 import { formGetAll, formGetter } from "@/lib/forms";
 import { NOT_FOUND, anyBad, isDate, isId, orNull } from "@/lib/action-input";
-import { friendlyRegisterError, isRegisterKind, MAY_SEE_REGISTERS, parseEntryForm, parseReason, REGISTER, registerSearchCookie, type RegisterKind } from "@/lib/registers/rules";
+import { friendlyRegisterError, isRegisterKind, MAY_SEE_REGISTERS, parseEntryForm, parseReason, REGISTER, registerFilterQuery, registerSearchCookie, type RegisterKind } from "@/lib/registers/rules";
 import { todayInDublin } from "@/lib/vetting/rules";
 import { onCallOn } from "./data";
 
@@ -76,12 +76,8 @@ export async function findInRegister(kind: RegisterKind, form: FormData): Promis
   const jar = await cookies();
   if (words) jar.set(registerSearchCookie(kind), words, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 30 * 60, secure: process.env.NODE_ENV === "production" });
   else jar.delete(registerSearchCookie(kind));
-  const u = new URLSearchParams();
-  const year = get("year");
-  const show = get("show");
-  if (year && /^d{4}$/.test(year)) u.set("year", year);
-  if (show && show !== "current" && /^[a-z]{1,12}$/.test(show)) u.set("show", show);
-  const s = u.toString();
+  // G4: the year now really narrows the list (a typo had made every year count as "Every year").
+  const s = registerFilterQuery(get("year"), get("show"));
   redirect(`/registers/${kind}${s ? `?${s}` : ""}`);
 }
 

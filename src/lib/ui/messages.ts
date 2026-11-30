@@ -22,6 +22,8 @@ const REFUSALS = new Set([
   "cancel-refused",
   "failed",
   "test-failed",
+  "ran-failed",
+  "ran-some-failed",
   "test-not-set-up",
 ]);
 

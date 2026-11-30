@@ -38,3 +38,16 @@ describe("ending an account's open sign-ins", () => {
     expect(typeof data).toBe("number");
   });
 });
+
+// G4 (migration 0065): the health page's one question. A signed-out caller
+// (the uptime watcher) gets "yes" and nothing else; it reads no table.
+describe("the health check's question", () => {
+  it("answers yes to anyone, and the security check still finds nothing", async () => {
+    const { data, error } = await signedOutClient().rpc("health_ping");
+    expect(error).toBeNull();
+    expect(data).toBe(true);
+    const problems = await masterKeyClient().rpc("security_problems");
+    expect(problems.error).toBeNull();
+    expect(problems.data).toEqual([]);
+  });
+});

@@ -19,7 +19,7 @@ import { addDays, todayInDublin } from "@/lib/vetting/rules";
 import { asRole, masterKeyClient, passwordOnlyClient, signedOutClient, testName, userIdOf } from "./clients";
 
 const today = () => todayInDublin();
-const TABLES = ["reminder_runs", "reminders_sent", "reminder_deliveries", "reminder_retries"] as const;
+const TABLES = ["reminder_runs", "reminders_sent", "reminder_deliveries", "reminder_retries", "reminder_run_recipients"] as const;
 
 /** The timer's key from .env.local; its fingerprint is (re)stored so the database matches. */
 async function timerKey(): Promise<string> {
@@ -299,6 +299,58 @@ describe("an email that failed to send", () => {
     expect((await record(c, third, () => "recorded only")).error).toBeNull();
     const fourth = await run(c);
     expect(fourth.recipients).toEqual([]);
+  });
+
+  // G4 (migration 0064): a run that stopped before its emails were written
+  // down (the connection dropped) is sent again the next day.
+  it("a run never written down is sent again the next day to the admins it was meant for", async () => {
+    const c = await asRole("super_admin");
+    const me = userIdOf(seedAdmin("super_admin").email);
+    const other = userIdOf(seedAdmin("centre_admin").email);
+    await run(c); // take anything already due
+    const lost = await newRenewal(5, "never written down");
+    const m = masterKeyClient();
+    // Yesterday's timer run, cut off after it claimed the reminder: no email recorded.
+    const { data: old, error } = await m.from("reminder_runs").insert({ run_on: addDays(today(), -1), trigger: "timer" }).select("id").single();
+    expect(error).toBeNull();
+    const reg = (await m.from("renewals_register").select("source, record_id, due_on, category").eq("record_id", lost.id).single()).data!;
+    expect((await m.from("reminders_sent").insert({ run_id: old!.id, source: reg.source, record_id: reg.record_id, due_on: reg.due_on, stage: 7, email_title: lost.title, category: reg.category })).error).toBeNull();
+    expect((await m.from("reminder_run_recipients").insert([{ run_id: old!.id, recipient_id: me }, { run_id: old!.id, recipient_id: other }])).error).toBeNull();
+
+    const next = await run(c);
+    expect(next.items.map((i) => i.record_id)).not.toContain(lost.id);
+    for (const who of [me, other]) expect(next.recipients.find((p) => p.id === who)?.retry.map((i) => i.record_id)).toContain(lost.id);
+    // Who each run is meant for is written down.
+    const { data: meant } = await (await asRole("centre_admin")).from("reminder_run_recipients").select("recipient_id").eq("run_id", next.run_id);
+    expect(meant!.map((x) => x.recipient_id)).toEqual(expect.arrayContaining([me, other]));
+    // Once written down, it is not sent again.
+    expect((await record(c, next, () => "recorded only")).error).toBeNull();
+    const after = await run(c);
+    expect(after.recipients.flatMap((p) => p.retry.map((i) => i.record_id))).not.toContain(lost.id);
+  });
+
+  it("an admin switched off while the emails go out does not stop the others being written down", async () => {
+    const c = await asRole("super_admin");
+    const me = userIdOf(seedAdmin("super_admin").email);
+    await run(c);
+    await newRenewal(2, "switched off mid-run");
+    const r = await run(c);
+    const leaving = r.recipients.find((p) => p.id !== me)!;
+    const outcomes = r.recipients.map((p) => ({ recipient_id: p.id, outcome: "recorded only", detail: "Test: recorded only." }));
+    // A recipient this run was never meant for is still refused.
+    const finance = userIdOf(seedAdmin("finance").email);
+    expect((await c.rpc("record_reminder_deliveries", { p_run_id: r.run_id, p_outcomes: [...outcomes, { recipient_id: finance, outcome: "sent", detail: null }] })).error?.message).toMatch(
+      /only to switched-on/,
+    );
+    const m = masterKeyClient();
+    expect((await m.from("app_users").update({ active: false }).eq("id", leaving.id)).error).toBeNull();
+    try {
+      const { data, error } = await c.rpc("record_reminder_deliveries", { p_run_id: r.run_id, p_outcomes: outcomes });
+      expect(error).toBeNull();
+      expect(data).toBe(outcomes.length - 1);
+    } finally {
+      await m.from("app_users").update({ active: true }).eq("id", leaving.id);
+    }
   });
 
   it("nobody adds, changes or deletes retry records directly", async () => {

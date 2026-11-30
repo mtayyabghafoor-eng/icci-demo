@@ -2,7 +2,7 @@
 // everything again (tests/db/service-registers.test.ts); these give the
 // kinder message first.
 import { describe, expect, it } from "vitest";
-import { friendlyRegisterError, isRegisterKind, parseEntryForm, parseReason, yearsFrom } from "@/lib/registers/rules";
+import { friendlyRegisterError, isRegisterKind, parseEntryForm, parseReason, registerFilterQuery, yearsFrom } from "@/lib/registers/rules";
 
 const TODAY = "2026-11-28";
 const P1 = "11111111-1111-4111-8111-111111111111";
@@ -101,5 +101,15 @@ describe("reasons, kinds and messages", () => {
     const years = yearsFrom(TODAY);
     expect(years[0]).toBe(2026);
     expect(years.at(-1)).toBe(1950);
+  });
+});
+
+describe("G4: the year filter", () => {
+  it("keeps a four-digit year and the show choice, and nothing else", () => {
+    expect(registerFilterQuery("2026", null)).toBe("year=2026");
+    expect(registerFilterQuery("2026", "withdrawn")).toBe("year=2026&show=withdrawn");
+    expect(registerFilterQuery("dddd", "current")).toBe("");
+    expect(registerFilterQuery("20266", null)).toBe("");
+    expect(registerFilterQuery("", "all")).toBe("show=all");
   });
 });
