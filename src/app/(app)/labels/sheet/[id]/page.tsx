@@ -4,7 +4,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth/current-admin";
-import { labelOrigin } from "@/lib/labels/origin";
+import { labelOrigin, phonesCannotOpen } from "@/lib/labels/origin";
 import {
   labelLink,
   labelsAreTest,
@@ -21,7 +21,7 @@ import {
 import { SheetPrintPage } from "@/components/ui/print-page";
 import { createClient } from "@/lib/supabase/server";
 import { PrintNowButton } from "../../forms";
-import { BackLink, fieldClass, PageNotice, Skeleton } from "@/components/ui";
+import { BackLink, fieldClass, Notice, PageNotice, Skeleton } from "@/components/ui";
 import { DomeEmblem } from "../../dome-emblem";
 
 export const metadata: Metadata = { title: "Label sheet | ICCI Control Dashboard" };
@@ -77,6 +77,12 @@ async function Sheet({
         <BackToLabels />
         <h1 className="page-title mt-2">Label Sheet</h1>
         {query.new === "1" && <PageNotice>{run.label_count} new label numbers created.</PageNotice>}
+        {phonesCannotOpen(origin) && (
+          <Notice tone="warning" testId="labels-local-only">
+            These codes lead to {origin}, which only this computer can open. A phone that scans them will say the site
+            cannot be reached. Print labels from the real website instead.
+          </Notice>
+        )}
         <p className="mt-3 text-lg font-semibold" data-testid="sheet-range">
           {range}
         </p>

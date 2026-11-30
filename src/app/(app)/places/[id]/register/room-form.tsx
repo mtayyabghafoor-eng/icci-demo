@@ -3,6 +3,7 @@
 // or read by the camera inside the app), the name, and an optional photo.
 // Kind and category are copied from the last item here and can be changed
 // under "Change kind or category". The place never changes.
+import { useRouter } from "next/navigation";
 import { useActionState, useRef, startTransition } from "react";
 import { Button, Field, Input, Select, SaveBar } from "@/components/ui";
 import { BarcodeCamera, type ScanTarget } from "@/components/shell/camera-scanner";
@@ -25,17 +26,27 @@ export function RoomForm(props: {
   const { placeId, defaults } = props;
   const [state, action, pending] = useActionState<RoomFormState, FormData>(registerInRoom.bind(null, placeId), { error: null });
   const photo = useRef<File | null>(null);
+  const router = useRouter();
   const categoryName = props.categoryGroups.flatMap((g) => g.subs).find((c) => c.id === defaults.category_id)?.name;
 
-  // The camera inside the app: an item label comes back to this screen with
-  // its number filled in. A2: the next room's door label opens that room's
-  // page, where "Register a room" starts registering there (it also tells
-  // the phone's own Camera app which room the next labels belong to).
+  // The camera inside the app: G2: an item label's number is filled in here,
+  // in place, so a name or photo already entered is kept (it used to reload
+  // the page and lose them). A2: the next room's door label opens that
+  // room's page, where "Register a room" starts registering there (it also
+  // tells the phone's own Camera app which room the next labels belong to).
   const camera: ScanTarget = {
     formats: ["qr_code"],
     accept: codeFromScan,
-    hrefFor: (path) =>
-      path.startsWith("/p/") ? path : `/places/${placeId}/register?label=${path.replace(/^\/l\//, "")}`,
+    hrefFor: (path) => path,
+    onValue: (path) => {
+      if (path.startsWith("/p/")) return router.push(path);
+      const box = document.getElementById("room-label") as HTMLInputElement | null;
+      if (!box) return;
+      box.value = path.replace(/^\/l\//, "");
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+      const name = document.getElementById("room-name") as HTMLInputElement | null;
+      (name && !name.value ? name : box).focus();
+    },
     title: "Scan the next label",
     hint: "Point the camera at the square code on the item's label, or on the next room's door label.",
     wrongCode: "That code is not an ICCI label. Point the camera at the square code on an item or door label.",

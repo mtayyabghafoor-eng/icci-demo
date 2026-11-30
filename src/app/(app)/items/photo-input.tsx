@@ -7,37 +7,31 @@
 import { Camera, Images, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { buttonClass } from "@/components/ui";
+import { shrinkPicture, UNREADABLE_PICTURE } from "@/lib/ui/shrink-picture";
 
 const MAX_SIDE = 1600;
-
-export async function shrinkPhoto(file: File): Promise<File> {
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
-    return blob ? new File([blob], "photo.jpg", { type: "image/jpeg" }) : file;
-  } catch {
-    return file; // the server still checks the type and size
-  }
-}
 
 export function PhotoInput({ label, onPhoto }: { label: string; onPhoto: (file: File | null) => void }) {
   const [preview, setPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
   async function picked(input: HTMLInputElement) {
     const file = input.files?.[0];
-    input.value = "";
     if (!file) return;
     setBusy(true);
-    const small = await shrinkPhoto(file);
+    setProblem(null);
+    // G2: the picker is cleared only after the photo has been read (clearing
+    // it first could lose a camera photo on some phones).
+    const small = await shrinkPicture(file, { maxSide: MAX_SIDE, quality: 0.82, name: "photo.jpg", always: true });
+    input.value = "";
     setBusy(false);
+    if (!small) {
+      setProblem(UNREADABLE_PICTURE);
+      return;
+    }
     setPreview(URL.createObjectURL(small));
     onPhoto(small);
   }
@@ -58,6 +52,11 @@ export function PhotoInput({ label, onPhoto }: { label: string; onPhoto: (file: 
           <input type="file" accept="image/*" className="sr-only" data-testid="photo-choose" onChange={(e) => void picked(e.currentTarget)} />
         </label>
       </div>
+      {problem && (
+        <p role="alert" className="mt-2 text-base text-icci-error">
+          {problem}
+        </p>
+      )}
       {preview && (
         <div className="mt-2 flex items-end gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- a local preview, not a web image */}

@@ -1,7 +1,7 @@
-// "Scan" on the phone bottom bar (docs/UI-PLAN.md 4.3). Labels are scanned
-// with the phone's own camera app, which opens the label's page here. A
-// phone whose browser can read QR codes also gets a scanner here (slice
-// UI-7); every phone gets the Camera-app steps and the type-the-number box.
+// "Scan" on the phone bottom bar (docs/UI-PLAN.md 4.3). Every phone with a
+// camera gets the scanner inside the app first (slice UI-7; G2: iPhones and
+// Samsung phones too, with the site's own code reader), then the
+// Camera-app steps and the type-the-number box.
 import type { Metadata } from "next";
 import { Camera, QrCode } from "lucide-react";
 import { Suspense } from "react";

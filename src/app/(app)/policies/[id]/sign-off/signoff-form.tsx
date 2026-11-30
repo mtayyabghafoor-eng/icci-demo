@@ -5,6 +5,7 @@ import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState, useState } from "react";
 import { buttonClass, fieldClass, SaveBar } from "@/components/ui";
 import { FormError } from "@/app/sign-in/ui";
+import { PdfOrPhotoInput } from "@/components/ui/pdf-or-photo-input";
 import { recordSignoffs, type SignoffFormState } from "../../signoff-actions";
 
 export type Candidate = { id: string; name: string; note: string | null; isMe: boolean };
@@ -99,14 +100,7 @@ export function SignoffForm({
         <p id="scan_hint" className="text-sm">
           A PDF or photo, 6 MB at most. It shows signatures, so only admins can open it.
         </p>
-        <input
-          id="scan"
-          type="file"
-          name="scan"
-          accept="application/pdf,image/jpeg,image/png,image/webp"
-          aria-describedby="scan_hint"
-          className={`${fieldClass} py-2.5`}
-        />
+        <PdfOrPhotoInput id="scan" name="scan" describedBy="scan_hint" className={`${fieldClass} py-2.5`} />
       </div>
       <FormError message={state.error} />
       <SaveBar cancelHref={grid !== null ? `/policies/grid${grid ? `?${grid}` : ""}` : `/policies/${policyId}`}>

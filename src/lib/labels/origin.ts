@@ -24,3 +24,13 @@ export function labelOrigin(env: Env = process.env): string {
   }
   return "http://localhost:3000";
 }
+
+/**
+ * G2: labels whose codes lead to this computer only (localhost or a home
+ * network address). A phone cannot open them, so the label pages say so
+ * before anything is printed.
+ */
+export function phonesCannotOpen(origin: string): boolean {
+  const host = new URL(origin).hostname;
+  return host === "localhost" || host === "127.0.0.1" || host === "[::1]" || host.endsWith(".localhost") || /^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(host);
+}

@@ -4,6 +4,7 @@ import { useKeepForm } from "@/components/ui/keep-form";
 import { useActionState } from "react";
 import { buttonClass, Field, Input, Select, SaveBar } from "@/components/ui";
 import { FormError } from "@/app/sign-in/ui";
+import { PdfOrPhotoInput } from "@/components/ui/pdf-or-photo-input";
 import { DOCUMENT_KINDS, DOCUMENT_MAX_MB } from "@/lib/documents/rules";
 import { addDocument, hideDocument, type DocumentFormState, type DocumentOwner } from "./actions";
 
@@ -27,7 +28,7 @@ export function AddDocumentForm({ owner, returnTo, defaultKind }: { owner: Docum
         </Field>
       </div>
       <Field id="doc-file" label="File" help={`A PDF, or a photo (JPEG, PNG or WebP), up to ${DOCUMENT_MAX_MB} MB.`}>
-        <input id="doc-file" name="file" type="file" required accept="application/pdf,image/jpeg,image/png,image/webp" className="block w-full text-sm" />
+        <PdfOrPhotoInput id="doc-file" name="file" required />
       </Field>
       <FormError message={state.error} />
       <SaveBar>

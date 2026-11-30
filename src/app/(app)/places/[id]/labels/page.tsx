@@ -6,9 +6,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { fieldClass, PageHeader, Skeleton } from "@/components/ui";
+import { fieldClass, Notice, PageHeader, Skeleton } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth/current-admin";
-import { labelOrigin } from "@/lib/labels/origin";
+import { labelOrigin, phonesCannotOpen } from "@/lib/labels/origin";
 import { labelsAreTest, labelTag, qrMatrix, qrSvgPath } from "@/lib/labels/sheet";
 import {
   KIND_WORD,
@@ -85,6 +85,12 @@ async function Content({
             </span>
           }
         />
+        {phonesCannotOpen(origin) && (
+          <Notice tone="warning" testId="labels-local-only">
+            These codes lead to {origin}, which only this computer can open. A phone that scans them will say the site
+            cannot be reached. Print labels from the real website instead.
+          </Notice>
+        )}
         <div className="flex flex-wrap items-end gap-4 rounded-2xl border border-icci-line bg-white p-5 shadow-card">
           <form method="get" className="flex flex-wrap items-end gap-3">
             {hasInside && (

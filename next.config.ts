@@ -27,7 +27,10 @@ const fileStore = (() => {
 })();
 const CONTENT_RULES = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  // G2: 'wasm-unsafe-eval' lets the camera's code reader (a WebAssembly file
+  // served by this site, public/vendor/) start. It allows WebAssembly only,
+  // never text run as code.
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' blob: data:${fileStore ? ` ${fileStore}` : ""}`,
   "font-src 'self'",
@@ -67,6 +70,9 @@ const nextConfig: NextConfig = {
   // (P5.2). The database stores refuse anything larger.
   experimental: { serverActions: { bodySizeLimit: "32mb" } },
   partialPrefetching: true,
+  // G1: the user guide is sent with the website (private/help/) and handed
+  // out only to signed-in admins by its route, never as a public file.
+  outputFileTracingIncludes: { "/help/guide": ["./private/help/**/*"] },
   async headers() {
     return [{ source: "/:path*", headers: SECURITY_HEADERS }];
   },

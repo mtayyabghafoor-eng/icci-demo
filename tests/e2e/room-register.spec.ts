@@ -122,3 +122,40 @@ test("a signed-out visitor sees only the sign-in page", async ({ page }) => {
   await page.goto(`/places/${room!.id}/register`);
   await expectSignInPage(page);
 });
+
+// G2: a label read by the camera inside the app is filled in on the spot,
+// so a name typed first is kept (it used to reload the page and lose it).
+test("the in-app camera fills the label in place and keeps the name typed first", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __code?: string; BarcodeDetector?: unknown };
+    w.BarcodeDetector = class {
+      static async getSupportedFormats() {
+        return ["qr_code"];
+      }
+      async detect() {
+        return w.__code ? [{ rawValue: w.__code }] : [];
+      }
+    };
+    navigator.mediaDevices.getUserMedia = async () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 120;
+      canvas.height = 120;
+      const g = canvas.getContext("2d")!;
+      setInterval(() => g.fillRect(0, 0, 120, 120), 100);
+      return canvas.captureStream(5);
+    };
+  });
+  const { data: room } = await master().from("locations").select("id").eq("name", "Test Room B1").single();
+  await signInAs(page, centre, `/places/${room!.id}/register`);
+  const name = "Test run camera keeps this name";
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  const camera = page.getByTestId("room-camera");
+  await camera.getByRole("button", { name: "Start the camera" }).click();
+  await expect(camera.getByRole("button", { name: "Stop the camera" })).toBeVisible();
+  await page.evaluate(() => {
+    (window as unknown as { __code: string }).__code = "https://anything.test/l/ICCI-000777";
+  });
+  await expect(page.getByLabel("Label number")).toHaveValue("ICCI-000777");
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(name);
+  await expect(page).toHaveURL(new RegExp(`/places/${room!.id}/register$`));
+});
