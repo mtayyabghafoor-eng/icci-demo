@@ -34,6 +34,8 @@ describe("G3: Finance's box asks for a claim number", () => {
     expect(centre.labels).toBe(true);
     expect(jumpFor("148", centre)?.href).toMatch(/^\/l\/ICCI-000148$/);
     expect(codeJumpFor("148", { tickets: true, claims: true, labels: true })).toBeNull();
+    // Review fix: never a claim number 0.
+    expect(codeJumpFor("000", { tickets: false, claims: true, labels: false })).toBeNull();
   });
 });
 

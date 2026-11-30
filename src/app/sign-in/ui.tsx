@@ -125,7 +125,10 @@ export function CodeInput({ label }: { label: string }) {
           onChange={(e) => {
             // G1: only the digits are kept, so "123-456" or "123 456" pasted
             // from an email or an app becomes 123456 and is accepted.
-            setValue(e.target.value.replace(/\D/g, "").slice(0, 6));
+            const next = e.target.value.replace(/\D/g, "").slice(0, 6);
+            // Review fix: once a digit is taken away, the same code may be sent again.
+            if (next.length < 6) sentCode.current = "";
+            setValue(next);
           }}
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}

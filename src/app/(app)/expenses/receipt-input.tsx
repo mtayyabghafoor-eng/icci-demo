@@ -42,7 +42,8 @@ export function ReceiptInput({ onChange, disabled = false }: { onChange: (files:
 
   async function add(input: HTMLInputElement) {
     const list = [...(input.files ?? [])];
-    if (!list.length) return;
+    // Review fix: one pick at a time, so two quick picks never overwrite each other.
+    if (!list.length || busy) return;
     setBusy(true);
     setProblem(null);
     const room = RECEIPT_MAX_FILES - picked.length;
@@ -79,7 +80,7 @@ export function ReceiptInput({ onChange, disabled = false }: { onChange: (files:
   return (
     <div data-testid="receipt-input">
       <div className="flex flex-wrap gap-2">
-        <label className={`${button} ${full || disabled ? "pointer-events-none opacity-50" : ""}`}>
+        <label className={`${button} ${full || disabled || busy ? "pointer-events-none opacity-50" : ""}`}>
           <Camera aria-hidden size={18} />
           {busy ? "Preparing…" : "Take a photo"}
           <input
@@ -87,12 +88,12 @@ export function ReceiptInput({ onChange, disabled = false }: { onChange: (files:
             accept="image/*"
             capture="environment"
             className="sr-only"
-            disabled={full || disabled}
+            disabled={full || disabled || busy}
             data-testid="receipt-camera"
             onChange={(e) => void add(e.currentTarget)}
           />
         </label>
-        <label className={`${button} ${full || disabled ? "pointer-events-none opacity-50" : ""}`}>
+        <label className={`${button} ${full || disabled || busy ? "pointer-events-none opacity-50" : ""}`}>
           <FileText aria-hidden size={18} />
           Choose photos or PDFs
           <input
@@ -101,7 +102,7 @@ export function ReceiptInput({ onChange, disabled = false }: { onChange: (files:
             accept="image/*,application/pdf"
             multiple
             className="sr-only"
-            disabled={full || disabled}
+            disabled={full || disabled || busy}
             data-testid="receipt-choose"
             onChange={(e) => void add(e.currentTarget)}
           />

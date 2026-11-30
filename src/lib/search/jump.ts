@@ -17,7 +17,7 @@ export function codeJumpFor(
   // G3: Finance cannot open labels, and its box asks for "a claim number":
   // there a plain number (148) is that claim (EXP-0148).
   const plain = s.match(/^0*(\d{1,7})$/);
-  if (plain && may.claims && may.labels === false) return { href: `/expenses/${Number(plain[1])}`, text: `Open claim EXP-${plain[1].padStart(4, "0")}` };
+  if (plain && Number(plain[1]) > 0 && may.claims && may.labels === false) return { href: `/expenses/${Number(plain[1])}`, text: `Open claim EXP-${plain[1].padStart(4, "0")}` };
   const ticket = s.match(/^T-?0*(\d{1,7})$/i);
   if (ticket && may.tickets) return { href: `/tickets/${Number(ticket[1])}`, text: `Open ticket T-${ticket[1].padStart(4, "0")}` };
   const claim = s.match(/^EXP-?0*(\d{1,7})$/i);

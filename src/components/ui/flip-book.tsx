@@ -134,7 +134,8 @@ export function FlipBook({
   useEffect(() => {
     const f = frame.current;
     if (!f) return;
-    const set = () => setWide(f.clientWidth >= 768);
+    // 640: a tablet's page (beside the menu rail) still shows two pages.
+    const set = () => setWide(f.clientWidth >= 640);
     set();
     const seen = new ResizeObserver(set);
     seen.observe(f);

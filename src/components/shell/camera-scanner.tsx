@@ -102,6 +102,9 @@ export function BarcodeCamera({ target }: { target: ScanTarget }) {
   const timer = useRef<number | null>(null);
   // G2: one start at a time (a second tap while the camera opens did open it twice).
   const starting = useRef(false);
+  // Review fix: whether this scanner is still on the page (a camera that
+  // opens after the page was left is switched off at once).
+  const here = useRef(true);
   const [supported, setSupported] = useState(false);
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -120,7 +123,11 @@ export function BarcodeCamera({ target }: { target: ScanTarget }) {
     // Decided in the browser only, after the first drawing of the page.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSupported(cameraAvailable());
-    return stop;
+    here.current = true;
+    return () => {
+      here.current = false;
+      stop();
+    };
   }, []);
 
   const start = async () => {
@@ -138,12 +145,18 @@ export function BarcodeCamera({ target }: { target: ScanTarget }) {
         setMessage("This phone's browser cannot read codes with the camera. Type the number instead.");
         return;
       }
+      let opened: MediaStream;
       try {
-        stream.current = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+        opened = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
       } catch {
         setMessage("The camera could not be opened. Allow camera use for this site, or type the number instead.");
         return;
       }
+      if (!here.current) {
+        opened.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      stream.current = opened;
       // G2: the camera view is shown first, then the picture starts (a hidden
       // video did not start on some phones and stayed a blank box).
       flushSync(() => setOn(true));

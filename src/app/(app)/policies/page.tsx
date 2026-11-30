@@ -9,6 +9,7 @@ import { Suspense } from "react";
 import { requireAdmin } from "@/lib/auth/current-admin";
 import { formatDate } from "@/lib/items/rules";
 import { MAY_SEE_POLICIES, POLICY_ROW_COLUMNS, REVIEW_DUE_DAYS, REVIEW_STATUS, worstFirst, type PolicyRow } from "@/lib/policies/rules";
+import { must } from "@/lib/supabase/must";
 import { createClient } from "@/lib/supabase/server";
 import { CannotSee, PrimaryLink, SecondaryLink, Skeleton, StatusBadge } from "@/components/ui";
 
@@ -52,7 +53,7 @@ async function List() {
     supabase.from("policies_overview").select(POLICY_ROW_COLUMNS, { count: "exact" }).eq("active", false).order("title").limit(OFF_SHOWN),
     // A7: every square, page by page (one request returns at most 1,000).
     // G6: counted by the database (migration 0067), not by reading every square of the grid.
-    supabase.rpc("policy_signoff_counts"),
+    supabase.rpc("policy_signoff_counts").then(must),
   ]);
   const ownerIds = [...new Set([...((data ?? []) as PolicyRow[]), ...((offData ?? []) as PolicyRow[])].map((p) => p.owner_person_id))];
   const { data: people } = ownerIds.length ? await supabase.from("people").select("id, full_name").in("id", ownerIds) : { data: [] };

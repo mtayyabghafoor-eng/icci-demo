@@ -30,9 +30,13 @@ export function PdfOrPhotoInput({
   async function picked(input: HTMLInputElement) {
     const file = input.files?.[0];
     setProblem(null);
+    input.setCustomValidity("");
     if (!file || !file.type.startsWith("image/")) return;
     setBusy(true);
+    // Review fix: the form cannot be sent until the smaller photo is ready.
+    input.setCustomValidity("Wait a moment: the photo is still being prepared.");
     const small = await shrinkPicture(file, { maxSide: MAX_SIDE, quality: 0.85, name: "photo.jpg" });
+    input.setCustomValidity("");
     setBusy(false);
     if (!small) {
       input.value = "";

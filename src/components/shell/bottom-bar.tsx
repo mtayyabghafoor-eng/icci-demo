@@ -38,12 +38,13 @@ function Shortcut({ s, active }: { s: BarLink; active: boolean }) {
 }
 
 /** A shortcut whose address has a tab: lit only on that tab (and the plain one on every other tab). */
-function TabShortcut({ s, pathname, otherTabs }: { s: BarLink; pathname: string; otherTabs: string[] }) {
+function TabShortcut({ s, pathname, current, otherTabs }: { s: BarLink; pathname: string; current: string | undefined; otherTabs: string[] }) {
   const search = useSearchParams();
   const [path, query] = s.href.split("?");
   const want = new URLSearchParams(query ?? "").get("tab");
   const tab = search.get("tab") ?? "";
-  const active = !s.raised && pathname === path && (want ? tab === want : !otherTabs.includes(tab));
+  // The tab's own shortcut on its list only; the plain one wherever its menu link is lit (a claim's page too).
+  const active = !s.raised && (want ? pathname === path && tab === want : current === path && !(pathname === path && otherTabs.includes(tab)));
   return <Shortcut s={s} active={active} />;
 }
 
@@ -82,6 +83,7 @@ export function BottomBar({ roleCode, account }: { roleCode: string; account: Re
                     <TabShortcut
                       s={s}
                       pathname={pathname}
+                      current={current}
                       otherTabs={shortcuts
                         .filter((o) => o.href !== s.href && o.href.split("?")[0] === s.href.split("?")[0])
                         .map((o) => new URLSearchParams(o.href.split("?")[1] ?? "").get("tab") ?? "")}
