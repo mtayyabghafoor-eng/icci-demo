@@ -126,6 +126,17 @@ test("the Library Operator lends, moves the due date, returns and lends again", 
   await expect(page.getByTestId("copy-status")).toHaveText("On loan");
   await expect(page.getByTestId("loan-row")).toHaveCount(2);
 
+  // G6: "Lend another book to …" goes straight to that borrower for the next book.
+  const second = await newCopy(`Test run ${stamp} The Second Lantern`);
+  const copyPage = page.url();
+  await page.getByTestId("lend-another").click();
+  await expect(page.getByTestId("lending-to")).toContainText(name);
+  await page.getByRole("textbox", { name: "Label number" }).fill(second);
+  await page.getByRole("button", { name: "Find the book" }).click();
+  await expect(page.getByTestId("picked-borrower")).toHaveText(name);
+  await expect(page.getByTestId("books-out")).not.toHaveText("No books out.");
+  await page.goto(copyPage);
+
   // The borrower's page: one book out, one past loan; cannot be switched off yet.
   await page.getByTestId("loan-borrower").getByRole("link").click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);

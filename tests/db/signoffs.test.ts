@@ -10,6 +10,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import { SEED_ADMINS, seedAdmin } from "../../scripts/seed-data.mts";
+import { allRows } from "@/lib/supabase/all-rows";
 import { addDays, addYears, todayInDublin } from "@/lib/vetting/rules";
 import { asRole, masterKeyClient, passwordOnlyClient, signedInClient, signedOutClient, testName, userIdOf } from "./clients";
 
@@ -342,5 +343,34 @@ describe("the audit log", () => {
     await (await second()).from("policy_signoffs").update({ withdrawn_reason: "Test: audit" }).eq("id", s.id);
     const { data } = await masterKeyClient().from("audit_log").select("action").eq("table_name", "policy_signoffs").eq("record_id", String(s.id)).order("id");
     expect(data?.map((r) => r.action)).toEqual(["insert", "update"]);
+  });
+});
+
+// G6 (migration 0067): the policies list's "signed / total", counted by the
+// database, is exactly what the grid itself shows, and nothing for a role
+// that may not see the grid.
+describe("signed / total for each policy", () => {
+  it("matches the grid, square for square", async () => {
+    const c = await asRole("centre_admin");
+    const [{ data: counts, error }, squares] = await Promise.all([
+      c.rpc("policy_signoff_counts"),
+      allRows<{ policy_id: string; status: string }>((from, to) => c.from("policy_grid").select("policy_id, status").order("person_id").order("policy_id").range(from, to)),
+    ]);
+    expect(error).toBeNull();
+    const want = new Map<string, { signed: number; total: number }>();
+    for (const q of squares) {
+      const w = want.get(q.policy_id) ?? { signed: 0, total: 0 };
+      w.total += 1;
+      if (q.status === "signed") w.signed += 1;
+      want.set(q.policy_id, w);
+    }
+    const got = new Map(((counts ?? []) as { policy_id: string; signed: number; total: number }[]).map((x) => [x.policy_id, { signed: x.signed, total: x.total }]));
+    expect(got.size).toBeGreaterThan(0);
+    expect(got).toEqual(want);
+  });
+
+  it("gives nothing to a signed-out visitor or the Library Operator", async () => {
+    expect((await signedOutClient().rpc("policy_signoff_counts")).data ?? []).toEqual([]);
+    expect((await (await asRole("library_operator")).rpc("policy_signoff_counts")).data ?? []).toEqual([]);
   });
 });

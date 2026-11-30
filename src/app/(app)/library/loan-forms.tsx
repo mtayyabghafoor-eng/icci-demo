@@ -27,11 +27,12 @@ const box = "mt-4 space-y-5 rounded-2xl border border-icci-line bg-white p-5 sha
 type Typed = Record<string, string> | undefined;
 
 /** Lend or Return without the camera: type the label number. */
-export function FindCopyForm({ purpose }: { purpose: "lend" | "return" }) {
+export function FindCopyForm({ purpose, borrowerId }: { purpose: "lend" | "return"; /** G6: lending another book to this borrower. */ borrowerId?: string }) {
   const [state, action, pending] = useActionState<LibraryFormState, FormData>(findCopy.bind(null, purpose), { error: null });
   const form = useRef<HTMLFormElement>(null);
   return (
     <form ref={form} key={state.attempt ?? 0} action={action} className={box} aria-label="Find the book">
+      {borrowerId && <input type="hidden" name="borrower" value={borrowerId} />}
       {/* D6: on Android phones and tablets (and a PC with a webcam) the book's label is scanned here. */}
       <BarcodeCamera
         target={{

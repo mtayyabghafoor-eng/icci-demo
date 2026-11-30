@@ -24,13 +24,16 @@ export async function findCopy(purpose: "lend" | "return", state: LibraryFormSta
   // Round C3: what the browser handed over is checked first.
   if (anyBad(isOneOf(purpose, ["lend", "return"]))) return { error: NOT_FOUND };
   const label = parseLabelNumber(formGetter(form)("label"));
+  // G6: "Lend another book to …" carries the borrower to the next book.
+  const borrower = formGetter(form)("borrower");
+  const toBorrower = purpose === "lend" && borrower && UUID.test(borrower) ? `?borrower=${borrower}` : "";
   if (!label) return refused(form, state, "Please type the number printed on the book's label, for example ICCI-000123.");
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("label_use", { p_serial: label });
   if (error) return refused(form, state, friendlyLoanError(error.message));
   const use = data as { use: string; copy_id: string | null };
   if (use.use === "book_copy" && use.copy_id) {
-    redirect(purpose === "lend" ? `/library/copies/${use.copy_id}/lend` : `/library/copies/${use.copy_id}`);
+    redirect(purpose === "lend" ? `/library/copies/${use.copy_id}/lend${toBorrower}` : `/library/copies/${use.copy_id}`);
   }
   if (use.use === "free") return refused(form, state, `${label} is not on a library book yet. Use “Add a book” to put it on one.`);
   if (use.use === "item") return refused(form, state, `${label} is on an item, not a library book.`);
@@ -87,7 +90,8 @@ export async function lendToBorrower(copyId: string, borrowerId: string, state: 
   const supabase = await createClient();
   const { error } = await supabase.rpc("lend_copy", { p_copy_id: copyId, p_borrower_id: borrowerId, p_due_on: due.values });
   if (error) return refused(form, state, friendlyLoanError(error.message));
-  redirect(`/library/copies/${copyId}?done=lent`);
+  // G6: the book's page then offers "Lend another book to …".
+  redirect(`/library/copies/${copyId}?done=lent&to=${borrowerId}`);
 }
 
 /** Lend a copy to someone new: the borrower and the loan are saved together. */
@@ -108,7 +112,10 @@ export async function lendToNewBorrower(copyId: string, state: LibraryFormState,
     p_due_on: due.values,
   });
   if (error) return refused(form, state, friendlyLoanError(error.message));
-  redirect(`/library/copies/${copyId}?done=lent`);
+  // G6: the new borrower is whoever now has this copy.
+  const { data: loan } = await supabase.from("library_loans").select("borrower_id").eq("copy_id", copyId).order("id", { ascending: false }).limit(1).maybeSingle();
+  const to = typeof loan?.borrower_id === "string" && UUID.test(loan.borrower_id) ? `&to=${loan.borrower_id}` : "";
+  redirect(`/library/copies/${copyId}?done=lent${to}`);
 }
 
 /** Return: one button. */

@@ -25,6 +25,12 @@ test("a policy reads as a book in English and in Arabic", async ({ page }, info)
   await expect(page.getByTestId("flip-page-line")).toHaveText(phone ? "Page 2 of 6" : "Pages 2 and 3 of 6");
   await shot(page, "policy-book-english", info.project.name, "d7");
 
+  // G6: "Go to page" opens that page straight away.
+  await page.getByTestId("flip-jump").getByRole("spinbutton").fill("5");
+  await page.getByTestId("flip-jump").getByRole("button", { name: "Go" }).click();
+  await expect(page.getByTestId("flip-page-line")).toHaveText(phone ? "Page 5 of 6" : "Pages 4 and 5 of 6");
+  await expect(book.getByRole("img", { name: "Page 5 of 6" })).toBeVisible();
+
   // Arabic: right to left. In a two-page view page 2 is on the right.
   await page.getByTestId("book-languages").getByRole("link", { name: "العربية" }).click();
   await expect(book).toHaveAttribute("data-dir", "rtl");

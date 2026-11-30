@@ -10,7 +10,6 @@ import { requireAdmin } from "@/lib/auth/current-admin";
 import { formatDate } from "@/lib/items/rules";
 import { MAY_SEE_POLICIES, POLICY_ROW_COLUMNS, REVIEW_DUE_DAYS, REVIEW_STATUS, worstFirst, type PolicyRow } from "@/lib/policies/rules";
 import { createClient } from "@/lib/supabase/server";
-import { loadGridSquares } from "./grid/data";
 import { CannotSee, PrimaryLink, SecondaryLink, Skeleton, StatusBadge } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Policies | ICCI Control Dashboard" };
@@ -52,17 +51,14 @@ async function List() {
     supabase.from("policies_overview").select(POLICY_ROW_COLUMNS).eq("active", true),
     supabase.from("policies_overview").select(POLICY_ROW_COLUMNS, { count: "exact" }).eq("active", false).order("title").limit(OFF_SHOWN),
     // A7: every square, page by page (one request returns at most 1,000).
-    loadGridSquares(supabase),
+    // G6: counted by the database (migration 0067), not by reading every square of the grid.
+    supabase.rpc("policy_signoff_counts"),
   ]);
   const ownerIds = [...new Set([...((data ?? []) as PolicyRow[]), ...((offData ?? []) as PolicyRow[])].map((p) => p.owner_person_id))];
   const { data: people } = ownerIds.length ? await supabase.from("people").select("id, full_name").in("id", ownerIds) : { data: [] };
-  const counts: Counts = new Map();
-  for (const q of squares) {
-    const c = counts.get(q.policy_id) ?? { signed: 0, total: 0 };
-    c.total += 1;
-    if (q.status === "signed") c.signed += 1;
-    counts.set(q.policy_id, c);
-  }
+  const counts: Counts = new Map(
+    ((squares.data ?? []) as { policy_id: string; signed: number; total: number }[]).map((c) => [c.policy_id, { signed: c.signed, total: c.total }]),
+  );
   const ownerName = new Map(((people ?? []) as { id: string; full_name: string }[]).map((p) => [p.id, p.full_name]));
   const inUse = worstFirst((data ?? []) as PolicyRow[]);
   const off = (offData ?? []) as PolicyRow[];

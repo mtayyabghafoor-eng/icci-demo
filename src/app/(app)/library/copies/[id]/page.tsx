@@ -17,7 +17,7 @@ import { addDays, todayInDublin } from "@/lib/vetting/rules";
 import { loadBook, loadBorrowers, loadCopyRow, loadLoansOfCopies, UUID, type Copy } from "../../data";
 import { CopyNoteForm } from "../../forms";
 import { MarkCopyForm, MoveDueForm, ReturnForm, UndoReturnForm } from "../../loan-forms";
-import { BackLink, CannotSee, PageNotice, PrimaryLink, SecondaryLink, Skeleton, StatusBadge } from "@/components/ui";
+import { BackLink, buttonClass, CannotSee, PageNotice, PrimaryLink, SecondaryLink, Skeleton, StatusBadge } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Library Copy | ICCI Control Dashboard" };
 
@@ -48,7 +48,7 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/copies
   const me = await requireAdmin();
   if (!mayUseLibrary(me.roleCode)) return <CannotSee area="library" />;
   const { id } = await params;
-  const { done, late } = await searchParams;
+  const { done, late, to } = await searchParams;
   if (!UUID.test(id)) notFound();
   const supabase = await createClient();
   const { data } = await supabase.from("library_copies").select("id, book_id, label_serial, copy_note, created_at").eq("id", id).maybeSingle();
@@ -80,6 +80,14 @@ async function Content({ params, searchParams }: Pick<PageProps<"/library/copies
       </p>
       {notice && (
         <PageNotice floating testId="notice">{notice}</PageNotice>
+      )}
+      {/* G6: straight on to the next book for the same borrower. */}
+      {done === "lent" && typeof to === "string" && open?.borrower_id === to && (
+        <p className="mt-3">
+          <Link href={`/library/lend?borrower=${to}`} data-testid="lend-another" className={buttonClass("primary", "md", "max-md:min-h-12")} dir="auto">
+            Lend another book to {borrowers.get(to)?.full_name ?? "the same borrower"}
+          </Link>
+        </p>
       )}
       <div className="mt-4 rounded-2xl border border-icci-line bg-white p-5 shadow-card">
         <div className="flex items-center justify-between gap-3">

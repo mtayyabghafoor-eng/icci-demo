@@ -1579,6 +1579,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"reminder_run_recipients": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"id": number,"recipient_id": string,"run_id": number,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: never,"recipient_id"?: string,"run_id"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"id"?: never,"recipient_id"?: string,"run_id"?: number,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "reminder_run_recipients_recipient_id_fkey"
+      columns: ["recipient_id"]
+isOneToOne: false
+      referencedRelation: "app_users"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "reminder_run_recipients_run_id_fkey"
+      columns: ["run_id"]
+isOneToOne: false
+      referencedRelation: "reminder_runs"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"reminder_runs": {
                   Row: {
                     "created_at": string,"created_by": string | null,"id": number,"run_on": string,"trigger": string,"updated_at": string,"updated_by": string | null
@@ -3552,6 +3578,9 @@ isOneToOne: false
 "finish_first_set_up":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
+"health_ping":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "home_counters":
 { Args: Record<PropertyKey, never>; Returns: {
               "corrections_for_me": number,"damaged": number,"disposals_for_me": number,"low_stock": number,"missing": number,"out_of_stock": number,"renewals_due_30": number,"renewals_overdue": number,"rota_today": number,"rota_today_unfilled": number,"signoffs_overdue": number,"signoffs_unsigned": number,"stocktake_diffs_for_me": number,"tickets_open": number,"tickets_urgent": number,"vetting_due": number,"vetting_expired": number,"vetting_none": number
@@ -3612,6 +3641,11 @@ isOneToOne: false
                            },
 "note_two_factor_reset":
 { Args: { "p_account": string | null }; Returns: undefined
+                           },
+"policy_signoff_counts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "policy_id": string,"signed": number,"total": number
+            }[]
                            },
 "print_new_labels":
 { Args: { "p_count": number | null }; Returns: {

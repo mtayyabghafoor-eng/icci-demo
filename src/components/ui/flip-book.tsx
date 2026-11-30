@@ -21,7 +21,7 @@
 // bigger, evenly, inside that area. "Fit width" fills the width; on a PC
 // "One page" shows a single page as wide as the screen.
 import { ArrowLeft, ArrowRight, BookOpen, Download, FileText, Maximize2, Minimize2, MoveHorizontal, ZoomIn, ZoomOut } from "lucide-react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { cx } from "@/lib/ui/text";
 import { buttonClass } from "./button";
 
@@ -98,6 +98,7 @@ export function FlipBook({
   const zoomRef = useRef(1);
   const scrollTo = useRef<{ x: number; y: number } | null>(null);
   const drawing = useRef(new Set<string>());
+  const titleIdBase = useId();
 
   // Load the PDF once.
   useEffect(() => {
@@ -258,6 +259,24 @@ export function FlipBook({
     const pageWidth = fit / cols;
     for (const s of [here, here + 1, here - 1, here + 2])
       for (const p of spreads[s] ?? []) if (p) void draw(p, size(pageWidth * (s === here ? settled : 1)));
+    // G6: pages far from the one being read are let go, so a long PDF does
+    // not fill a phone's memory; they are drawn again when the reader returns.
+    const near = new Set<number>();
+    for (let s = here - 2; s <= here + 3; s++) for (const p of spreads[s] ?? []) if (p) near.add(p);
+    const kept: Record<number, Picture> = {};
+    let dropped = false;
+    for (const [k, pic] of Object.entries(imagesRef.current)) {
+      if (near.has(Number(k))) kept[Number(k)] = pic;
+      else {
+        URL.revokeObjectURL(pic.url);
+        dropped = true;
+      }
+    }
+    if (dropped) {
+      imagesRef.current = kept;
+      // After this drawing, so the screen never shows a page that was let go.
+      window.setTimeout(() => setImages(imagesRef.current), 0);
+    }
   }, [here, spreads, draw, pages, fit, cols, settled, ratio]);
   useEffect(() => () => Object.values(imagesRef.current).forEach((p) => URL.revokeObjectURL(p.url)), []);
 
@@ -494,6 +513,45 @@ export function FlipBook({
           })()
         : `Page ${here + 1} of ${pages}`;
 
+  /** G6: open the spread that holds page n. */
+  const jumpTo = (n: number) => {
+    if (!Number.isInteger(n) || n < 1 || n > pages || turn) return;
+    const s = spreads.findIndex((pair) => pair.includes(n));
+    if (s < 0) return;
+    if (zoomRef.current > 1) zoomTo(1);
+    setAt(s);
+  };
+  const jumpBox =
+    pages > 2 ? (
+      <form
+        className="flex items-center gap-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const box = e.currentTarget.elements.namedItem("page") as HTMLInputElement | null;
+          jumpTo(Number(box?.value));
+          if (box) box.value = "";
+        }}
+        data-testid="flip-jump"
+      >
+        <label className="sr-only" htmlFor={`${titleIdBase}-page`}>
+          Go to page (1 to {pages})
+        </label>
+        <input
+          id={`${titleIdBase}-page`}
+          name="page"
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={pages}
+          placeholder="Page"
+          className={cx("h-11 w-20 rounded-[10px] border border-icci-field bg-white px-2 text-center text-base text-icci-text")}
+        />
+        <button type="submit" className={buttonClass("ghost", "md", full ? "text-white! hover:bg-white/15! hover:text-white!" : undefined)}>
+          Go
+        </button>
+      </form>
+    ) : null;
+
   const zoomed = zoom > 1;
   const Back = rtl ? ArrowRight : ArrowLeft;
   const On = rtl ? ArrowLeft : ArrowRight;
@@ -566,6 +624,7 @@ export function FlipBook({
           {rtl ? backButton : onButton}
         </div>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {jumpBox}
           {zoomBar}
           {wide && (
             <button type="button" onClick={switchPages} className={ghost} data-testid="pages-switch">
